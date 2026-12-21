@@ -372,7 +372,8 @@ table thead{height:11.111%}
 #counts .math{white-space:normal}
 #counts:only-child{margin:auto}
 .caption .switch{font-size:13px;padding:6px 0 6px 1px;color:var(--ink)}
-.class-ring{fill:white;stroke:#76828a;stroke-width:1.45;stroke-dasharray:4.5 3.4;pointer-events:none}
+.dic-mini :is(circle,path){stroke-width:6}
+.class-ring{fill:none;stroke:#76828a;stroke-width:1.45;stroke-dasharray:4.5 3.4;pointer-events:none}
 .subnode.normal:not(.picked) .outline{stroke-dasharray:none;stroke-width:1.7;fill:#edf9f5}
 .subnode.normal:not(.picked):hover .outline{fill:#d8eee6}
 .pop-axis .switch{display:flex;padding:8px 10px;justify-content:flex-start;width:100%}
@@ -668,3 +669,11 @@ body[data-n="4"]{--cells:9}
 @container(max-width:430px){
   .permutations .gen-select .legend svg{display:none}
 }
+
+.representation,.representation>div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.representation{align-items:flex-start;flex-direction:column}
+.matrix-pair{display:inline-flex;align-items:center;gap:5px}
+.matrix-grid{position:relative;display:inline-grid;grid-template-columns:repeat(2,1.28em);padding:2px 5px;text-align:center;line-height:1.22;font-size:16px}
+.matrix-grid::before,.matrix-grid::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;border:1.4px solid currentColor;border-right:0}
+.matrix-grid::after{left:auto;right:0;transform:rotate(180deg)}
+.matrix-grid .math{font-size:1em}

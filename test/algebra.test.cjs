@@ -205,8 +205,9 @@ test('Aut(D4) is dihedral of order eight and Inn(D4) is its Klein four subgroup'
   for(const a of E)for(const b of E)assert.deepEqual(iso[mul(a,b)],compose(iso[a],iso[b]));
 });
 
-for(const n of [3,5,6])test('D'+n+' multiplication, words, lattice, cosets, quotients and actions',()=>{
-  const a=A.dihedral(n), d=D.forGroup(a), E=a.elements, groups=a.subgroups;
+for(const a of [A.dihedral(3),A.dihedral(5),A.dihedral(6),A.dicyclic(4),A.dicyclic(6)])
+test(a.key+' multiplication, words, lattice, cosets, quotients and actions',()=>{
+  const {n}=a, d=D.forGroup(a), E=a.elements, groups=a.subgroups;
   const all=[];
   for(let mask=1;mask<2**a.size;mask+=2){
     const xs=E.filter(x=>mask & (1<<x));
@@ -217,8 +218,8 @@ for(const n of [3,5,6])test('D'+n+' multiplication, words, lattice, cosets, quot
   for(const x of E){
     assert.equal(a.mul(x,a.inverse(x)),0);
     for(const y of E)for(const z of E)assert.equal(a.mul(x,a.mul(y,z)),a.mul(a.mul(x,y),z));
-    const w=d.word(x,'st');
-    assert.equal([...w].reduce((i,c)=>a.mul(i,{s:n,t:2*n-1,1:0}[c]),0),x);
+    const w=d.word(x,a.dic?'rs':'st').replace(/r\^(\d)/g,(_,i)=>'r'.repeat(+i));
+    assert.equal([...w].reduce((i,c)=>a.mul(i,{r:1,s:n,t:2*n-1,1:0}[c]),0),x);
     if(n===3) {
       const act=(v,w)=>w!=='1'&&w.includes(v)?w[1+w.indexOf(v)%(w.length-2)]:v;
       for(const v of '123')for(const y of E){
@@ -227,7 +228,7 @@ for(const n of [3,5,6])test('D'+n+' multiplication, words, lattice, cosets, quot
     }
     assert.deepEqual(a.centralizers[x].members,E.filter(y=>a.mul(x,y)===a.mul(y,x)));
   }
-  assert.equal(a.automorphisms.length,({3:6,5:20,6:12})[n]);
+  assert.equal(a.automorphisms.length,({3:6,4:24,5:20,6:12})[n]);
   for(const {images:f} of a.automorphisms){
     assert.equal(new Set(f).size,a.size);
     for(const x of E)for(const y of E)assert.equal(f[a.mul(x,y)],a.mul(f[x],f[y]));
@@ -247,9 +248,9 @@ for(const n of [3,5,6])test('D'+n+' multiplication, words, lattice, cosets, quot
       assert.equal(act.permutations[y][act.of[x]],act.of[a.mul(x,y)]);
       if(q)assert.equal(q.table[q.of[x]][q.of[y]],q.of[a.mul(x,y)]);
     }
-    for(const notation of ['rf','fr','st','perm']){
+    for(const notation of a.dic?['quat','rs']:['rf','fr','st','perm']){
       const state={notation,gens:[1,n],mode:'quotient',collapsed:true,order:true,index:true};
-      for(const render of [d.cayley,d.cycle,d.axes,d.table,d.lattice,d.collapsed]){
+      for(const render of [d.cayley,d.cycle,d.table,d.lattice,d.collapsed,...(a.dic?[]:[d.axes])]){
         assert.doesNotMatch(render(state,h),/undefined|NaN|Infinity/);
       }
     }
@@ -273,6 +274,49 @@ test('vertex cycles act left to right on all four polygons',()=>{
       if(n===4)assert.deepEqual(a.permutation(x),a.square(a.inverse(x)));
       for(const y of a.elements)for(let i=1;i<=n;i++){
         assert.equal(apply(a.mul(x,y),i),apply(y,apply(x,i)));
+      }
+    }
+  }
+});
+
+test('dicyclic groups use the Chapter 2 conventions',()=>{
+  const q=A.dicyclic(4), b=A.dicyclic(6);
+  assert.deepEqual(q.elements.map(x=>D.forGroup(q).word(x,'quat')),['1','i','−1','−i','j','k','−j','−k']);
+  assert.equal(q.mul(1,4),5);
+  assert.equal(q.mul(4,1),7);
+  assert.equal(q.quotient(q.center).type,'V_4');
+  assert.ok(q.subgroups.every(h=>h.normal));
+  assert.equal(q.complements.length,0);
+  assert.equal(b.derived.id,'thirds');
+  const quotient=b.quotient(b.derived);
+  assert.equal(quotient.type,'C_4');
+  assert.equal(new Set(b.closure([6]).map(x=>quotient.of[x])).size,4);
+  assert.deepEqual(b.productClasses.map(c=>c.length),[3]);
+  for(const a of [q,b]){
+    assert.equal(a.mul(a.n,a.n),a.n/2);
+    assert.equal(a.mul(a.mul(1,a.n),1),a.n);
+    for(const x of a.elements.slice(a.n))assert.equal(a.order(x),4);
+    for(const layout of ['rings','octagon']){
+      const d=D.forGroup(a),state={layout,notation:'quat',gens:[1,a.n],matrices:true};
+      assert.equal(new Set(d.layout(state).pts.map(String)).size,a.size);
+      assert.equal((d.cayley(state).match(/class="link /g)||[]).length,a.size*2);
+    }
+  }
+});
+
+test('the displayed complex matrices give faithful representations of all six groups',()=>{
+  for(const a of [...[3,4,5,6].map(A.dihedral),A.dicyclic(4),A.dicyclic(6)]){
+    // Each row has one nonzero entry. Read its phase in turns of π/n.
+    const phase=v=>({'1':0,'−1':a.n,'i':2,'−i':6,'ζ':2}[v]??2*Number(v.split('^')[1]));
+    const matrices=a.elements.map(x=>a.matrix(x));
+    assert.equal(new Set(matrices.map(String)).size,a.size);
+    for(const x of a.elements)for(const y of a.elements){
+      const left=matrices[x],right=matrices[y],product=matrices[a.mul(x,y)];
+      for(const row of [0,1])for(const col of [0,1]){
+        const k=left[2*row]==='0'?1:0;
+        const u=left[2*row+k],v=right[2*k+col],w=product[2*row+col];
+        if(v==='0')assert.equal(w,'0');
+        else assert.equal((phase(u)+phase(v))%(2*a.n),phase(w),a.key+' '+x+' × '+y);
       }
     }
   }

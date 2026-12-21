@@ -272,6 +272,51 @@ const A=require('../algebra.js');
       assert.equal(await count('td'),a.size**2);
       console.log('Verified D'+n+' labels, properties, linked polygon, cosets, quotients and table.');
     }
+    for(const a of [A,A.dihedral(6),A.dicyclic(4),A.dicyclic(6)]){
+      await p.setViewportSize({width:1360,height:840});
+      await click('menu-group');await click('group-'+(a.dic?a.key:a.n));await click('reset');
+      assert.equal(new URL(p.url()).hash,'#'+a.key);
+      await click('subclasses');
+      assert.equal(await p.locator('.class-ring').first().evaluate(el=>getComputedStyle(el).fill),'none');
+      if(!a.dic){
+        const pairs=a.n===4?[['sides','r2f'],['corners','r3f']]:[['v0','r3f'],['v1','rf'],['v2','r5f']];
+        for(const [top,bottom] of pairs)assert.ok(await p.locator('[data-top="'+top+'"][data-bottom="'+bottom+'"]').evaluate(el=>el.getAttribute('x1')===el.getAttribute('x2')));
+      }
+      await click('triple');
+      await click('properties');
+      assert.equal(await count('.matrix-grid'),a.quaternion?3:2);
+      assert.equal(await count('.images>div'),a.automorphisms.length);
+      await click('labels-matrix');
+      assert.equal(await count('.matrix-label'),2*a.size);
+      await subgroup('center');
+      assert.equal(await count('.vertex.active .matrix-label'),4);
+      await click('menu-notation');await click('labels-rs');
+      assert.equal(await count('.matrix-label'),0);
+      assert.equal(await text('#left [data-v="'+a.n+'"] text'),'s');
+      if(!a.dic)continue;
+      assert.equal(await count('[data-do="view-square"]'),0);
+      assert.equal(await count('.link'),a.size*2);
+      await click('mode-quotient');assert.equal(await count('.quotient-node'),a.n);
+      await click('clear');
+      await click('menu-notation');await click('labels-quat');
+      assert.equal(await text('#left [data-v="'+a.n+'"] text'),'j');
+      await click('menu-gens');await p.selectOption('#layout','octagon');await click('done');
+      await click('menu-notation');await click('labels-matrix');
+      await checkLayouts();
+      await p.setViewportSize({width:1360,height:840});
+      await click('menu-types');await click('type-mini');
+      assert.equal(await count('.dic-mini'),a.subgroups.length);
+      await subgroup('s');await click('mode-compare');
+      assert.equal(await count('.compare-grid .box'),a.n);
+      await click('view-table');assert.equal(await count('td'),a.size**2);
+      await click('menu-sort');await click('sort-center');
+      if(!a.quaternion){
+        await subgroup('thirds');await click('mode-quotient');
+        assert.equal(await count('.quotient-node'),4);
+        assert.equal(await count('#left .figure path[transform]'),4);
+      }
+      console.log('Verified '+a.key+' graphs, subgroup selection, notation, matrices and quotients.');
+    }
     assert.deepEqual(errors,[]);
     console.log('Portable app, animations, keyboard and responsive checks passed.');
   }finally{await browser.close()}

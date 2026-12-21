@@ -1,11 +1,29 @@
-// The right Cayley graph follows words from left to right. i + nj denotes r^i f^j.
-function dihedral(n) {
-  if(![3,4,5,6].includes(n))throw new RangeError('Unsupported polygon');
-  const size=2*n, type='D_'+n, gap={3:1,4:3,5:1,6:4}[n];
+// Both families use r^i times a second generator to the power 0 or 1.
+function dihedral(n){return cyclicExtension(n,false)}
+function dicyclic(n){return cyclicExtension(n,true)}
+function cyclicExtension(n,dic) {
+  if(!(dic?[4,6]:[3,4,5,6]).includes(n))throw new RangeError('Unsupported group');
+  const quaternion=dic&&n===4;
+  const size=2*n, type=dic?(quaternion?'Q_8':'Dic_6'):'D_'+n;
+  const gap=dic?(quaternion?4:1):{3:1,4:3,5:1,6:4}[n];
+  const key=type.replace('_',''), twist=dic?n/2:0;
   const shape=['','','','Triangle','Square','Pentagon','Hexagon'][n];
   const elements=Array.from({length:size},(_,i)=>i);
-  const mul=(a,b)=>(a%n+(a<n?b%n:n-b%n))%n + ((a<n)!==(b<n)?n:0);
-  const inverse=a=>a>=n?a:(n-a)%n;
+  const mul=(a,b)=>(a%n+(a<n?b%n:n-b%n)+(a>=n&&b>=n?twist:0))%n + ((a<n)!==(b<n)?n:0);
+  const inverse=a=>a>=n?n+(a+twist)%n:(n-a)%n;
+  // Compact exact entries in the complex representation from Chapter 2.
+  // Nonzero entries are signed powers of ζ_n, simplifying ±1 and ±i.
+  function root(k){
+    const power=(k+n)%n;
+    if(n===4)return ['1','i','−1','−i'][power];
+    if(!power)return '1';
+    if(power===n/2)return '−1';
+    return power===1?'ζ':'ζ^'+power;
+  }
+  function matrix(x){
+    return x<n?[root(x),'0','0',root(-x)]:
+      ['0',root(x-n),root(twist-(x-n)),'0'];
+  }
   // Number corners clockwise from the upper left. Undo the left/right
   // flip first, then undo the rotation to find each corner's original tile.
   const square = a => [0,1,2,3].map(i => 1 + (((a & 4 ? 1-i : i) + a) & 3));
@@ -47,7 +65,12 @@ function dihedral(n) {
   // The book's generator choices and horizontal positions within each order.
   const reflections=Array.from({length:n},(_,i)=>[i===0?'f':i===1?'rf':'r'+i+'f',[n+i],'C_2']);
   const full=['G',[1,n],type,0], rot=['rot',[1],'C_'+n,0], trivial=['e',[],'C_1',0];
-  const levels=n===4?[
+  const levels=quaternion?[
+    full,rot,['s',[4],'C_4'],['rs',[5],'C_4'],['center',[2],'C_2'],trivial
+  ]:dic?[
+    full,rot,['s',[6],'C_4'],['rs',[7],'C_4'],['r2s',[8],'C_4'],
+    ['thirds',[2],'C_3'],['center',[3],'C_2'],trivial
+  ]:n===4?[
     full,['sides',[2,4],'V_4',-1],rot,['corners',[2,5],'V_4',1],
     ['f',[4],'C_2',-2],['r2f',[6],'C_2',-1],['center',[2],'C_2',0],
     ['r3f',[7],'C_2',1],['rf',[5],'C_2',2],trivial
@@ -120,7 +143,7 @@ function dihedral(n) {
     if (!h.normal) return null;
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
-    return {sets, of, table, type:h.index===size?type:({1:'C_1',2:'C_2',4:'V_4',6:'D_3'})[h.index]};
+    return {sets, of, table, type:h.index===size?type:dic&&h.index===4&&!quaternion?'C_4':({1:'C_1',2:'C_2',4:'V_4',6:'D_3'})[h.index]};
   }
   function obstruction(h, generators) {
     if (h.normal) return null;
@@ -131,13 +154,18 @@ function dihedral(n) {
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
-  // An automorphism sends r to a generator of the rotation subgroup
-  // and f to one of the reflections. Store images in element order.
-  const automorphisms = elements.slice(1,n).filter(x=>order(x)===n).flatMap(r => elements.slice(n).map(f => {
-    const images=elements.map(x=>mul((r*(x%n))%n,x>=n?f:0));
+  // Try all generating pairs of the requisite orders. Q8 has three possible
+  // cyclic subgroups for the first generator, so do not assume it preserves ⟨r⟩.
+  const automorphisms=[];
+  for(const r of elements.filter(x=>order(x)===n))for(const b of elements){
+    if(order(b)!==order(n)||closure([r,b]).length!==size)continue;
+    const powers=[0];
+    for(let i=1;i<n;i++)powers.push(mul(powers[i-1],r));
+    const images=elements.map(x=>mul(powers[x%n],x>=n?b:0));
+    if(!elements.every(x=>elements.every(y=>images[mul(x,y)]===mul(images[x],images[y]))))continue;
     const inner=elements.some(g=>elements.every(x=>conjugate(g,x)===images[x]));
-    return {images,inner};
-  }));
+    automorphisms.push({images,inner});
+  }
   const derived = generated(elements.flatMap(x => elements.map(y => mul(conjugate(x,y),inverse(y)))));
   const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < size)
     .flatMap(n => subgroups.filter(k => k.members.length === n.index &&
@@ -153,10 +181,11 @@ function dihedral(n) {
     }
     productClasses.push(orbit);
   }
-  return {n,size,type,gap,shape,permutation,cycles,elements,mul,inverse,square,same,contains,conjugate,closure,order,cosets,subgroups,byId,
+  return {n,size,type,gap,shape,key,dic,quaternion,matrix,permutation,cycles,elements,mul,inverse,square,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,action,orbitCount,elementClasses,shoeboxes,quotient,obstruction,center,centralizers,
     automorphisms,derived,complements,productClasses};
 }
 const Algebra=dihedral(4);
 Algebra.dihedral=dihedral;
+Algebra.dicyclic=dicyclic;
 if (typeof module !== 'undefined') module.exports = Algebra;
