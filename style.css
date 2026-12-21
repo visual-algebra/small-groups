@@ -677,3 +677,62 @@ body[data-n="4"]{--cells:9}
 .matrix-grid::before,.matrix-grid::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;border:1.4px solid currentColor;border-right:0}
 .matrix-grid::after{left:auto;right:0;transform:rotate(180deg)}
 .matrix-grid .math{font-size:1em}
+
+.catalogue-menu,.quick-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+#popup.pop-group{width:min(650px,96vw)}
+.catalogue-menu .item{padding:7px 10px;font-size:13px;gap:3px}
+.catalogue-menu .item>span{flex:1}
+.catalogue-menu .item small{display:inline;float:right;margin-left:6px;line-height:1.6}
+.catalogue-menu h3,.quick-examples h3{border-bottom:1px solid var(--line)}
+.quick-examples h3{grid-column:1/-1}
+.matrix-grid{grid-template-columns:repeat(var(--dim,2),1.28em)}
+.images>div{grid-template-columns:repeat(var(--arity),minmax(0,1fr)) 48px}
+.catalogue .presentation{white-space:normal;line-height:1.5;min-width:0}
+.catalogue .presentation .math,.catalogue .facts .math{white-space:normal}
+.catalogue .group-title{font-size:clamp(21px,2.05vw,29px)}
+.catalogue .group-title .math{letter-spacing:0;font-size:1.16em}
+.catalogue .group-title span:not(.math){white-space:nowrap}
+.class-blocks{display:flex;flex-wrap:wrap;gap:3px;max-width:min(440px,94%);justify-content:center;min-width:0}
+.class-blocks .box{display:flex;justify-content:center;gap:10px;min-height:42px;min-width:40px;padding:6px 9px;font-size:14px;border-radius:4px}
+.class-blocks .math{font-size:16px}
+.catalogue .compare-grid figure{gap:10px;padding-inline:0}
+.catalogue .compare-grid .box{min-width:0;font-size:12px}
+.catalogue .boxes{max-width:84vw}
+.catalogue .compare-grid .boxes{height:calc(var(--rows)*39px);width:min(calc(var(--cols)*46px),77vw,320px)}
+.catalogue .box-guide{flex-shrink:0}
+.catalogue .class-intro{flex-shrink:0}
+.catalogue .caption{overflow-wrap:anywhere}
+.catalogue .caption .math,.catalogue .sub-info>.math{white-space:normal}
+.large-table .table-wrap{overflow:auto;place-items:start}
+.large-table .table-wrap table{min-width:calc(var(--cells)*38px);min-height:calc(var(--cells)*32px)}
+.large-table table :is(td,th) button{font-size:14px}
+.large-table thead th{position:sticky;top:0;z-index:2}
+.large-table tbody th{position:sticky;left:0;z-index:1}
+.large-table thead th:first-child{z-index:3}
+.catalogue .gen-select .legend .math{font-size:15px}
+.catalogue .gen-grid .option{min-width:0}
+.catalogue .gen-grid .math{font-size:15px}
+@media(max-width:1190px){.catalogue .presentation{display:none}}
+@media(max-width:670px){
+  .catalogue-menu,.quick-examples{grid-template-columns:1fr}
+  .catalogue .group-title{font-size:clamp(14px,4.3vw,23px);gap:6px}
+  .catalogue .group-title .math{font-size:1.15em}
+  .catalogue .images>div .math{font-size:11px}
+  .catalogue .box-guide,.catalogue .class-intro{flex-shrink:1}
+}
+@media(max-width:420px){.catalogue .group-title span:not(.math){white-space:normal;text-align:left}}
+
+
+.catalogue #classes{flex-wrap:wrap;gap:18px clamp(18px,3vw,50px)}
+.catalogue .class-intro p .math,.catalogue .box-guide .math{white-space:normal}
+.catalogue #classes .box-guide{max-width:min(360px,100%);padding-right:16px}
+.catalogue .class-intro{max-width:100%}
+.catalogue .class-blocks .box{flex-wrap:wrap;max-width:100%}
+.catalogue .compare-grid .boxes[style*="--cols:8"] .box{font-size:10px}
+.catalogue .compare-grid .box .math{font-size:1.05em}
+.catalogue .matrix-grid[style*="--dim:3"]{font-size:14px}
+@media(max-width:650px){
+  .catalogue #classes .box-guide{padding:0}
+  .catalogue #classes .class-intro p{max-width:82vw}
+  .catalogue #classes .class-intro p .math{font-size:14px}
+}

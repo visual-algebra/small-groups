@@ -45,23 +45,6 @@ function cyclicExtension(n,dic) {
     }
     return result.join('')||'1';
   }
-  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-  const contains = (a, b) => b.every(x => a.includes(x));
-  const conjugate = (g, x) => mul(mul(g, x), inverse(g));
-  function closure(generators) {
-    const found = new Set([0]);
-    for (const a of found) for (const b of generators) found.add(mul(a, b));
-    return elements.filter(a => found.has(a));
-  }
-  const order = a => closure([a]).length;
-  function cosets(H, side = 'left') {
-    const sets = [];
-    for (const g of elements) {
-      if (sets.some(s => s.includes(g))) continue;
-      sets.push(H.map(h => side === 'left' ? mul(g, h) : mul(h, g)));
-    }
-    return sets;
-  }
   // The book's generator choices and horizontal positions within each order.
   const reflections=Array.from({length:n},(_,i)=>[i===0?'f':i===1?'rf':'r'+i+'f',[n+i],'C_2']);
   const full=['G',[1,n],type,0], rot=['rot',[1],'C_'+n,0], trivial=['e',[],'C_1',0];
@@ -80,7 +63,59 @@ function cyclicExtension(n,dic) {
     ['thirds',[2],'C_3'],['center',[3],'C_2'],
     ...[0,4,2,3,1,5].map(i=>reflections[i]),trivial
   ]:[full,rot,...reflections,trivial];
-  const subgroups=levels.map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
+  return finiteGroup({n,size,type,gap,shape,key,dic,quaternion,matrix,permutation,cycles,elements,mul,inverse,square,levels,gens:[1,n]});
+}
+
+// The proper subgroups and nontrivial quotients in this catalogue have order
+// at most 12. Element orders distinguish the types that actually arise.
+function smallType(xs,order){
+  const m=xs.length, orders=xs.map(order);
+  if(orders.includes(m))return 'C_'+m;
+  if(m===4)return 'V_4';
+  if(m===6)return 'D_3';
+  if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
+  if(m===12&&orders.includes(3)&&!orders.includes(6))return 'A_4';
+  throw Error('Unclassified subgroup of order '+m);
+}
+
+function finiteGroup(data){
+  const {n,size,type,gens,mul}=data;
+  const elements=Array.from({length:size},(_,i)=>i);
+  const inverse=data.inverse||(a=>elements.find(x=>mul(a,x)===0));
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const contains = (a, b) => b.every(x => a.includes(x));
+  const conjugate = (g, x) => mul(mul(g, x), inverse(g));
+  function closure(generators) {
+    const found = new Set([0]);
+    for (const a of found) for (const b of generators) found.add(mul(a, b));
+    return elements.filter(a => found.has(a));
+  }
+  const orders=elements.map(x=>closure([x]).length);
+  const order=x=>orders[x];
+  function cosets(H, side = 'left') {
+    const sets = [];
+    for (const g of elements) {
+      if (sets.some(s => s.includes(g))) continue;
+      sets.push(H.map(h => side === 'left' ? mul(g, h) : mul(h, g)));
+    }
+    return sets;
+  }
+  // Breadth-first closure finds a short generating set for every subgroup.
+  function enumerate(){
+    const sets=new Map([['0',{members:[0],gens:[]}]]);
+    for(const h of sets.values())for(const x of elements){
+      if(h.members.includes(x))continue;
+      const gs=[...h.gens,x], members=closure(gs), id=members.join();
+      if(!sets.has(id))sets.set(id,{members,gens:gs});
+    }
+    const z=elements.filter(x=>elements.every(y=>mul(x,y)===mul(y,x)));
+    return [...sets.values()].sort((a,b)=>b.members.length-a.members.length).map(({members,gens:gs},i)=>{
+      if(members.length===size)return ['G',gens,type];
+      const id=!gs.length?'e':same(members,z)?'center':same(members,closure([gens[0]]))?'rot':'h'+i;
+      return [id,gs,smallType(members,order)];
+    });
+  }
+  const subgroups=(data.levels||enumerate()).map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
   const byId = Object.fromEntries(subgroups.map(h => [h.id, h]));
   const find = set => subgroups.find(h => same(h.members, set));
   const generated = gens => find(closure(gens));
@@ -94,6 +129,12 @@ function cyclicExtension(n,dic) {
     const supers=subgroups.filter(k=>k!==h && contains(k.members,h.members));
     h.over=supers.filter(k=>!supers.some(j=>k!==j && contains(k.members,j.members))).map(k=>k.id);
   }
+  if(!data.levels){
+    const ids=subgroups.map(h=>h.id);
+    subgroups.sort((a,b)=>ids.indexOf(a.rep)-ids.indexOf(b.rep));
+  }
+  const maximalCycles=subgroups.filter(h=>h.gens.length===1&&
+    !subgroups.some(k=>k!==h&&k.gens.length===1&&contains(k.members,h.members)));
   function partition(h, side) {
     const sets = cosets(h.members,side);
     return {sets, of:elements.map(x => sets.findIndex(c => c.includes(x)))};
@@ -124,6 +165,30 @@ function cyclicExtension(n,dic) {
   function shoeboxes(h) {
     const left=partition(h,'left'),right=partition(h,'right');
     const common=c=>byId[h.normalizer].members.includes(c[0]);
+    if(!data.levels){
+      // In a double coset each left column meets the same right rows,
+      // in equal-sized blocks. Keep the two partitions in identical positions.
+      const cols=[],used=new Set();
+      for(const c of left.sets){
+        if(used.has(c))continue;
+        const rows=[...new Set(c.map(x=>right.of[x]))];
+        for(const other of left.sets.filter(k=>rows.includes(right.of[k[0]]))){
+          cols.push(rows.flatMap(i=>other.filter(x=>right.of[x]===i)));
+          used.add(other);
+        }
+      }
+      const byRow=h.normal&&h.index<=4;
+      const width=byRow?([6,4,3,2].find(w=>h.members.length%w===0)||h.members.length):h.index;
+      const flat=byRow?cols.flat():h.members.flatMap((_,i)=>cols.map(c=>c[i]));
+      if(h.normal&&!byRow){
+        const span=[6,4,3].find(w=>h.index%w===0)||h.index;
+        const grid=[];
+        for(let j=0;j<h.index;j+=span)for(let i=0;i<h.members.length;i++)grid.push(cols.slice(j,j+span).map(c=>c[i]));
+        return {grid,left,right};
+      }
+      const grid=Array.from({length:size/width},(_,i)=>flat.slice(i*width,i*width+width));
+      return {grid,left,right};
+    }
     const pending=left.sets.filter(c=>!common(c));
     const cols=left.sets.filter(common);
     while(pending.length){
@@ -143,7 +208,9 @@ function cyclicExtension(n,dic) {
     if (!h.normal) return null;
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
-    return {sets, of, table, type:h.index===size?type:dic&&h.index===4&&!quaternion?'C_4':({1:'C_1',2:'C_2',4:'V_4',6:'D_3'})[h.index]};
+    const imageOrder=x=>order(x)/generated([x]).members.filter(y=>h.members.includes(y)).length;
+    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder);
+    return {sets,of,table,type:imageType(byId.G),imageType};
   }
   function obstruction(h, generators) {
     if (h.normal) return null;
@@ -154,18 +221,26 @@ function cyclicExtension(n,dic) {
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
-  // Try all generating pairs of the requisite orders. Q8 has three possible
-  // cyclic subgroups for the first generator, so do not assume it preserves ⟨r⟩.
+  // A generator assignment extends to an automorphism exactly when it
+  // respects every labeled edge in the Cayley graph and reaches all vertices.
   const automorphisms=[];
-  for(const r of elements.filter(x=>order(x)===n))for(const b of elements){
-    if(order(b)!==order(n)||closure([r,b]).length!==size)continue;
-    const powers=[0];
-    for(let i=1;i<n;i++)powers.push(mul(powers[i-1],r));
-    const images=elements.map(x=>mul(powers[x%n],x>=n?b:0));
-    if(!elements.every(x=>elements.every(y=>images[mul(x,y)]===mul(images[x],images[y]))))continue;
+  function extend(targets){
+    const i=targets.length;
+    if(i<gens.length){
+      for(const x of elements)if(order(x)===order(gens[i])&&!targets.includes(x))extend([...targets,x]);
+      return;
+    }
+    const images=[0], queue=[0];
+    for(const x of queue)for(let j=0;j<gens.length;j++){
+      const y=mul(x,gens[j]), value=mul(images[x],targets[j]);
+      if(images[y]===undefined){images[y]=value;queue.push(y)}
+      else if(images[y]!==value)return;
+    }
+    if(queue.length!==size||new Set(images).size!==size)return;
     const inner=elements.some(g=>elements.every(x=>conjugate(g,x)===images[x]));
     automorphisms.push({images,inner});
   }
+  extend([]);
   const derived = generated(elements.flatMap(x => elements.map(y => mul(conjugate(x,y),inverse(y)))));
   const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < size)
     .flatMap(n => subgroups.filter(k => k.members.length === n.index &&
@@ -181,11 +256,12 @@ function cyclicExtension(n,dic) {
     }
     productClasses.push(orbit);
   }
-  return {n,size,type,gap,shape,key,dic,quaternion,matrix,permutation,cycles,elements,mul,inverse,square,same,contains,conjugate,closure,order,cosets,subgroups,byId,
+  return {...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,action,orbitCount,elementClasses,shoeboxes,quotient,obstruction,center,centralizers,
     automorphisms,derived,complements,productClasses};
 }
 const Algebra=dihedral(4);
+Algebra.finiteGroup=finiteGroup;
 Algebra.dihedral=dihedral;
 Algebra.dicyclic=dicyclic;
 if (typeof module !== 'undefined') module.exports = Algebra;
