@@ -139,7 +139,7 @@ const A=require('../algebra.js');
     assert.equal(await count('.vertex'),16);
     await click('subclasses');assert.equal(await count('.class-ring'),8);
     assert.equal(await count('.class-ring[data-members*=" "]'),2);
-    await click('classes');
+    assert.equal(await count('#classes:visible'),1);
     assert.equal(await count('.box.central'),2);assert.equal(await count('.box.noncentral'),3);
     for(const section of ['#left','#middle']){
       const fills=await p.locator(section+' .vertex .disc').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('fill')));
@@ -223,10 +223,55 @@ const A=require('../algebra.js');
     await click('mode-quotient');
     assert.equal(await count('.quotient-node'),4);
     await p.setViewportSize({width:1360,height:840});
-    await click('reset');await click('triple');await click('subclasses');await click('classes');
+    await click('reset');await click('triple');await click('subclasses');
     await subgroup('f');await click('mode-compare');await checkLayouts();
     await click('mode-quotient');await checkLayouts();
     await click('view-square');await click('menu-notation');await click('labels-st');await checkLayouts();
+    for(const n of [3,5,6]){
+      const a=A.dihedral(n);
+      await p.setViewportSize({width:1360,height:850});
+      await click('menu-group');await click('group-'+n);await click('reset');
+      assert.equal(await count('.vertex'),a.size);
+      assert.equal(await count('.subnode'),a.subgroups.length);
+      assert.equal(await count('#classes .box'),a.elementClasses.length);
+      assert.equal(await count('#classes:visible'),1);
+      await click('properties');
+      assert.equal(await count('.images>div'),a.automorphisms.length);
+      await click('close');
+      await click('subclasses');
+      assert.equal(await count('.class-ring'),a.subgroups.filter(h=>h.rep===h.id).length);
+      await click('diagram');assert.equal(await count('.subnode'),a.subgroups.filter(h=>h.rep===h.id).length);
+      await click('lattice');
+      await click('triple');
+      await click('menu-notation');await click(n===3?'labels-perm':'labels-st');
+      if(n===3)assert.deepEqual(await p.locator('#left .vertex text').allTextContents(),['1','(123)','(132)','(23)','(13)','(12)']);
+      await checkLayouts();
+      await p.setViewportSize({width:1340,height:860});
+      await click('view-square');assert.equal(await count('.axis-choice'),n+1);
+      await p.locator('#left [data-v="'+n+'"] rect').click();
+      assert.equal(await count('#middle .vertex.active'),2);
+      await click('mode-quotient');assert.equal(await count('.quotient-node'),n);
+      await click('mode-compare');assert.equal(await count('.compare-grid .box'),2*n);
+      await checkLayouts();
+      await p.setViewportSize({width:1340,height:860});await click('clear');
+      await click('view-table');assert.equal(await count('td'),a.size**2);
+      await click('menu-sort');await click('sort-rot');
+      await click('mode-quotient');assert.equal(await count('.quotient-node'),2);
+      await click('clear');
+      if(n===6){
+        await subgroup('center');await click('mode-quotient');assert.equal(await count('.quotient-node'),6);
+      }
+      await click('reset');
+      await click('menu-notation');await click('labels-perm');
+      await click('triple');
+      await checkLayouts();
+      await p.setViewportSize({width:1340,height:860});
+      await click('view-square');
+      assert.equal(await count('.axis-choice'),n+1);
+      await click('view-table');
+      assert.equal(await count('td'),a.size**2);
+      console.log('Verified D'+n+' labels, properties, linked polygon, cosets, quotients and table.');
+    }
     assert.deepEqual(errors,[]);
     console.log('Portable app, animations, keyboard and responsive checks passed.');
   }finally{await browser.close()}

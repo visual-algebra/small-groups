@@ -1,11 +1,32 @@
-// Element i + 4j represents r^i f^j. The right Cayley graph follows words left to right.
-const Algebra = (() => {
-  const elements = Array.from({length: 8}, (_, i) => i);
-  const mul = (a, b) => ((a + (a & 4 ? -b : b)) & 3) | ((a ^ b) & 4);
-  const inverse = a => a & 4 ? a : (-a & 3);
+// The right Cayley graph follows words from left to right. i + nj denotes r^i f^j.
+function dihedral(n) {
+  if(![3,4,5,6].includes(n))throw new RangeError('Unsupported polygon');
+  const size=2*n, type='D_'+n, gap={3:1,4:3,5:1,6:4}[n];
+  const shape=['','','','Triangle','Square','Pentagon','Hexagon'][n];
+  const elements=Array.from({length:size},(_,i)=>i);
+  const mul=(a,b)=>(a%n+(a<n?b%n:n-b%n))%n + ((a<n)!==(b<n)?n:0);
+  const inverse=a=>a>=n?a:(n-a)%n;
   // Number corners clockwise from the upper left. Undo the left/right
   // flip first, then undo the rotation to find each corner's original tile.
   const square = a => [0,1,2,3].map(i => 1 + (((a & 4 ? 1-i : i) + a) & 3));
+  // Vertex numbers run counterclockwise from the top on odd polygons,
+  // from the right on the hexagon, and clockwise from upper left on the square.
+  const vertices=elements.slice(0,n);
+  const permutation=x=>vertices.map(i=>{
+    const rotated=i+(n===4?-1:1)*(x%n);
+    const flip=n===4?1:n===6?3:0;
+    return 1+((x<n?rotated:flip-rotated)+2*n)%n;
+  });
+  function cycles(x){
+    const image=permutation(x),seen=new Set(),result=[];
+    for(let i=1;i<=n;i++){
+      if(seen.has(i))continue;
+      const orbit=[];
+      for(let v=i;!seen.has(v);v=image[v-1]){orbit.push(v);seen.add(v)}
+      if(orbit.length>1)result.push('('+orbit.join('')+')');
+    }
+    return result.join('')||'1';
+  }
   const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   const contains = (a, b) => b.every(x => a.includes(x));
   const conjugate = (g, x) => mul(mul(g, x), inverse(g));
@@ -24,12 +45,19 @@ const Algebra = (() => {
     return sets;
   }
   // The book's generator choices and horizontal positions within each order.
-  const subgroups = [
-    ['G', [1,4], 'D_4', 0],
-    ['sides', [2,4], 'V_4', -1], ['rot', [1], 'C_4', 0], ['corners', [2,5], 'V_4', 1],
-    ['f', [4], 'C_2', -2], ['r2f', [6], 'C_2', -1], ['center', [2], 'C_2', 0],
-    ['r3f', [7], 'C_2', 1], ['rf', [5], 'C_2', 2], ['e', [], 'C_1', 0]
-  ].map(([id, gens, type, col]) => ({id, gens, type, col, members: closure(gens)}));
+  const reflections=Array.from({length:n},(_,i)=>[i===0?'f':i===1?'rf':'r'+i+'f',[n+i],'C_2']);
+  const full=['G',[1,n],type,0], rot=['rot',[1],'C_'+n,0], trivial=['e',[],'C_1',0];
+  const levels=n===4?[
+    full,['sides',[2,4],'V_4',-1],rot,['corners',[2,5],'V_4',1],
+    ['f',[4],'C_2',-2],['r2f',[6],'C_2',-1],['center',[2],'C_2',0],
+    ['r3f',[7],'C_2',1],['rf',[5],'C_2',2],trivial
+  ]:n===6?[
+    full,rot,['sides',[2,6],'D_3'],['corners',[2,7],'D_3'],
+    ...[0,1,2].map(i=>['v'+i,[3,n+i],'V_4']),
+    ['thirds',[2],'C_3'],['center',[3],'C_2'],
+    ...[0,4,2,3,1,5].map(i=>reflections[i]),trivial
+  ]:[full,rot,...reflections,trivial];
+  const subgroups=levels.map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
   const byId = Object.fromEntries(subgroups.map(h => [h.id, h]));
   const find = set => subgroups.find(h => same(h.members, set));
   const generated = gens => find(closure(gens));
@@ -38,9 +66,10 @@ const Algebra = (() => {
     h.conjugates = [...new Set(conjugates.map(k => k.id))];
     h.normalizer = find(elements.filter(g => conjugates[g] === h)).id;
     h.normal = h.normalizer === 'G';
-    h.index = 8 / h.members.length;
-    h.over = subgroups.filter(k => k.members.length === 2 * h.members.length &&
-      contains(k.members, h.members)).map(k => k.id);
+    h.index = size / h.members.length;
+    h.rep=subgroups.find(k=>h.conjugates.includes(k.id)).id;
+    const supers=subgroups.filter(k=>k!==h && contains(k.members,h.members));
+    h.over=supers.filter(k=>!supers.some(j=>k!==j && contains(k.members,j.members))).map(k=>k.id);
   }
   function partition(h, side) {
     const sets = cosets(h.members,side);
@@ -65,28 +94,33 @@ const Algebra = (() => {
   const elementClasses=[];
   for(const x of elements) {
     if(elementClasses.some(c=>c.includes(x)))continue;
-    elementClasses.push([...new Set(elements.map(g=>conjugate(g,x)))].sort());
+    elementClasses.push([...new Set(elements.map(g=>conjugate(g,x)))].sort((a,b)=>a-b));
   }
-  // In both shoeboxes an element occupies the same cell. Order the
-  // common cosets first. In the other two columns, group by rows on the right.
+  // Common cosets form columns. Pair the remaining left cosets by their
+  // double coset, then align the shared right cosets within each pair.
   function shoeboxes(h) {
     const left=partition(h,'left'),right=partition(h,'right');
     const common=c=>byId[h.normalizer].members.includes(c[0]);
-    const cols=left.sets.filter(common).concat(left.sets.filter(c=>!common(c)));
+    const pending=left.sets.filter(c=>!common(c));
+    const cols=left.sets.filter(common);
+    while(pending.length){
+      const a=pending.shift();
+      const b=pending.splice(pending.findIndex(c=>c.some(x=>right.of[x]===right.of[a[0]])),1)[0];
+      const order=[...new Set(a.map(x=>right.of[x]))];
+      for(const c of [a,b])cols.push(order.flatMap(i=>c.filter(x=>right.of[x]===i)));
+    }
     let grid;
-    if(h.members.length===2) {
-      const bottom=cols.map(c=>c[0]),top=cols.map(c=>c[1]);
-      if(!h.normal) [bottom[3],top[3]]=[top[3],bottom[3]];
-      grid=[top,bottom];
-    } else if(h.members.length===4) grid=[cols[1],cols[0]];
-    else grid=[elements.slice(4),elements.slice(0,4)];
+    if(h.index===1 || h.id==='e')grid=[elements.slice(n),elements.slice(0,n)];
+    else if(h.index===2)grid=[cols[1],cols[0]];
+    else if(h.members.length===3)grid=[cols[0].concat(cols[1]),cols[2].concat(cols[3])];
+    else grid=h.members.map((_,i)=>cols.map(c=>c[h.members.length-1-i]));
     return {grid,left,right};
   }
   function quotient(h) {
     if (!h.normal) return null;
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
-    return {sets, of, table, type:({1:'C_1',2:'C_2',4:'V_4',8:'D_4'})[h.index]};
+    return {sets, of, table, type:h.index===size?type:({1:'C_1',2:'C_2',4:'V_4',6:'D_3'})[h.index]};
   }
   function obstruction(h, generators) {
     if (h.normal) return null;
@@ -97,15 +131,15 @@ const Algebra = (() => {
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
-  // An automorphism sends r to either generator of the rotation subgroup
-  // and f to one of the four reflections. Store images in element order.
-  const automorphisms = [1,3].flatMap(r => [4,5,6,7].map(f => {
-    const images=elements.map(x=>mul((r*(x%4))%4,x>=4?f:0));
+  // An automorphism sends r to a generator of the rotation subgroup
+  // and f to one of the reflections. Store images in element order.
+  const automorphisms = elements.slice(1,n).filter(x=>order(x)===n).flatMap(r => elements.slice(n).map(f => {
+    const images=elements.map(x=>mul((r*(x%n))%n,x>=n?f:0));
     const inner=elements.some(g=>elements.every(x=>conjugate(g,x)===images[x]));
     return {images,inner};
   }));
   const derived = generated(elements.flatMap(x => elements.map(y => mul(conjugate(x,y),inverse(y)))));
-  const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < 8)
+  const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < size)
     .flatMap(n => subgroups.filter(k => k.members.length === n.index &&
       k.members.every(x => !x || !n.members.includes(x))).map(k => [n,k]));
   const productClasses=[];
@@ -119,8 +153,10 @@ const Algebra = (() => {
     }
     productClasses.push(orbit);
   }
-  return {elements,mul,inverse,square,same,contains,conjugate,closure,order,cosets,subgroups,byId,
+  return {n,size,type,gap,shape,permutation,cycles,elements,mul,inverse,square,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,action,orbitCount,elementClasses,shoeboxes,quotient,obstruction,center,centralizers,
     automorphisms,derived,complements,productClasses};
-})();
+}
+const Algebra=dihedral(4);
+Algebra.dihedral=dihedral;
 if (typeof module !== 'undefined') module.exports = Algebra;

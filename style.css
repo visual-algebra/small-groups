@@ -587,3 +587,84 @@ td.box-active{box-shadow:inset 0 0 0 1.75px var(--green)}
   .header .quiet{padding-inline:3px}
   .header .quiet[data-do="reset"]{margin-right:37px}
 }
+
+/* Partitions and tables adapt to each polygon. */
+.boxes{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),1fr)}
+.boxes[style*="--cols:5"],.boxes[style*="--cols:6"]{width:min(306px,80vw)}
+.compare-grid .boxes{height:calc(var(--rows)*46px);width:min(calc(var(--cols)*51px),70vw,260px)}
+.compare-grid .box{font-size:14px}
+.box-label.aside{left:calc(100% + 5px)}
+.boxes[style*="--cols:6"] .box,.boxes[style*="--cols:5"] .box{font-size:13px}
+.lattice-foot{flex-wrap:wrap;gap:2px 6px}
+.lattice-foot .switch{white-space:normal;text-align:left}
+.lattice-foot .track{flex-shrink:0}
+.sub-info>.math,.coset>.math,.explain .math{white-space:normal}
+body[data-n="6"] table thead{height:7.692%}
+body[data-n="3"] table thead{height:14.285%}
+body[data-n="5"] table thead{height:9.091%}
+body:is([data-n="5"],[data-n="6"]) :is(td,th) button{font-size:clamp(10px,1vw,14px)}
+body[data-n="3"] .choose.group-title{font-size:clamp(19px,2.2vw,30px)}
+@media(max-width:1140px){body[data-n="3"] .presentation{display:none}}
+@media(max-width:920px){.compare-grid figure{padding-right:38px}}
+@media(max-width:650px){
+  body[data-n="3"] .choose.group-title{font-size:clamp(15px,4.9vw,22px);gap:6px}
+  body[data-n="3"] .choose.group-title .math{font-size:1.12em}
+  .header .view-option:nth-child(2){left:136px}
+  .lattice-foot{justify-content:center}
+  .boxes[style*="--cols:6"] .box{font-size:11px}
+}
+@media(max-width:365px){.header .view-option{font-size:11px;padding-inline:5px}.header .view-option:nth-child(2){left:120px}}
+@container (max-width:445px){
+  .lattice-foot{justify-content:center}
+  body:is([data-n="5"],[data-n="6"]) :is(td,th) button{font-size:10px}
+}
+
+@media(min-width:651px) and (max-width:740px){
+  #intro .choose.group-title{font-size:22px}
+  #intro .primary{padding-inline:9px;font-size:12px}
+  .compare-grid figure{padding-right:16px}
+  .compare-grid .boxes{max-width:37vw}
+}
+@media(min-width:651px) and (max-width:1000px){
+  #classes{padding-right:48px;flex-wrap:wrap}
+}
+@media(max-width:650px){
+  #classes{padding-top:27px}
+}
+body:is([data-n="5"],[data-n="6"]) .compare-grid figure:has(.box:nth-child(5)){gap:12px;padding-inline:0}
+body[data-n="6"] .compare-grid figure:has(.boxes[style*="--cols:6"] .box:nth-child(4)){gap:12px;padding-inline:0}
+
+
+.corner-numbers text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.perm-word{display:block;max-width:100%;min-width:0;font-size:11px;line-height:1.1}
+.perm-word .math{white-space:normal;overflow-wrap:normal}
+.permutations .box{min-width:0}
+.permutations .gen-grid{grid-template-columns:repeat(2,1fr)}
+.permutations .table-wrap{overflow:auto;place-items:start center}
+.permutations .table-wrap thead th{position:sticky;top:0;z-index:2}
+.permutations .table-wrap tbody th{position:sticky;left:0;z-index:1}
+.permutations .table-wrap thead th:first-child{left:0;z-index:3}
+.permutations .box .perm-word{font-size:clamp(8px,1vw,10px);line-height:1}
+.permutations .compare-grid .perm-word{font-size:8px}
+.permutations .images>div{font-size:11px}
+.permutations .images>div .math{white-space:normal}
+.permutations .explain>span,.permutations .sub-info>.math{overflow-wrap:anywhere}
+.permutations .coset{max-width:100%}
+.permutations .coset .math{overflow-wrap:anywhere}
+@media(max-width:800px){.permutations .box .perm-word{font-size:8px}}
+.permutations .table-wrap table{min-width:calc(var(--cells)*59px);min-height:calc(var(--cells)*49px)}
+.permutations .table-wrap{justify-items:start}
+.permutations .gen-select .legend .math{font-size:14px}
+body[data-n="6"]{--cells:13}
+body[data-n="5"]{--cells:11}
+body[data-n="4"]{--cells:9}
+@media(max-width:1190px){
+  .permutations .presentation{display:none}
+}
+@media(max-width:650px){
+  .permutations .perm-word{font-size:9px}
+  .permutations .gen-select .legend svg{display:none}
+}
+@container(max-width:430px){
+  .permutations .gen-select .legend svg{display:none}
+}

@@ -204,3 +204,76 @@ test('Aut(D4) is dihedral of order eight and Inn(D4) is its Klein four subgroup'
   assert.equal(new Set(iso.map(f=>f.join())).size,8);
   for(const a of E)for(const b of E)assert.deepEqual(iso[mul(a,b)],compose(iso[a],iso[b]));
 });
+
+for(const n of [3,5,6])test('D'+n+' multiplication, words, lattice, cosets, quotients and actions',()=>{
+  const a=A.dihedral(n), d=D.forGroup(a), E=a.elements, groups=a.subgroups;
+  const all=[];
+  for(let mask=1;mask<2**a.size;mask+=2){
+    const xs=E.filter(x=>mask & (1<<x));
+    if(xs.every(x=>xs.every(y=>xs.includes(a.mul(x,y)))))all.push(xs);
+  }
+  assert.equal(groups.length,all.length);
+  for(const xs of all)assert.ok(a.find(xs));
+  for(const x of E){
+    assert.equal(a.mul(x,a.inverse(x)),0);
+    for(const y of E)for(const z of E)assert.equal(a.mul(x,a.mul(y,z)),a.mul(a.mul(x,y),z));
+    const w=d.word(x,'st');
+    assert.equal([...w].reduce((i,c)=>a.mul(i,{s:n,t:2*n-1,1:0}[c]),0),x);
+    if(n===3) {
+      const act=(v,w)=>w!=='1'&&w.includes(v)?w[1+w.indexOf(v)%(w.length-2)]:v;
+      for(const v of '123')for(const y of E){
+        assert.equal(act(act(v,d.word(x,'perm')),d.word(y,'perm')),act(v,d.word(a.mul(x,y),'perm')));
+      }
+    }
+    assert.deepEqual(a.centralizers[x].members,E.filter(y=>a.mul(x,y)===a.mul(y,x)));
+  }
+  assert.equal(a.automorphisms.length,({3:6,5:20,6:12})[n]);
+  for(const {images:f} of a.automorphisms){
+    assert.equal(new Set(f).size,a.size);
+    for(const x of E)for(const y of E)assert.equal(f[a.mul(x,y)],a.mul(f[x],f[y]));
+  }
+  for(const h of groups){
+    const supers=all.filter(c=>c.length>h.members.length&&a.contains(c,h.members));
+    assert.deepEqual(h.over.slice().sort(),supers.filter(c=>!supers.some(b=>b!==c&&a.contains(c,b))).map(xs=>a.find(xs).id).sort());
+    const {grid,left,right}=a.shoeboxes(h), cells=grid.flat(), width=grid[0].length;
+    assert.deepEqual(cells.slice().sort((a,b)=>a-b),E);
+    for(const c of [...left.sets,...right.sets]){
+      const indices=c.map(x=>cells.indexOf(x));
+      const span=xs=>Math.max(...xs)-Math.min(...xs)+1;
+      assert.equal(span(indices.map(j=>j%width))*span(indices.map(j=>Math.floor(j/width))),c.length);
+    }
+    const q=a.quotient(h), act=a.action(h);
+    for(const x of E)for(const y of E){
+      assert.equal(act.permutations[y][act.of[x]],act.of[a.mul(x,y)]);
+      if(q)assert.equal(q.table[q.of[x]][q.of[y]],q.of[a.mul(x,y)]);
+    }
+    for(const notation of ['rf','fr','st','perm']){
+      const state={notation,gens:[1,n],mode:'quotient',collapsed:true,order:true,index:true};
+      for(const render of [d.cayley,d.cycle,d.axes,d.table,d.lattice,d.collapsed]){
+        assert.doesNotMatch(render(state,h),/undefined|NaN|Infinity/);
+      }
+    }
+  }
+  if(n===6)assert.equal(a.quotient(a.center).type,'D_3');
+  for(let mask=0;mask<2**(a.size-1);mask++){
+    const gens=E.filter(x=>mask*2&(1<<x));
+    assert.equal(new Set(d.layout({gens,layout:'auto'}).pts.map(p=>p.join())).size,a.size);
+  }
+});
+
+test('vertex cycles act left to right on all four polygons',()=>{
+  for(const n of [3,4,5,6]){
+    const a=A.dihedral(n);
+    const apply=(x,v)=>{
+      const cycles=a.cycles(x).match(/\(\d+\)/g)||[];
+      const c=cycles.find(c=>c.includes(String(v)));
+      return c?Number(c[1+c.indexOf(String(v))%(c.length-2)]):v;
+    };
+    for(const x of a.elements){
+      if(n===4)assert.deepEqual(a.permutation(x),a.square(a.inverse(x)));
+      for(const y of a.elements)for(let i=1;i<=n;i++){
+        assert.equal(apply(a.mul(x,y),i),apply(y,apply(x,i)));
+      }
+    }
+  }
+});

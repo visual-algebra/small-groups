@@ -1,19 +1,30 @@
 // Render math with the same two local fonts in HTML and native SVG.
-const Diagrams = (() => {
-  const A = Algebra, {elements, byId, mul} = A;
-  const exp = i => ['', 'r', 'r^2', 'r^3'][i];
-  // Chapter 2 uses adjacent axes s=f and t=fr, so st=r.
-  const stWords = ['1','st','stst','ts','s','sts','tst','t'];
-  function word(x, notation) {
-    if (notation==='st') return stWords[x];
-    if (x === 0) return '1';
-    if (x < 4) return exp(x);
-    return notation === 'fr' ? 'f'+exp(-x & 3) : exp(x-4)+'f';
+function diagramsFor(A) {
+  const {n,size,elements,byId,mul}=A;
+  const exp=i=>!i?'':i===1?'r':'r^'+i;
+  // Shortest alternating words in s=f and t=fr.
+  const stWords=['1'];
+  for(const start of [n,size-1]){
+    let x=0,w='';
+    for(let i=0;i<n;i++){
+      const g=i%2?3*n-1-start:start;
+      x=mul(x,g); w+=g===n?'s':'t';
+      if(!stWords[x])stWords[x]=w;
+    }
+  }
+  function word(x,notation){
+    if(notation==='perm')return A.cycles(x);
+    if(notation==='st')return stWords[x];
+    if(!x)return '1';
+    if(x<n)return exp(x);
+    return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
   function name(h,s) {
-    if(h.id==='G')return 'D_4';
-    const gens=s.notation==='st'?({sides:[4,6],corners:[7,5]})[h.id]||h.gens:h.gens;
-    return '⟨'+(gens.map(x => word(x,s.notation)).join(', ') || '1')+'⟩';
+    if(h.id==='G')return n===3 && s.notation==='perm'?'S_3':A.type;
+    const pairs=n===4?{sides:[4,6],corners:[7,5]}:
+      n===6?{sides:[6,10],corners:[11,7],v0:[6,9],v1:[7,10],v2:[11,8]}:{};
+    const gens=s.notation==='st'&&pairs[h.id]||h.gens;
+    return '⟨'+(gens.map(x => word(x,n>3&&s.notation==='perm'?'rf':s.notation)).join(', ') || '1')+'⟩';
   }
   const set = (xs,s) => '{'+xs.map(x => word(x,s.notation)).join(', ')+'}';
   function typeset(str, svg=false) {
@@ -31,30 +42,32 @@ const Diagrams = (() => {
     });
   }
   const math = str => `<span class="math">${typeset(str)}</span>`;
-  const plain = str => str.replace(/_([1248])/g,(_,x)=>'₀₁₂₃₄₅₆₇₈₉'[x]).replace(/\^([234])/g,(_,x)=>({2:'²',3:'³',4:'⁴'})[x]);
+  const plain = str => str.replace(/_([0-9])/g,(_,x)=>'₀₁₂₃₄₅₆₇₈₉'[x]).replace(/\^([23456])/g,(_,x)=>({2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶'})[x]);
   const label = (x,y,str,size=23) => `<text x="${x}" y="${y+size*.28}" text-anchor="middle" class="math" font-size="${size}">${typeset(str,true)}</text>`;
-  const colors = ['#888','#ed292b','#b74283','#9542be','#204be1','#ec8611','#008e99','#3cac13'];
-  const fills = ['#bde8d8','#ffd3b1','#c6dbff','#e2cef8','#fff1ab','#ffcada','#b8e5ef','#e0e2be'];
-  const symColors = ['#acb1b5','#ff9696','#e4b7ff','#ff9696','#99bfff','#bbd7b6','#99bfff','#bbd7b6'];
-  const actions = ['Identity','90° counterclockwise rotation','180° rotation','90° clockwise rotation',
-    'Vertical axis','Rising diagonal','Horizontal axis','Falling diagonal'];
+  const colors=elements.map(x=>x<n?['#888','#ed292b','#b74283','#9542be','#796234','#c66529'][x]:
+    x===size-1?'#3cac13':['#204be1','#ec8611','#008e99','#ac4795','#805e21'][x-n]);
+  const fills=['#bde8d8','#ffd3b1','#c6dbff','#e2cef8','#fff1ab','#ffcada','#b8e5ef','#e0e2be','#e5c9df','#c9dcde','#fadece','#e1e4e8'];
+  const symColors=elements.map(x=>x<n?x===0?'#acb1b5':2*x===n?'#e4b7ff':Math.min(x,n-x)===1?'#ff9696':'#ffd291':
+    n%2?'#cdb4ec':x%2?'#bbd7b6':'#99bfff');
+  const actions=elements.map(x=>x===0?'Identity':x<n?360*Math.min(x,n-x)/n+'° '+(x*2>n?'clockwise ':x*2<n?'counterclockwise ':'')+'rotation':
+    x===n?'Vertical axis':x===1.5*n?'Horizontal axis':'Reflection');
   // Generator colors follow the element even if its word or position changes.
   const palette = () => colors;
   const polar = (i,n,r) => [270+r*Math.cos(i*2*Math.PI/n),196-r*Math.sin(i*2*Math.PI/n)];
   function layout(s) {
-    const twoFlips = s.gens.length === 2 && s.gens.every(x => x >= 4) && (s.gens[0]+s.gens[1])%2;
+    const twoFlips = s.gens.length === 2 && s.gens.every(x => x >= n) && A.generated(s.gens).id==='G';
     const rings = s.layout === 'rings' || (s.layout === 'auto' && !twoFlips);
-    if (rings) return {rings, pts:elements.map(x => polar(x%4,4,x<4 ? 159 : 79.5))};
+    if (rings) return {rings, pts:elements.map(x => polar(x%n,n,x<n ? 159 : 79.5))};
     const pts = [];
     let v = 0;
-    const step = twoFlips ? s.gens : [4,5];
-    for (let i=0; i<8; i++) {
-      pts[v] = polar(i,8,166);
+    const step = twoFlips ? s.gens : [n,n+1];
+    for (let i=0; i<size; i++) {
+      pts[v] = polar(i+(n===3?1.5:0),size,166);
       v = mul(v,step[i%2]);
     }
     return {rings, pts};
   }
-  const frame = (body, description, cls='') => `<svg class="figure ${cls}" viewBox="${cls==='lattice'?'0 0 540 392':'65 0 410 392'}" role="group" aria-label="${description}">${body}</svg>`;
+  const frame = (body, description, cls='',viewBox='65 0 410 392') => `<svg class="figure ${cls}" viewBox="${viewBox}" role="group" aria-label="${description}">${body}</svg>`;
   const path = (d,color,width=3.1) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
   // Quadratic curves, trimmed at the target circle. Draw the tip in the tangent direction.
   function edge(a,b,color,bend=0,arrow=false,radius=24) {
@@ -122,6 +135,13 @@ const Diagrams = (() => {
           <text x="${a+9.5}" y="${b+14}" text-anchor="middle" font-size="13" font-weight="600">${n}</text>`;
       }).join('')}</g>`;
   }
+  function elementLabel(x,y,w,font){
+    if(!w.startsWith('(')||w.length<=5)return label(x,y,w,font);
+    const parts=w.match(/\(\d+\)/g);
+    const step=parts.length===3?11:15;
+    return parts.map((part,i)=>label(x,y+(i-(parts.length-1)/2)*step,part,
+      Math.min(step,82/part.length))).join('');
+  }
   function vertex(x,p,s,look,cycle=false) {
     const w=word(x,s.notation);
     const active=look.focus[x], byClass=s.colorClasses && s.mode==='elements';
@@ -129,7 +149,7 @@ const Diagrams = (() => {
     return `<g transform="translate(${p})" data-v="${x}" tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
       aria-label="${plain(w)}, ${actions[x]}. Centralizer ${plain(name(A.centralizers[x],s))}. Select its cyclic subgroup.">
       ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="29"/><circle r="23" class="disc" fill="${bg}"/>
-      ${s.bare?'':label(0,0,w,w.length>3?20.5:23)}`}
+      ${s.bare?'':elementLabel(0,0,w,s.notation==='perm'?16:w.length>=6?13:w.length>4?15:w.length>3?20:23)}`}
     </g>`;
   }
   function cayley(s,h) {
@@ -141,29 +161,35 @@ const Diagrams = (() => {
       const y=mul(x,g), arrow=A.order(g)>2;
       if (!arrow && x>y) continue;
       const a=pts[x], b=pts[y], reverse=gens.includes(A.inverse(g)) && arrow;
-      const bend = rings ? g===2 && x<4 ? 248 : g===6 ? 108 :
-        arrow ? (x<4 ? 42 : -26) : 0 : reverse ? 34 : 0;
+      const bend = rings ? 2*g===n && x<n ? 248 : g===1.5*n ? 108 :
+        arrow ? (x<n ? 42 : -26) : 0 : reverse ? 34 : 0;
       const onEdge = failure && failure.g===g && ([0,failure.y].includes(x)||(!arrow&&[0,failure.y].includes(y)));
       const faded = failure ? !onEdge : look.dim[x] || look.dim[y];
-      const line = rings && arrow && !reverse ? arc(a,b,cs[g]) : edge(a,b,cs[g],bend,arrow);
+      const line = rings && (g===1||g===n-1) && !reverse ? arc(a,b,cs[g]) : edge(a,b,cs[g],bend,arrow);
       lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${faded?'dim':''}">${line}</g>`;
     }
-    return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of D₄');
+    return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type));
+  }
+  function cyclePoints(radius,span,cx,cy,top){
+    const refs=elements.slice(n).sort((a,b)=>n%2?a-b:(a%2-b%2)||a-b);
+    return elements.map(x=>x<n?[cx-radius*Math.sin(x*2*Math.PI/n),cy-radius*Math.cos(x*2*Math.PI/n)]:
+      [cx-span+2*span*refs.indexOf(x)/(n-1),top]);
   }
   function cycle(s,h) {
-    const pts=[[270,142],[163,249],[270,356],[377,249],[101,36],[326,36],[214,36],[439,36]];
+    const pts=cyclePoints(107,169,270,249,36);
     const look=appearance(s,h);
     if(s.mode==='elements' && s.cycleColor)look.colors=[];
     const circles=`<circle cx="270" cy="249" r="107" stroke="#202326" stroke-width="2.2" fill="none"/>`;
-    return frame(circles+elements.slice(4).map(x=>path(`M${pts[0]} L${pts[x]}`,'#202326',2.2)).join('')+
-      elements.map(x=>vertex(x,pts[x],s,look,true)).join(''),'Cycle graph of D₄');
+    return frame(circles+elements.slice(n).map(x=>path(`M${pts[0]} L${pts[x]}`,'#202326',2.2)).join('')+
+      elements.map(x=>vertex(x,pts[x],s,look,true)).join(''),'Cycle graph of '+plain(A.type));
   }
 
   // Reflection axes of the square. In the book, group actions are read
   // left to right, so rf fixes the rising diagonal and fr the falling one.
   function axes(s,h) {
     const look=appearance(s,h);
-    const lines=[
+    const axis=(i,d)=>polar(n/2-i,2*n,d);
+    const lines=n!==4?elements.slice(n).map((x,i)=>[x,...axis(i,143),...axis(i,-145),...axis(i,i>n/2?-170:170)]):[
       [4,270,54,270,361,270,26],
       [6,126,196,414,196,446,196],
       [5,139,327,401,65,425,43],
@@ -171,59 +197,82 @@ const Diagrams = (() => {
     ];
     function choice(x,body,a,b,color){
       const w=word(x,s.notation);
-      const pad=x===1?18:27;
+      const pad=x===1&&n===4?21:27;
       return `<g role="button" tabindex="0" class="axis-choice ${look.focus[x]?'active':''} ${look.dim[x]?'dim':''}"
         data-v="${x}" style="--axis-color:${color}" aria-label="${plain(w)}, ${actions[x]}. Select its cyclic subgroup.">
         ${body}<rect x="${a-pad}" y="${b-17}" width="${2*pad}" height="34" rx="13" fill="${look.colors[x]||'white'}"/>
-        ${label(a,b,w,26)}</g>`;
+        ${elementLabel(a,b,w,w.length>=5?17:w.length>=4?20:26)}</g>`;
     }
     const drawn=lines.map(([x,x1,y1,x2,y2,a,b])=>{
       const d=`M${x1} ${y1}L${x2} ${y2}`;
       return choice(x,`<path d="${d}" stroke="transparent" stroke-width="18"/>
-        <path d="${d}" class="axis-mark" stroke-dasharray="8 6"/>`,a,b,x%2?'#329a26':'#204be1');
+        <path d="${d}" class="axis-mark" stroke-dasharray="8 6"/>`,a,b,n===3?[colors[3],'#9450bf',colors[5]][x-n]:n===5?'#9652bd':x%2?'#329a26':'#204be1');
     });
+    if(n!==4){
+      const corners=elements.slice(0,n).map(i=>polar(i+(n%2?n/4:0),n,126));
+      const mid=(p,q)=>p.map((x,i)=>(x+q[i])/2);
+      const triangle=n===3?corners.map((p,i)=>`<polygon points="${[p,mid(p,corners[(i+1)%3]),[270,196],mid(p,corners[(i+2)%3])].join(' ')}" fill="${['#cbe5ff','#e7d5fb','#d1f1ca'][i]}"/>
+        ${label(...polar(i+.75,3,69),String(i+1),24)}`).join(''):'';
+      const numbers=n!==3 && s.notation==='perm'?corners.map((_,i)=>label(...polar(i+(n%2?n/4:0),n,103),String(i+1),18)).join(''):'';
+      const turn=choice(1,`<path d="M326 338 Q401 337 428 276" class="axis-mark"/>
+        <path fill="currentColor" d="M431 268l-13 12 9-2 4 5Z"/>`,420,348,colors[1]);
+      return frame(`${drawn.join('')}<polygon points="${corners.join(' ')}" fill="none" stroke="#172630" stroke-width="2.4" pointer-events="none"/>
+        <g class="corner-numbers" pointer-events="none">${triangle}${numbers}</g>${turn}`,A.shape+' reflections and rotation','square-axes');
+    }
     const rotation=choice(1,`<path d="M330 196A60 60 0 0 0 270 136" stroke="transparent" stroke-width="20" fill="none"/>
       <path class="axis-mark" d="M330 196A60 60 0 0 0 282 137"/><path fill="currentColor" d="M269 136l17-5-4 7 2 6Z"/>`,
       352,145,colors[1]);
+    const squareNumbers=s.notation==='perm'?[[183,109],[357,109],[357,283],[183,283]].map(([x,y],i)=>label(x,y,String(i+1),17)).join(''):'';
     return frame(`<rect x="164" y="90" width="212" height="212" stroke="#172630" stroke-width="2.6" fill="#fbfcfc"/>
-      ${drawn.join('')}${rotation}<circle cx="270" cy="196" r="4" fill="#172630" pointer-events="none"/>`,'Four axes of reflection and a quarter-turn of the square','square-axes');
+      ${drawn.join('')}${rotation}<g class="corner-numbers">${squareNumbers}</g><circle cx="270" cy="196" r="4" fill="#172630" pointer-events="none"/>`,'Four axes of reflection and a quarter-turn of the square','square-axes');
   }
 
   function miniature(k,s,multi) {
-    const points=[[0,-13],[-22,9],[0,31],[22,9],[-27,-31],[9,-31],[-9,-31],[27,-31]];
+    const points=cyclePoints(22,31,0,9,-31);
     return `<g class="miniature" pointer-events="none">
       <circle cx="0" cy="9" r="22" fill="none"/>
-      <path d="M-27 -31 0 -13 27 -31M-9 -31 0 -13 9 -31" fill="none"/>
+      <path d="${points.slice(n).map(p=>`M0 -13 L${p}`).join('')}" fill="none"/>
       ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5.6" fill="${k.members.includes(i)?symColors[i]:'white'}"/>`).join('')}
-      ${label(0,9,name(k,s),k.gens.length===2&&k.id!=='G'?(s.notation==='fr'&&k.id==='corners'?9.5:10.5):14)}
-      ${multi?label(-35,32,'2',15):''}
+      ${label(0,9,name(k,s),Math.min(14,76/name(k,s).length))}
+      ${multi?label(-32,32,String(k.conjugates.length),15):''}
     </g>`;
   }
   function lattice(s,h) {
     const diagram=s.diagram, look=appearance(s,h), q=s.mode==='quotient' && h && A.quotient(h);
     const pts={}, radii={}, nodes=[], links=[], rings=[];
     const both=s.index && s.order;
-    const key = id=>diagram ? ({r2f:'f',r3f:'rf'})[id] || id : id;
+    const key=id=>diagram?byId[id].rep:id;
     const active = k => !q || A.contains(k.members,h.members);
-    const rows=[8,4,2,1];
+    const rows=[...new Set(A.subgroups.map(k=>k.members.length))];
+    // Hand-placed columns follow Chapter 3, with vertical levels by order.
+    function column(k){
+      if(n===6){
+        const xs=diagram?[315,105,235,375,540,105,235,375,540,315]:
+          [326,78,171,284,488,598,708,78,180,266,351,436,521,606,691,155];
+        return xs[A.subgroups.filter(t=>key(t.id)===t.id).indexOf(k)];
+      }
+      if(n===4)return 270+(Number(!!s.index)-Number(!!s.order))*22+
+        (diagram&&k.conjugates.length>1?Math.sign(k.col)*1.55:k.col)*(both?(k.members.length===4?99:88):(s.index||s.order)?96:103);
+      if(k.id==='rot')return n===5?83:103;
+      if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
+      return diagram?396:n===5?176+87*(k.gens[0]-n):211+114*(k.gens[0]-n);
+    }
     const y = n => 48+rows.indexOf(n)*99;
     for(const k of A.subgroups) {
       if(key(k.id)!==k.id) continue;
       const multi=diagram && k.conjugates.length>1;
       const picked=h && key(h.id)===k.id;
       const id= picked ? h.id : k.id;
-      const spacing=both ? (k.members.length===4?99:88) : (s.index||s.order)?96:103;
-      const x = 270+(Number(!!s.index)-Number(!!s.order))*22+
-        (multi?Math.sign(k.col)*1.55:k.col)*spacing;
+      const x=column(k);
       const p = [x,y(k.members.length)];
-      let str=(multi?'_2':'')+(s.types ? k.type : name(byId[id],s));
+      let str=(multi?'_'+k.conjugates.length:'')+(s.types ? k.type : name(byId[id],s));
       if (q && active(k) && s.collapsed && h.id!=='e') {
         if (k.id==='G') str=q.type;
         else if (s.types) str='C_'+k.members.length/h.members.length;
         else if (k===h) str='⟨N⟩';
-        else str='⟨'+word(k.members.find(x=>!h.members.includes(x)),s.notation)+'N⟩';
+        else str='⟨'+word(k.members.find(x=>!h.members.includes(x)),s.notation==='perm'&&n>3?'rf':s.notation)+'N⟩';
       }
-      const width = str.includes(',')? 94 : str.includes('⟨') && (str.includes('^') && str.includes('f') || multi || str.includes('N') || str.length>4) ? 79 : 60;
+      const width = str.includes(',')? (n===6?99:94) : str.includes('⟨') && (str.includes('^') && str.includes('f') || multi || str.includes('N') || str.length>4) ? 79 : 60;
       const special=look.secondary.map(key).includes(k.id);
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':''].join(' ');
       const marked=active(k) && q && !picked;
@@ -231,11 +280,11 @@ const Diagrams = (() => {
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="20" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="20" class="outline"/>
-        ${label(0,0,str,str.includes(',')?23:24)}`;
+        ${label(0,0,str,str.includes(',')?(n===6?(s.notation==='st'?15:20):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24)}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
       nodes.push(`<g role="button" tabindex="0" data-sub="${id}" class="subnode ${cls}" transform="translate(${p})"
-        aria-label="${multi?'Conjugacy class of size 2, ':''}${plain(name(byId[id],s))}, ${plain(k.type)}, order ${k.members.length}" aria-pressed="${!!picked}">
+        aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(k.type)}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-22" width="${width}" height="44" rx="11" class="target"/>
         ${contents}
       </g>`);
@@ -246,7 +295,7 @@ const Diagrams = (() => {
         if(seen.has(k.id))continue;
         const xs=k.conjugates.map(id=>pts[id][0]);
         k.conjugates.forEach(id=>seen.add(id));
-        const pad=s.mini?42:Math.max(...k.conjugates.map(id=>radii[id]))+4;
+        const pad=s.mini?42:Math.max(...k.conjugates.map(id=>radii[id]))+(n===6?2:4);
         const ry=s.mini?45:25;
         const wide=Math.max(...xs)-Math.min(...xs)+2*pad;
         rings.push(`<rect data-members="${k.conjugates.join(' ')}" class="class-ring ${active(k)?'':'dim'}"
@@ -260,25 +309,27 @@ const Diagrams = (() => {
       if (seen.has(id+'-'+target)) continue;
       seen.add(id+'-'+target);
       const p=pts[id], b=pts[target], diff=b[0]-p[0];
-      const trim=(v,other,n) => {
-        const d=s.mini ? Math.min((s.normal||h||q||s.subClasses)?43:38,42*99/Math.abs(diff)) :
-          Math.min(n, Math.abs(diff)>0 ? 31*99/Math.abs(diff) : n);
-        return v.map((z,i)=>z+(other[i]-z)*d/99);
+      const trim=(v,other,radius)=>{
+        const dy=Math.abs(other[1]-v[1]), dx=Math.abs(diff);
+        const gap=s.subClasses&&!diagram?26:s.normal||q||h?23:18;
+        const fraction=s.mini?Math.min(43/dy,42/dx):
+          1/Math.hypot(dx/(radius+2),dy/gap);
+        return v.map((z,i)=>z+(other[i]-z)*fraction);
       };
-      const gap=s.subClasses && !diagram ? 26 : s.normal||q||h?23:18;
-      const from=trim(p,b,gap);
-      const to=trim(b,p,gap);
+      const from=trim(p,b,radii[id]);
+      const to=trim(b,p,radii[target]);
       links.push(`<line x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}"
         class="cover ${q?(active(k)?'strong':'dim'):''}" data-bottom="${id}" data-top="${target}"/>`);
     }
     const divisor=q && s.collapsed ? h.members.length : 1;
-    const scale=(title,x,value)=>`<g class="axis"><text x="${x}" y="19">${title}</text>${rows.filter(n=>n>=divisor).map(n=>
+    const scale=(title,x,value)=>`<g class="axis"><text x="${x}" y="19">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
       `<text x="${x}" y="${y(n)+5}">${value(n)}</text>`).join('')}</g>`;
-    const axis=(s.index?scale('Index',26,n=>8/n):'')+(s.order?scale('Order',514,n=>n/divisor):'');
-    return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of D₄','lattice');
+    const axis=(s.index?scale('Index',n===6?20:26,n=>size/n):'')+(s.order?scale('Order',n===6?(diagram?617:763):n===5?598:514,n=>n/divisor):'');
+    return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),'lattice',n===6?(diagram?'-10 0 662 592':'-10 0 808 592'):n===5?'0 0 628 392':'0 0 540 392');
   }
   function quotientPositions(h) {
-    if(!h.normal) return [0,1,2,3].map(i=>polar(i,4,121));
+    if(!h.normal)return elements.slice(0,h.index).map(i=>polar(i,h.index,121));
+    if(h.index===6)return [0,1,2,3,4,5].map(i=>polar(i%3,3,i<3?157:76));
     return h.index===4 ? [[158,91],[382,91],[158,301],[382,301]]:
       h.index===2 ? [[145,196],[395,196]]:[[270,196]];
   }
@@ -293,11 +344,11 @@ const Diagrams = (() => {
       if(i===j) {
         if(s.hideLoops)return;
         // Each fixed coset gets its own outward loop, as in Chapter 5.
-        body=`<g transform="translate(${a}) rotate(${-90*i})">
+        body=`<g transform="translate(${a}) rotate(${-360*i/h.index})">
           ${path('M28 -15 C82 -53 82 53 28 15',color)}
           <path transform="translate(28 15) rotate(215)" fill="${color}" d="M1 0 -14 -5 -10 0 -14 5Z"/></g>`;
       } else if(!pair) {
-        body=g===3 && s.gens.includes(1) ? edge(a,b,color,34,true,31) : arc(a,b,color,31);
+        body=(Math.abs(i-j)===1||Math.abs(i-j)===h.index-1) && !(g>A.inverse(g)&&s.gens.includes(A.inverse(g))) ? arc(a,b,color,31) : edge(a,b,color,32,true,31);
       } else {
         const duplicate=s.gens.some(k=>k<g && permutations[k][i]===j && permutations[k][j]===i);
         body=edge(a,b,color,duplicate?34:0);
@@ -306,15 +357,31 @@ const Diagrams = (() => {
     });
     const nodes=sets.map((c,i)=>`<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0"
       aria-label="Right coset ${plain(set(c,s))}"><circle r="31" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>
-      ${label(0,0,i?'H'+word(c[0],s.notation):'H',22)}</g>`);
+      ${label(0,0,i?'H'+word(c[0],s.notation):'H',s.notation==='st'||s.notation==='perm'?16:22)}</g>`);
     return frame(lines.join('')+nodes.join(''),'Action graph on the right cosets of '+plain(name(h,s)));
   }
   function collapsed(s,h) {
+    // Keep coset names compact, with full permutation labels in the element views.
+    if(n>3 && s.notation==='perm' && h.id!=='e')s={...s,notation:'rf'};
     if(!h.normal)return actionGraph(s,h);
     const q=A.quotient(h);
     if(h.id==='e') return cayley(s,h);
     const pts=quotientPositions(h);
     const cs=palette(s.gens), edges=new Map();
+    if(h.index===6){
+      const arrows=[];
+      for(const g of s.gens)q.sets.forEach((_,i)=>{
+        const j=q.table[i][q.of[g]];
+        if(i===j)return;
+        const directed=q.table[j][q.of[g]]!==i;
+        if(!directed && i>j)return;
+        const code=i+','+j;
+        const bend=(edges.get(code)||0)*28;
+        edges.set(code,(edges.get(code)||0)+1);
+        arrows.push(directed&&!bend?arc(pts[i],pts[j],cs[g],27):edge(pts[i],pts[j],cs[g],bend,directed,27));
+      });
+      return frame(arrows.join('')+q.sets.map((c,i)=>`<g class="quotient-node" role="button" tabindex="0" data-coset="${i}" transform="translate(${pts[i]})" aria-label="${plain(set(c,s))}"><circle r="27" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>${label(0,0,i?word(c[0],s.notation)+'N':'N',s.notation==='st'?15:18)}</g>`).join(''),'Quotient graph of D₃');
+    }
     // Parallel colors may have the same image. Retain both, but omit identity loops.
     for (const g of s.gens) q.sets.forEach((_,i)=>{
       const j=q.table[i][q.of[g]];
@@ -331,32 +398,38 @@ const Diagrams = (() => {
     return frame(lines+q.sets.map((set,i)=>`<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0" aria-label="Coset ${plain('{'+set.map(x=>word(x,s.notation)).join(', ')+'}')}">
       <circle r="37" stroke="#213441" stroke-width="1.6" fill="${fills[i]}"/>
       ${label(0,0,i ? word(set[0],s.notation)+'N' : 'N',23)}
-      ${label(0,pts[i][1]<196?-62:62,'{'+set.map(x=>word(x,s.notation)).join(', ')+'}',q.sets.length===1?22:18)}
+      ${label(0,pts[i][1]<196?-62:62,'{'+set.map(x=>word(x,s.notation)).join(', ')+'}',Math.min(18,Math.floor(200/set.length*0.5)))}
     </g>`).join(''),'Quotient graph, '+plain(q.type));
   }
   // Calculate box spans from element positions, independent of how words are printed.
+  const elementHTML=(x,notation)=>notation==='perm'&&n>3?
+    '<span class="perm-word">'+math(word(x,notation)).replaceAll(')(',')<br>(')+'</span>':math(word(x,notation));
   function boxes(grid,groups,notation,style,describe) {
-    return `<div class="boxes">${groups.map((members,i)=>{
+    const colsCount=grid[0].length;
+    return `<div class="boxes" style="--cols:${colsCount};--rows:${grid.length}">${groups.map((members,i)=>{
       const cells=members.map(x=>grid.flat().indexOf(x));
-      const rows=cells.map(j=>Math.floor(j/4)), cols=cells.map(j=>j%4);
+      const rows=cells.map(j=>Math.floor(j/colsCount)), cols=cells.map(j=>j%colsCount);
       const row=Math.min(...rows), col=Math.min(...cols);
       const height=Math.max(...rows)-row+1, width=Math.max(...cols)-col+1;
       const coords=`grid-area:${row+1}/${col+1}/span ${height}/span ${width};grid-template-columns:repeat(${width},1fr)`;
       const title=describe(members,i);
-      const caption=title && members.length>1?`<span class="box-label ${width>1?'aside':''}">${math(title)}</span>`:'';
-      const labels=grid.flat().filter(x=>members.includes(x)).map(x=>math(word(x,notation))).join('');
+      const caption=title && (notation!=='perm'||n===3) && members.length>1 && groups.length<5 && !(width===3 && groups.length===4)?`<span class="box-label ${width>1?'aside':''}">${math(title)}</span>`:'';
+      const labels=grid.flat().filter(x=>members.includes(x)).map(x=>elementHTML(x,notation)).join('');
       return `<button class="box ${style(members)}" style="${coords}" data-box="${members.join(',')}" aria-pressed="false"
-        aria-label="${plain((title?title+' = ':'')+set(members,{notation}))}">${caption}${labels}</button>`;
+        title="${plain(title)}" aria-label="${plain((title?title+' = ':'')+set(members,{notation}))}">${caption}${labels}</button>`;
     }).join('')}</div>`;
   }
   function classPartition(s) {
-    return boxes([[0,1,4,6],[2,3,5,7]],A.elementClasses,s.notation,
+    const grid=n%2?[A.elementClasses.slice(0,-1).flat(),elements.slice(n)]:
+      [[0,...elements.slice(1,n/2),...elements.slice(n).filter(x=>x%2===0)],
+       [n/2,...elements.slice(n/2+1,n).reverse(),...elements.slice(n).filter(x=>x%2)]];
+    return boxes(grid,A.elementClasses,s.notation,
       group=>group.length===1?'central':'noncentral',()=>'');
   }
   function shoebox(h,side,s={}) {
     const plan=A.shoeboxes(h), left=side==='left';
     // Put the representative first on the left and last on the right.
-    const notation=s.notation==='st'?'st':(h.id==='rot'?!left:left)?'rf':'fr';
+    const notation=['st','perm'].includes(s.notation)?s.notation:(h.id==='rot'?!left:left)?'rf':'fr';
     return boxes(plan.grid,plan[side].sets,notation,
       c=>'coset '+(byId[h.normalizer].members.includes(c[0])?'common':'different'),
       (c,i)=>!i?'H':left?word(c[0],notation)+'H':'H'+word(c[0],notation));
@@ -368,15 +441,17 @@ const Diagrams = (() => {
     const look=appearance(s,h);
     const cut=i=>sorted && i % h.members.length===0;
     const head=(x,i,col)=>`<th scope="${col?'col':'row'}" class="${cut(i)?col?'vcut':'hcut':''}" data-${col?'col':'row'}="${x}">
-      <button data-v="${x}" title="Select the subgroup generated by ${plain(word(x,s.notation))}">${math(word(x,s.notation))}</button></th>`;
+      <button data-v="${x}" title="Select the subgroup generated by ${plain(word(x,s.notation))}">${elementHTML(x,s.notation)}</button></th>`;
     const body=order.map((x,i)=>`<tr class="${cut(i)?'break':''}">${head(x,i,false)}${order.map((y,j)=>{
       const z=mul(x,y), color=part?fills[part.of[z]]:s.colorClasses && s.mode==='elements'?
         symColors[z]:look.colors[z] || (h?'#fafbfc':symColors[z]);
       return `<td class="${cut(j)?'vcut':''} ${!part&&look.dim[z]?'muted':''}" style="--cell:${color}" data-product="${z}"><button data-cell="${x},${y}"
-        aria-label="${plain(word(x,s.notation))} times ${plain(word(y,s.notation))} equals ${plain(word(z,s.notation))}">${math(word(z,s.notation))}</button></td>`;
+        aria-label="${plain(word(x,s.notation))} times ${plain(word(y,s.notation))} equals ${plain(word(z,s.notation))}">${elementHTML(z,s.notation)}</button></td>`;
     }).join('')}</tr>`).join('');
     return `<div class="table-wrap"><table aria-label="Cayley table, row times column"><thead><tr><th>·</th>${order.map((x,i)=>head(x,i,true)).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
   return {math,plain,name,word,set,actions,fills,palette,cayley,cycle,axes,collapsed,lattice,table,layout,appearance,quotientPositions,shoebox,classPartition};
-})();
+}
+const Diagrams=diagramsFor(Algebra);
+Diagrams.forGroup=diagramsFor;
 if (typeof module !== 'undefined') module.exports = Diagrams;

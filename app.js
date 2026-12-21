@@ -1,14 +1,21 @@
 (() => {
   'use strict';
-  const A=Algebra, D=Diagrams, {math:m,plain}=D;
+  const {math:m,plain}=Diagrams;
+  let A,D,n,size,G;
+  function useGroup(number){
+    n=number;A=dihedral(n);D=diagramsFor(A);size=A.size;G=A.type;
+    document.body.dataset.n=n;
+    document.title=plain(G)+' · Small Groups Explorer · Visual Algebra';
+  }
+  useGroup(/^#D[3456]$/.test(location.hash)?Number(location.hash.at(-1)):4);
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph', gens:[1,4], layout:'auto', notation:'rf', bare:false, squares:false, diagram:false,
-    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:false, colorClasses:false,
+  const fresh=()=>({view:'graph', gens:[1,n], layout:'auto', notation:'rf', bare:false, squares:false, diagram:false,
+    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:true,
     cycleColor:true, selected:null, element:null, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s=fresh();
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s);
   const H=()=>A.byId[s.selected];
-  const presentation=()=>m(s.notation==='st'?'⟨ s, t  |  s^2 = t^2 = (st)^4 = 1 ⟩':'⟨ r, f  |  r^4 = f^2 = 1,  rfr = f ⟩');
+  const presentation=()=>m(s.notation==='perm'?'r = '+W(1)+',  f = '+W(n):s.notation==='st'?`⟨ s, t  |  s^2 = t^2 = (st)^${n} = 1 ⟩`:`⟨ r, f  |  r^${n} = f^2 = 1,  rfr = f ⟩`);
   const classColorsOn=()=>s.mode==='elements' && (s.view==='cycle'?s.cycleColor:s.colorClasses);
   const icons={
     columns:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
@@ -45,21 +52,22 @@
   const badge=(txt,cls='')=>`<span class="badge ${cls}">${txt}</span>`;
   const setsText=xs=>m(D.set(xs,s));
   const pick=(h,caption='')=>btn('pick-'+h.id,caption+m(N(h)),'pick');
-  const lmfdb=`<a class="outlink" href="https://www.lmfdb.org/Groups/Abstract/8.3" target="_blank" rel="noopener noreferrer" title="Open D₄ in the LMFDB in a new tab or window">LMFDB ${icon('external',16)}</a>`;
+  const lmfdb=()=>`<a class="outlink" href="https://www.lmfdb.org/Groups/Abstract/${size}.${A.gap}" target="_blank" rel="noopener noreferrer" title="Open ${plain(G)} in the LMFDB in a new tab or window">LMFDB ${icon('external',16)}</a>`;
   function groupBar(){
     $('tools').innerHTML=btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
-      btn('classes',icon('boxes')+'Element classes','view-option','aria-pressed="false" aria-controls="classes"')+
+      btn('classes',icon('boxes')+'Conjugacy classes','view-option','aria-pressed="false" aria-controls="classes"')+
       btn('reset',icon('reset',16)+'Reset','quiet')+btn('help',icon('help',17)+'Guide','quiet');
     $('intro').innerHTML=`<div class="identity">
-      ${menu('group',m('D_4')+'<span>Dihedral group of order 8</span>','Choose a group example','group-title')}
+      ${menu('group',m(n===3?'D_3 ≅ S_3':G)+'<span>Dihedral group of order '+size+'</span>','Choose a group example','group-title')}
       <span class="presentation">${presentation()}</span>
-      </div><div class="tools">${lmfdb}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
+      </div><div class="tools">${lmfdb()}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
   }
   const legend=(g,cs)=>`<span class="legend"><svg width="25" height="13" viewBox="0 0 25 13" aria-hidden="true" style="color:${cs[g]}">
     <path d="M1 6.5H23" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>${A.order(g)>2?'<path d="M25 6.5 14 2l2 4.5-2 4.5Z" fill="currentColor"/>':''}</svg>${m(W(g))}</span>`;
   function generators(){
     const cs=D.palette(s.gens);
-    const text = s.gens.length ? s.gens.slice(0,3).map(g=>legend(g,cs)).join('')+(s.gens.length>3?'+'+(s.gens.length-3):''):'None';
+    const limit=s.notation==='perm'&&n>3?1:3;
+    const text = s.gens.length ? s.gens.slice(0,limit).map(g=>legend(g,cs)).join('')+(s.gens.length>limit?'+'+(s.gens.length-limit):''):'None';
     return menu('gens',text,'Change generators','gen-select');
   }
   function toolbar(side) {
@@ -69,7 +77,7 @@
        <div class="end">${toggle('normal','Normal subgroups',s.normal)}
        ${titled('menu-axis','Order and index settings','settings')}</div>
       </div>`;
-    const notation=menu('notation',s.bare?'Hidden':s.squares?'Squares':m(({rf:'r^if^j',fr:'f^jr^i',st:'s, t'})[s.notation]),'Element labels');
+    const notation=menu('notation',s.bare?'Hidden':s.squares?'Squares':s.notation==='perm'?'Permutations':m(({rf:'r^if^j',fr:'f^jr^i',st:'s, t'})[s.notation]),'Element labels');
     if(side==='middle')return `<div class="options cycle-options"><div>${toggle('cyclecolors',s.view==='graph'?'Color both graphs by class':'Color by conjugacy class',classColorsOn())}</div></div>`;
     const sortBy=s.sort && h?m(N(h))+' · '+s.sort:'Standard';
     const left=s.view==='graph'? 'Generators '+generators() : s.view==='table' ?
@@ -84,30 +92,32 @@
       left ? tab('view-graph',graphName,'graph',s.view==='graph')+
       (s.triple?'':tab('view-cycle','<span>Cycle<span class="long-name"> graph</span></span>','cycle',s.view==='cycle'))+
       tab('view-table','<span class="table-name"><span class="long-name">Cayley </span>table</span>','table',s.view==='table')+
-      tab('view-square','Square','square',s.view==='square') :
+      tab('view-square',A.shape,'square',s.view==='square') :
       tab('lattice','Subgroup lattice','lattice',!s.diagram)+tab('diagram','Subgroup diagram','diagram',s.diagram);
     return `<div class="tabs">${items}${titled('expand-'+side,big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div>`;
   }
+  const cycleSummary=()=>`One ${n}-cycle and ${n} 2-cycles`;
   function caption() {
     const gen=A.generated(s.gens), h=H();
     if(s.view==='graph' && s.mode==='quotient') {
       const count=A.orbitCount(h,s.gens);
       const status=s.collapsed && count>1 ? ' · '+count+' components':'';
-      return (h.normal?m('D_4/N ≅ '+A.quotient(h).type):m('H ∖ D_4'))+status+
+      return (h.normal?m(G+'/N ≅ '+A.quotient(h).type):m('H ∖ '+G))+status+
         (!h.normal && s.collapsed?toggle('loops','Hide loops',s.hideLoops):'')+
         btn('collapse',s.collapsed?'Show original graph':'Collapse cosets '+icon('arrow',15),'switch-view');
     }
     if(s.view==='graph' && s.mode==='failure') return 'The same generator reaches two different left cosets.';
     if(s.view==='graph' && gen.index>1) return `${icon('alert',16)} ${m(N(gen))} has order ${gen.members.length} · ${gen.index} components (left cosets)`;
-    if(s.view==='square')return s.notation==='st'?m('s = f,  t = fr,  st = r'):'Select a reflection axis or the red quarter-turn.';
+    if(s.view==='square')return s.notation==='st'?m('s = f,  t = fr,  st = r'):s.notation==='perm'?presentation():'Select a reflection axis or the red rotation.';
     if(s.view==='table') return s.sort && h ?
       `${h.normal?'Each block is one coset':'Some blocks mix cosets'} · ${s.sort==='left'?'Left':'Right'} cosets of ${m(N(h))}` :
-      'Row × column · Select a cell to see the product';
+      s.notation==='perm'&&n>3?'Row × column · Scroll or expand to see more':'Row × column · Select a cell to see the product';
     if(s.mode==='normalizer'||s.mode==='compare') return 'Blue cosets are both left and right cosets.';
-    if(s.view==='cycle' && !h) return 'One cycle of length 4 and four cycles of length 2';
+    if(s.view==='cycle' && !h) return cycleSummary();
     if(s.view==='cycle') return 'Select a vertex to see its cyclic subgroup.';
-    if(A.same(s.gens,[1,4])) return `<span class="key">${legend(1,D.palette(s.gens))}90° rotation</span><span class="key">${legend(4,D.palette(s.gens))}Horizontal flip</span>`;
-    return `${m('⟨'+s.gens.map(W).join(', ')+'⟩ = D_4')} · Right multiplication`;
+    if(s.notation==='perm'&&n>3)return presentation();
+    if(A.same(s.gens,[1,n])) return `<span class="key">${legend(1,D.palette(s.gens))}${360/n}° rotation</span><span class="key">${legend(n,D.palette(s.gens))}Reflection</span>`;
+    return `${m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)} · Right multiplication`;
   }
   function counts(){
     const h=H();
@@ -118,26 +128,27 @@
       }
       return 'Highlighted subgroups contain '+m('N = '+N(h));
     }
-    return s.diagram?'8 conjugacy classes · Left subscripts give class sizes':'10 subgroups · 6 normal';
+    return s.diagram?A.subgroups.filter(h=>h.rep===h.id).length+' conjugacy classes · Left subscripts give class sizes':A.subgroups.length+' subgroups · '+A.subgroups.filter(h=>h.normal).length+' normal';
   }
   function cycleCaption(){
     if(s.mode==='quotient' && s.collapsed)return 'Colors match the cosets in the '+(H().normal?'quotient graph':'action graph')+'.';
     if(s.mode==='normalizer'||s.mode==='compare')return 'Blue cosets belong to the normalizer.';
-    return H() ? m(N(H()))+' · '+H().members.length+(H().id==='e'?' element':' elements') : 'One 4-cycle and four 2-cycles';
+    return H() ? m(N(H()))+' · '+H().members.length+(H().id==='e'?' element':' elements') : cycleSummary();
   }
   function elementPanel(){
-    return `<div class="class-intro"><h2>Conjugacy classes of elements</h2>
-      <p>Five classes · ${m('8 = 1 + 1 + 2 + 2 + 2')}</p>
+    return `<div class="class-intro"><h2>Conjugacy classes</h2>
+      <p>${A.elementClasses.length} classes · ${m(size+' = '+A.elementClasses.map(c=>c.length).sort((a,b)=>a-b).join(' + '))}</p>
       ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
       </div>
       ${D.classPartition(s)}
       <div class="box-guide"><span><i class="central"></i> Center ${m('Z(G) = '+D.set(A.center.members,s))}</span>
       <span><i class="noncentral"></i> Noncentral classes</span><p>Choose a box to highlight its elements.</p></div>
-      ${titled('classes','Close element classes','close')}`;
+      ${titled('classes','Close conjugacy classes','close')}`;
   }
   function draw() {
     const h=H(),left=$('left'),right=$('right'),middle=$('middle');
     document.querySelector('.presentation').innerHTML=presentation();
+    document.body.classList.toggle('permutations',s.notation==='perm'&&n>3);
     document.body.classList.toggle('triple',s.triple);
     findAction('triple').setAttribute('aria-pressed',s.triple);
     findAction('classes').setAttribute('aria-pressed',s.showClasses);
@@ -150,7 +161,7 @@
       <div class="caption" id="cycle-caption">${cycleCaption()}</div>`:'';
     right.innerHTML=tabs('right')+toolbar('right')+`<div class="viewport">${D.lattice(s,h)}</div>
       <div class="caption lattice-foot"><span id="counts">${counts()}</span>
-        ${s.diagram?'':toggle('subclasses','Conjugacy classes',s.subClasses)}</div>`;
+        ${s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div>`;
     $('explore').innerHTML=explorer(h);
     $('explore').hidden=s.showClasses && !h;
     $('classes').hidden=!s.showClasses;
@@ -167,6 +178,7 @@
       return `<span class="coset" style="--swatch:${color}">${m(prefix+' = '+D.set(c,s))}</span>`;
     }).join('')}</div>`;
   }
+  const productSign=(h,k)=>h.members.every(x=>k.members.every(y=>A.mul(x,y)===A.mul(y,x)))?' × ':' ⋊ ';
   function details(h){
     const norm=A.byId[h.normalizer], base=m('N')+' = '+m(N(h));
     if(s.mode==='elements' && s.element!==null){
@@ -185,13 +197,13 @@
       </div>`;
     if(s.mode==='normalizer') return `<div class="explain">${m('N_G(H) = '+N(norm))} <span>·</span>
       ${norm.members.length/h.members.length} of ${h.index} cosets agree <span>·</span>
-      Degree of normality ${h.normal?'1':'½'}</div>`+cosetLine(h,'left');
+      Degree of normality ${h.normal?'1':'1/'+h.conjugates.length}</div>`+cosetLine(h,'left');
     if(s.mode==='conjugates') return `<div class="explain">${h.normal?'All conjugates equal '+m('H')+'.':
-      'Conjugating by '+m(W(1))+' exchanges '+h.conjugates.map(id=>pick(A.byId[id])).join(' and ')+'.'}
-      <span>·</span> ${m('[D_4 : N_G(H)] = '+h.conjugates.length)}</div>`;
+      'Conjugates of '+m('H')+' '+h.conjugates.map(id=>pick(A.byId[id])).join(' ')+'.'}
+      <span>·</span> ${m('['+G+' : N_G(H)] = '+h.conjugates.length)}</div>`;
     if(s.mode==='quotient' && !h.normal) return `<div class="explain"><strong>Right coset action</strong> ${m('Hx · g = Hxg')}
-      <span>The right cosets form a transitive ${m('D_4')}-set. ${s.hideLoops&&s.collapsed?'Fixed-point loops are hidden.':'A loop means the generator fixes that coset.'}</span></div>`+cosetLine(h,'right');
-    if(s.mode==='quotient') return `<div class="explain">${base} <span>·</span> ${m('D_4/N ≅ '+A.quotient(h).type)}
+      <span>The right cosets form a transitive ${m(G)}-set. ${s.hideLoops&&s.collapsed?'Fixed-point loops are hidden.':'A loop means the generator fixes that coset.'}</span></div>`+cosetLine(h,'right');
+    if(s.mode==='quotient') return `<div class="explain">${base} <span>·</span> ${m(G+'/N ≅ '+A.quotient(h).type)}
         <span>${s.collapsed?'The highlighted interval is the quotient lattice. Identity loops are omitted.':'Each color marks one coset of the kernel.'}</span></div>`;
     if(s.mode==='failure') {
       const {g,y,end}=A.obstruction(h,s.gens);
@@ -200,16 +212,17 @@
         <span>The destination depends on the representative.</span></div>`;
     }
     if(s.mode==='product') {
-      const k=A.byId[s.complement];
-      return `<div class="explain">${m('D_4 ≅ '+h.type+' ⋊ '+k.type)} <span>·</span> Normal factor ${m(N(h))} <span>·</span>
-        Complement ${m(N(k))}<span>·</span> ${m(W(k.gens[0])+' · '+W(h.gens.at(-1))+' · '+W(k.gens[0])+' = '+W(A.conjugate(k.gens[0],h.gens.at(-1))))}</div>`;
+      const k=A.byId[s.complement], sign=productSign(h,k);
+      const [x,y]=k.members.flatMap(x=>h.members.map(y=>[x,y])).find(([x,y])=>A.mul(x,y)!==A.mul(y,x))||[];
+      return `<div class="explain">${m(G+' ≅ '+h.type+sign+k.type)} <span>·</span> Normal factor ${m(N(h))} <span>·</span>
+        Complement ${m(N(k))}<span>·</span> ${x?m(W(x)+' · '+W(y)+' · '+W(A.inverse(x))+' = '+W(A.conjugate(x,y))):'The two factors commute.'}</div>`;
     }
     return '';
   }
   function explorer(h) {
     if(!h) return `<div class="prompt">
         <div class="prompt-icon">${icon('focus',22)}</div>
-        <div><h2>Explore a subgroup</h2><p>Select a subgroup or ${s.view==='table'?'a row or column heading in the table':s.view==='square'?'a symmetry of the square':'a vertex in the graph'}.</p></div>
+        <div><h2>Explore a subgroup</h2><p>Select a subgroup or ${s.view==='table'?'a row or column heading in the table':s.view==='square'?'a symmetry of the '+A.shape.toLowerCase():'a vertex in the graph'}.</p></div>
         <div class="try">${pick(A.byId.rot,'Rotations ')}${pick(A.byId.f,'Reflection ')}${pick(A.center,'Center ')}</div>
       </div>`;
     const modes=[['elements','Elements'],['left','Left cosets'],['right','Right cosets'],['compare','Compare cosets'],
@@ -219,7 +232,7 @@
     const choices=modes.map(([key,text])=>btn('mode-'+key,text,'mode',`aria-pressed="${s.mode===key}"`)).join('');
     return `<div class="sub-info">
       ${menu('pick',m('H = '+N(h)+(h.id==='G'?'':' ≅ '+h.type)),'Choose a subgroup','h-title')}
-      ${badge(h.normal?'Normal':'Moderately unnormal',h.normal?'good':'purple')}
+      ${badge(h.normal?'Normal':n===4?'Moderately unnormal':'Nonnormal',h.normal?'good':'purple')}
       <span>Order <b>${h.members.length}</b></span><span>Index <b>${h.index}</b></span>
       ${setsText(h.members)}
       ${titled('clear','Clear selection','close')}
@@ -229,17 +242,18 @@
   const choice=(key,txt,on=false,hint='')=>btn(key,`<span>${txt}${hint?'<small>'+hint+'</small>':''}</span>${on?icon('check',16):''}`,'item'+(on?' chosen':''));
   const options=(arr)=>arr.map(v=>choice(...v)).join('');
   function popupBody(key) {
-    if(key==='group') return `<h3>Group examples</h3>`+options([
-      ['preset-square',m('D_4')+' · Symmetries of the square',s.notation!=='st','Rotation and flip'],
-      ['preset-pair',m('D_4')+' · Two reflections '+m('s, t'),s.notation==='st','Eight elements on an octagon'],
-      ['preset-normal',m('D_4')+' · Normalizer of '+m('⟨f⟩')],
-      ['preset-quotient',m('D_4')+' · Quotient by the center']
-    ]);
+    if(key==='group')return '<h3>Dihedral groups</h3>'+options([3,4,5,6].map(i=>
+      ['group-'+i,m(i===3?'D_3 ≅ S_3':'D_'+i)+' · '+['','','','Triangle','Square','Pentagon','Hexagon'][i],n===i,'Order '+2*i]))+
+      '<h3>Explore '+m(G)+'</h3>'+options([
+        ['preset-square','Rotation and reflection'],['preset-pair','Two reflections '+m('s, t')],
+        ['preset-normal','Normalizer of '+m('⟨f⟩')],['preset-quotient','Quotient by '+m(N(A.derived))]
+      ]);
     if(key==='notation') return '<h3>Element labels</h3>'+options([
       ['labels-rf',m('r^i f^j')+' · Rotation first',!s.bare && !s.squares && s.notation==='rf'],
       ['labels-fr',m('f^j r^i')+' · Flip first',!s.bare && !s.squares && s.notation==='fr'],
       ['labels-st',m('s, t')+' · Two reflections',!s.bare && !s.squares && s.notation==='st','s = f,  t = fr,  st = r'],
-      ...(['table','square'].includes(s.view)?[]:[['labels-square','Square configurations',s.squares],['labels-hide','Hide labels',s.bare]])
+      ['labels-perm','Permutations · '+m('S_'+n),s.notation==='perm'&&!s.bare&&!s.squares,'r = '+A.cycles(1)+',  f = '+A.cycles(n)],
+      ...(['table','square'].includes(s.view)?[]:[...(n===4?[['labels-square','Square configurations',s.squares]]:[]),['labels-hide','Hide labels',s.bare]])
     ])+(['table','square'].includes(s.view)?'':toggle('colors','Color by conjugacy class',classColorsOn()));
     if(key==='types') return options([['type-gen','Generators',!s.types&&!s.mini],['type-iso','Isomorphism types',s.types],['type-mini','Cycle graphs',s.mini]]);
     if(key==='axis') return '<h3>Level labels</h3>'+['index','order'].map(k=>
@@ -255,59 +269,76 @@
       return `<h3>Choose generators</h3>
         <div class="gen-grid">${A.elements.slice(1).map(x=>btn('toggle-'+x,legend(x,cs)+(s.gens.includes(x)?icon('check',14):''),'option',`aria-pressed="${s.gens.includes(x)}"`)).join('')}
          ${btn('clear-gens','Clear','quiet')}</div>
-        <p class="feedback ${gen.index>1?'incomplete':''}">${gen.index>1?`Generates ${m(N(gen))} · ${connectivity}`:'Generates all eight elements'}</p>
+        <p class="feedback ${gen.index>1?'incomplete':''}">${gen.index>1?`Generates ${m(N(gen))} · ${connectivity}`:'Generates all '+size+' elements'}</p>
         <h3>Presets</h3>
-        ${options([['gens-rf',m('r, f')+' · Rotation and flip',A.same(s.gens,[1,4])],['gens-pair',m('s, t')+' · Two reflections',A.same(s.gens,[4,7]),'s = f,  t = fr,  st = r'],
+        ${options([['gens-rf',m('r, f')+' · Rotation and flip',A.same(s.gens,[1,n])],['gens-pair',m('s, t')+' · Two reflections',A.same(s.gens,[n,size-1]),'s = f,  t = fr,  st = r'],
           ['gens-rot',m('r')+' · Rotations only',A.same(s.gens,[1])]])}
         <div class="layout"><span>Layout</span><select aria-label="Cayley graph layout" id="layout">
-          ${['Automatic','Concentric circles','Octagon'].map((txt,i)=>{const k=['auto','rings','octagon'][i];return `<option value="${k}" ${k===s.layout?'selected':''}>${txt}</option>`}).join('')}
+          ${['Automatic','Concentric circles',size+'-gon'].map((txt,i)=>{const k=['auto','rings','octagon'][i];return `<option value="${k}" ${k===s.layout?'selected':''}>${txt}</option>`}).join('')}
         </select></div>${btn('done','Done','primary done')}`;
     }
   }
 
 
   function automorphismList(){
-    const [a,b]=s.notation==='st'?[4,7]:[1,4];
+    const [a,b]=s.notation==='st'?[n,size-1]:[1,n];
     const list=A.automorphisms.slice().sort((a,b)=>Number(b.inner)-Number(a.inner));
     return `<details class="autos"><summary>Images of the generators</summary>
-      <p>Each row determines one automorphism. The four inner automorphisms act by conjugation. The other four form the second coset of Inn(${m('G')}).</p>
+      <p>Each row determines one automorphism. Inner automorphisms act by conjugation. ${n===3?"Every automorphism here is inner.":"The outer automorphisms form the other coset of Inn("+m("G")+")."}</p>
       <div class="images">${list.map(({images,inner})=>`<div>
         ${m(W(a)+' ↦ '+W(images[a]))} ${m(W(b)+' ↦ '+W(images[b]))}<span>${inner?'Inner':'Outer'}</span>
       </div>`).join('')}</div></details>`;
   }
   function properties(){
     const pair=(label,val)=>`<div><span>${label}</span><div>${val}</div></div>`;
+    const sylow=[2,3,5].filter(p=>size%p===0).map(p=>{
+      let power=p;
+      while(size%(power*p)===0)power*=p;
+      const groups=A.subgroups.filter(h=>h.members.length===power);
+      return pair('Sylow '+p+'-subgroups',groups.map(h=>pick(h)).join(' ')+(groups.length===1?' (unique)':''));
+    });
+    const normalCount=A.subgroups.filter(h=>h.normal).length;
+    const inn=A.automorphisms.filter(a=>a.inner).length;
+    const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
-      ${pair('Group',m('D_4')+' · Dihedral group of order 8')}
-      ${pair('Also known as','Symmetries of the square')}
-      ${pair('GAP SmallGroup ID','[8, 3] &nbsp; '+lmfdb)}
+      ${pair('Group',m(G)+' · Dihedral group of order '+size)}
+      ${pair('Also known as',(n===3?m('S_3')+' · ':n===6?m('S_3 × C_2')+' · ':'')+'Symmetries of the '+A.shape.toLowerCase())}
+      ${pair('GAP SmallGroup ID','['+size+', '+A.gap+'] &nbsp; '+lmfdb())}
       ${pair('Presentation',presentation())}
-      ${pair('Properties','Nonabelian · Solvable · Nilpotent of class 2')}
-      ${pair('Exponent','4')}
+      ${pair('Properties','Nonabelian · Solvable'+(n===4?' · Nilpotent of class 2':''))}
+      ${pair('Exponent',n%2?size:n)}
       ${pair('Center '+m('Z(G)'),pick(A.center))}
       ${pair('Commutator '+m('G′'),pick(A.derived))}
-      ${pair('Abelianization',btn('preset-quotient',m('D_4/'+N(A.center)+' ≅ V_4'),'pick'))}
-      ${pair('Sylow 2-subgroup',pick(A.byId.G)+' (unique)')}
-      ${pair('Element orders',[1,2,4].map(n=>A.elements.filter(v=>A.order(v)===n).length+' of order '+n).join(' · '))}
-      ${pair('Subgroups',btn('show-normal','6 normal out of 10','pick'))}
+      ${pair('Abelianization',btn('preset-quotient',m(G+'/'+N(A.derived)+' ≅ '+A.quotient(A.derived).type),'pick'))}
+      ${sylow.join('')}
+      ${pair('Element orders',orders.map(n=>A.elements.filter(v=>A.order(v)===n).length+' of order '+n).join(' · '))}
+      ${pair('Subgroups',btn('show-normal',normalCount+' normal out of '+A.subgroups.length,'pick'))}
       </div>
       <h3>Automorphisms</h3>
       <div class="facts">
-        ${pair('Aut('+m('G')+')',m('D_4')+' · Order '+A.automorphisms.length)}
-        ${pair('Inn('+m('G')+')',m('G/Z(G) ≅ V_4')+' · Order '+A.automorphisms.filter(a=>a.inner).length)}
-        ${pair('Out('+m('G')+')','Aut('+m('G')+') / Inn('+m('G')+') '+m('≅ C_2')+' · Order 2')}
+        ${pair('Aut('+m('G')+')',m(n===5?'C_5 ⋊ C_4':G)+' · Order '+A.automorphisms.length)}
+        ${pair('Inn('+m('G')+')',m('G/Z(G) ≅ '+A.quotient(A.center).type)+' · Order '+inn)}
+        ${pair('Out('+m('G')+')','Aut('+m('G')+') / Inn('+m('G')+') '+m('≅ C_'+A.automorphisms.length/inn)+' · Order '+A.automorphisms.length/inn)}
       </div>
       ${automorphismList()}
-      <h3>Semidirect products</h3>
-      <p>${A.complements.length} factor pairs form ${A.productClasses.length} classes under simultaneous conjugation in ${m('D_4')}. Select a pair to see its factors.</p>
+      <h3>${n===6?"Direct and semidirect products":"Semidirect products"}</h3>
+      <p>${A.complements.length} factor pairs form ${A.productClasses.length} class${A.productClasses.length===1?"":"es"} under simultaneous conjugation in ${m(G)}. Select a pair to see its factors.</p>
       <div class="products">${A.productClasses.map(pairs=>{
         const [n,k]=pairs[0];
-        const pairButton=([a,b])=>btn('product-'+a.id+'-'+b.id,m(N(a)+' ⋊ '+N(b)),'pick');
-        return `<div class="orbit"><div>${m(n.type+' ⋊ '+k.type)}${pairButton(pairs[0])}</div>
-          <details><summary>${pairs.length} pairs</summary>${pairs.slice(1).map(pairButton).join('')}</details></div>`;
+        const sign=productSign(n,k);
+        const pairButton=([a,b])=>btn('product-'+a.id+'-'+b.id,m(N(a)+sign+N(b)),'pick');
+        return `<div class="orbit"><div>${m(n.type+sign+k.type)}${pairButton(pairs[0])}</div>
+          ${pairs.length===1?'<small>1 pair</small>':`<details><summary>${pairs.length} pairs</summary>${pairs.slice(1).map(pairButton).join('')}</details>`}</div>`;
       }).join('')}</div>`;
   }
   function guide() {
+    if(n!==4)return `<div class="guide">
+      <h3>Explore the ${A.shape.toLowerCase()}</h3><p>The red generator ${m('r')} rotates counterclockwise through ${360/n}°. The blue generator ${m('f')} reflects across the vertical axis. Read products from left to right.</p>
+      <h3>Choose a notation</h3><p>In Labels, switch between rotation first, flip first, and the adjacent reflections ${m('s = f')} and ${m('t = fr')}. Choose Two reflections under Generators to change the edges too. Permutations show how the numbered corners move. For the larger polygons, subgroup and coset names keep their shorter rotation and reflection words.</p>
+      ${n===3?'<h3>See the permutations</h3><p>Choose Permutations in Labels, then Triangle. The vertices run counterclockwise from 1 at the top. The product '+m('(123)(23) = (13)')+' applies the rotation first.</p>':''}
+      <h3>Compare classes</h3><p>Open Three views and select a box in Conjugacy classes. Turn on Subgroup conjugacy classes to group conjugate subgroups in dashed outlines.</p>
+      <h3>Follow a subgroup</h3><p>Choose a vertex to find its centralizer, or select a subgroup to compare cosets, see its normalizer or collapse its right cosets. For normal subgroups this gives a quotient group.</p>
+      <h3>Try an example</h3><p>${n===6?'Choose the center '+m('⟨r^3⟩')+' and take the quotient to see '+m('D_3')+'.':'Select a reflection subgroup. Compare its left and right cosets, then see the action on '+n+' points.'}</p></div>`;
     return `<div class="guide">
       <h3>Read the Cayley graph</h3><p>Start at ${m('1')} on the right. A red arrow multiplies on the right by ${m('r')}, a counterclockwise quarter-turn. A blue edge multiplies by ${m('f')}, a horizontal flip. Follow words from left to right.</p>
       <h3>Watch the square move</h3><p>Choose Square configurations under Labels. Start with 1 and 2 on top. A horizontal flip swaps the left and right columns. Hover over a square to read its group element.</p>
@@ -315,7 +346,7 @@
       <h3>Find commuting elements</h3><p>Hover over a vertex to see its centralizer. Click it, then select the subgroup in the Centralizer row to highlight every element that commutes with it. Try a quarter-turn, a half-turn and a reflection.</p>
       <h3>Try removing a generator</h3><p>Open Generators and turn off ${m('f')}. The two components are the left cosets of ${m('⟨r⟩')}. Two reflections give a different picture of the same group.</p>
       <h3>Link the three views</h3><p>Choose Three views, then select a subgroup in the lattice to see its elements in both graphs. Click a vertex to generate its cyclic subgroup. Click a selected lattice node again to clear it. The settings beside Normal subgroups control the index and order scales.</p>
-      <h3>Compare conjugacy classes</h3><p>Choose Element classes to color the graphs and see the partition of ${m('D_4')}. Purple boxes mark central elements. Select an orange box to find its two elements on the graphs. The Conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
+      <h3>Compare conjugacy classes</h3><p>Choose Conjugacy classes to color the graphs and see the partition of ${m(G)}. Purple boxes mark central elements. Select an orange box to find its two elements on the graphs. The Subgroup conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
       <h3>Read the shoeboxes</h3><p>Select ${m('⟨f⟩')} and choose Compare cosets. Blue boxes are cosets in the normalizer. In the red region the left cosets run vertically and the right cosets run horizontally. Each element keeps its position, even when its word changes. Select a box to find its members on the graphs.</p>
       <h3>Compare the two Klein four-groups</h3><p>Choose Cycle graphs under the lattice’s Labels menu. The two copies of ${m('V_4')} contain different reflections. Blue marks axes through opposite sides. Green marks the diagonals.</p>
       <h3>Read the subgroup diagram</h3><p>One node represents a conjugacy class. A left subscript gives its size. Selecting a class shows a representative. Choose Conjugates to see all its members, or use the subgroup picker to switch representatives.</p>
@@ -363,11 +394,11 @@
     document.body.classList.toggle('expanded',!was);
     if(!was)$(side).classList.add('full');
   }
-  // Move the eight original vertices to their actual image cosets, keeping
+  // Move the original vertices to their actual image cosets, keeping
   // the finished graph immediately usable for keyboard and reduced-motion users.
   function animateQuotient(before){
     const h=H();
-    if(!h || h.index===8 || !before || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(!h || h.index===size || !before || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const after=$('left').querySelector('.figure');
     const moving=s.collapsed?before:after, fixed=s.collapsed?after:before;
     const src=D.layout(s).pts, dst=D.quotientPositions(h), {of}=A.action(h);
@@ -454,13 +485,23 @@
     }
     if(dialog.open)dialog.close();
     if(id==='close')return;
+    if(action==='group'){
+      const previous=s, twoReflections=A.same(s.gens,[n,size-1]);
+      useGroup(+v);
+      s=fresh();
+      for(const key of ['triple','view','index','order','types','mini','diagram','subClasses','normal','showClasses','colorClasses','cycleColor'])s[key]=previous[key];
+      s.notation=previous.notation;
+      if(twoReflections)s.gens=[n,size-1];
+      history.replaceState(null,'','#D'+n);
+      groupBar();
+    }
     if(action==='reset'||action==='preset') {
       const triple=s.triple;
       s=fresh();
       if(action==='preset')s.triple=triple;
-      if(v==='pair'){s.gens=[4,7];s.notation='st'}
+      if(v==='pair'){s.gens=[n,size-1];s.notation='st'}
       if(v==='normal')select('f','normalizer');
-      if(v==='quotient'){s.normal=true;select('center','quotient');s.collapsed=true}
+      if(v==='quotient'){s.normal=true;select(A.derived.id,'quotient');s.collapsed=true}
       const full=document.querySelector('.full');
       if(full)expand(full.id);
     }
@@ -537,7 +578,7 @@
       const g=+v;
       if(id==='clear-gens')s.gens=[];
       else if(action==='gens'){
-        s.gens=({rf:[1,4],pair:[4,7],rot:[1]})[v];s.layout='auto';
+        s.gens=({rf:[1,n],pair:[n,size-1],rot:[1]})[v];s.layout='auto';
         if(v==='pair'||s.notation==='st'){
           s.notation=v==='pair'?'st':'rf';s.squares=false;s.bare=false;
         }
@@ -647,7 +688,7 @@
       });
       $('counts').innerHTML=m(N(h))+' = '+setsText(h.members);
     }else{
-      const node=document.querySelector(`[data-sub="${h.id}"]`) || document.querySelector(`[data-sub="${h.conjugates[1]}"]`);
+      const node=document.querySelector(`[data-sub="${h.id}"]`) || h.conjugates.map(id=>document.querySelector(`[data-sub="${id}"]`)).find(Boolean);
       node?.classList.add('preview');
       document.querySelectorAll(`[data-v="${v}"]`).forEach(el=>el.classList.add('preview'));
       if(s.collapsed)document.querySelector(`[data-coset="${A.action(H()).of[+v]}"]`)?.classList.add('preview');
