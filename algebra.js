@@ -67,12 +67,13 @@ function cyclicExtension(n,dic) {
 }
 
 // The proper subgroups and nontrivial quotients in this catalogue have order
-// at most 12. Element orders distinguish the types that actually arise.
+// at most 15. Element orders distinguish the types that actually arise.
 function smallType(xs,order){
   const m=xs.length, orders=xs.map(order);
   if(orders.includes(m))return 'C_'+m;
   if(m===4)return 'V_4';
   if(m===6)return 'D_3';
+  if(m===10)return 'D_5';
   if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
   if(m===12&&orders.includes(3)&&!orders.includes(6))return 'A_4';
   throw Error('Unclassified subgroup of order '+m);

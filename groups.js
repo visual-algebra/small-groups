@@ -2,11 +2,17 @@
 const Catalogue=(()=>{
   const algebra=typeof module==='undefined'?Algebra:require('./algebra.js');
   const entries=[
-    ['C6','C_6',6,2,'Cyclic group','Abelian'],
-    ['C8','C_8',8,1,'Cyclic group','Abelian'],
+    // The cyclic examples run through the order bound of the Chapter 2 table.
+    ...Array.from({length:30},(_,i)=>{
+      const n=i+1;
+      const gap=n===30?4:[6,10,12,14,18,20,21,22,24,26,28].includes(n)?2:1;
+      return ['C'+n,'C_'+n,n,gap,n===1?'Trivial group':'Cyclic group','Cyclic'];
+    }),
+    ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
     ['C2x3','C_2^3',8,5,'Elementary abelian group','Abelian'],
-    ['C16','C_16',16,1,'Cyclic group','Abelian'],
+    ['C3xC3','C_3^2',9,2,'Elementary abelian group','Abelian'],
+    ['C6xC2','C_6 × C_2',12,5,'Direct product','Abelian'],
     ['C8xC2','C_8 × C_2',16,5,'Direct product','Abelian'],
     ['C4xC4','C_4^2',16,2,'Direct product','Abelian'],
     ['C4xV4','C_4 × C_2^2',16,10,'Direct product','Abelian'],
@@ -21,6 +27,8 @@ const Catalogue=(()=>{
     ['D4xC2','D_4 × C_2',16,11,'Direct product','Other groups'],
     ['Q8xC2','Q_8 × C_2',16,12,'Direct product','Other groups'],
     ['V4rtC4','C_2^2 ⋊ C_4',16,3,'Semidirect product','Other groups'],
+    ['Dic10','Dic_10',20,1,'Dicyclic group','Dicyclic groups'],
+    ['AGL15','AGL_1(ℤ_5)',20,3,'Affine general linear group','Other groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
   const range=n=>Array.from({length:n},(_,i)=>i);
@@ -38,12 +46,16 @@ const Catalogue=(()=>{
   const sign=x=>x<0?'−1':'1';
   const tuple=(i,j)=>'('+i+','+j+')';
   function cyclic(n){
-    return {gens:[1],alternate:[2,3],notation:{power:'Powers',add:'Residues',root:'Roots of unity'},
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    const phi=range(n).filter(x=>gcd(x,n)===1).length;
+    const aut=({8:'V_4',12:'V_4',15:'C_4 × C_2',16:'C_4 × C_2',20:'C_4 × C_2',24:'C_2^3',28:'C_6 × C_2',30:'C_4 × C_2'})[n]||'C_'+phi;
+    const alternate=n===1?[]:n<5?[n-1]:[2,3];
+    return {gens:[1%n],alternate,notation:{power:'Powers',add:'Residues',root:'Roots of unity'},
       word:(x,t)=>t==='add'?String(x):t==='root'?root(n,x):pow('r',x)||'1',
       mul:(x,y)=>(x+y)%n,matrix:x=>[root(n,x),'0','0',root(n,-x)],
-      matrixNames:['R'],root:n,alias:'ℤ_'+n,aut:n===6?'C_2':n===16?'C_4 × C_2':'V_4',
-      presentation:`⟨ r | r^${n} = 1 ⟩`,geometry:'circle',
-      tip:n===6?'Choose the generators r² and r³. Neither generates the group alone. Together they connect all six vertices.':'Select the index-two subgroup and follow every second arrow around the circle.'};
+      matrixNames:['R'],root:n,alias:'ℤ_'+n,aut,
+      presentation:n===1?'⟨1⟩':`⟨ r | r^${n} = 1 ⟩`,geometry:'circle',
+      tip:n===1?'The identity is the whole group and the only subgroup.':phi===n-1?'Every nonidentity element generates this group of prime order. Try changing the generator and follow the arrows.':n===6?'Choose the generators r² and r³. Neither generates the group alone. Together they connect all six vertices.':n%2?'Select a proper subgroup and follow its elements around the circle.':'Select the index-two subgroup and follow every second arrow around the circle.'};
   }
   function cube(){
     return {gens:[1,2,4],alternate:[3,5,7],notation:{letters:'Products',binary:'Binary triples'},
@@ -53,20 +65,32 @@ const Catalogue=(()=>{
       alias:'ℤ_2^3',aut:'GL_3(𝔽_2)',presentation:'⟨a,b,c | a^2 = b^2 = c^2 = 1, ab = ba, ac = ca, bc = cb⟩',
       geometry:'cube',tip:'Each generator toggles one coordinate. Switch to binary triples and select a Klein four-subgroup to see a plane in the three-dimensional vector space.'};
   }
+  function ternaryPlane(){
+    return {gens:[1,3],alternate:[4,5],geometry:'grid',root:3,
+      notation:{ab:'Products',coords:'Coordinates'},
+      word:(x,t)=>t==='coords'?tuple(x%3,x/3|0):pow('a',x%3)+pow('b',x/3|0)||'1',
+      mul:(x,y)=>(x%3+y%3)%3+3*(((x/3|0)+(y/3|0))%3),
+      matrix:x=>[root(3,x%3),'0','0',root(3,x/3|0)],matrixNames:['A','B'],
+      alias:'ℤ_3^2',aut:'GL_2(𝔽_3)',presentation:'⟨a,b | a^3 = b^3 = 1, ab = ba⟩',
+      tip:'Choose coordinates. Each of the four order-three subgroups is a line through the origin. Pick two elements on different lines to generate the plane.'};
+  }
   function split(key){
-    const q=key==='Q16', d=key==='D8', direct=['C4xC2','C8xC2','C4xC4'].includes(key), four=key==='C4rtC4'||key==='C4xC4';
-    const n=four||key==='C4xC2'?4:8, m=four?4:2;
+    const q=key==='Q16'||key==='Dic10', d=key==='D8', direct=['V4','C4xC2','C6xC2','C8xC2','C4xC4'].includes(key), four=key==='C4rtC4'||key==='C4xC4';
+    const n=key==='V4'?2:key==='C6xC2'?6:key==='Dic10'?10:four||key==='C4xC2'?4:8, m=four?4:2;
     const action=direct?1:key==='SD8'?3:key==='SA8'?5:n-1;
     const a=four?'a':'r',b=four?'b':d?'f':'s';
     const notation={[four?'ab':d?'rf':'rs']:a+' first',reverse:b+' first'};
     if(d)Object.assign(notation,{rs:'r first · s = f',st:'Two reflections',perm:'Permutations'});
     if(direct)notation.coords='Coordinates';
     if(q)notation.quat='Quaternions';
-    const mul=(x,y)=>(x%n+((x/n|0)%2?action:1)*(y%n)+(q&&x>=n&&y>=n?4:0))%n+n*((Math.floor(x/n)+Math.floor(y/n))%m);
+    if(key==='Dic10')notation.ab='Semidirect product · a, b';
+    const mul=(x,y)=>(x%n+((x/n|0)%2?action:1)*(y%n)+(q&&x>=n&&y>=n?n/2:0))%n+n*((Math.floor(x/n)+Math.floor(y/n))%m);
     const word=(x,t)=>{
       const i=x%n,j=Math.floor(x/n);
       if(t==='coords')return tuple(i,j);
+      if(t==='ab'&&key==='Dic10')return pow('a',3*i%5)+pow('b',(2*i+j)%4)||'1';
       if(t==='quat'){
+        if(key==='Dic10')return (i>=5?'−':'')+((pow('ζ',i%5)+(j?'j':''))||'1');
         const z=['','ζ','i','ζ^3'][i%4];
         return (i>=4?'−':'')+((z+(j?'j':''))||'1');
       }
@@ -74,15 +98,17 @@ const Catalogue=(()=>{
       return pow(a,i)+pow(t==='rs'?'s':b,j)||'1';
     };
     const matrix=x=>{
-      const i=x%n,j=Math.floor(x/n),r=root(n,i),s=root(n,action*i+(q&&j?4:0));
+      const i=x%n,j=Math.floor(x/n),r=root(n,i),s=root(n,action*i+(q&&j?n/2:0));
       if(direct&&four)return [r,'0','0',root(4,j)];
       if(four)return j%2?['0',r,'0',s,'0','0','0','0',root(4,j)]:diag(r,s,root(4,j));
       return j?[ '0',r,s,'0']:[r,'0','0',s];
     };
-    const relation=four?(direct?'ab = ba':'ab = ba^3'):direct?'rs = sr':q?'r^4 = s^2, rsr = s':b+'r'+b+' = '+pow('r',action);
+    const relation=four?(direct?'ab = ba':'ab = ba^3'):direct?'rs = sr':q?pow('r',n/2)+' = s^2, rsr = s':b+'r'+b+' = '+pow('r',action);
     const presentation='⟨'+a+','+b+' | '+pow(a,n)+' = '+(q?'':pow(b,m)+' = ')+'1, '+relation+'⟩';
-    const alias={C8xC2:'ℤ_8 × ℤ_2',C4xC4:'ℤ_4^2',D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
-    const tip=direct&&four?'Compare the six cyclic subgroups of order four. Each order-two subgroup lies in two of them.':four?'The relation ab = ba³ reverses the red arrows in successive rows. Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ as in Section 4.3.2.':
+    const alias={V4:'C_2^2',C6xC2:'ℤ_6 × ℤ_2',Dic10:'C_5 ⋊ C_4',C8xC2:'ℤ_8 × ℤ_2',C4xC4:'ℤ_4^2',D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
+    const tip=key==='V4'?'Each nonidentity element is its own inverse. Choose any two of them to generate the group.':
+      key==='Dic10'?'The five cyclic subgroups of order four share the same involution. Quotient by that involution to see the pentagon group.':
+      key==='C6xC2'?'Each of the three cyclic subgroups of order six contains the same subgroup of order three. Find it on the cycle graph.':direct&&four?'Compare the six cyclic subgroups of order four. Each order-two subgroup lies in two of them.':four?'The relation ab = ba³ reverses the red arrows in successive rows. Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ as in Section 4.3.2.':
       q?'Follow two blue arrows to the antipodal element. The quotient by the center is the square group.':
       'Start at the identity. Compare the next red step on the outer and inner circles. The second generator changes the step on the inner circle to '+action+' modulo '+n+'.';
     const octagon=d?{
@@ -96,9 +122,30 @@ const Catalogue=(()=>{
         return parts.join('')||'1';
       }
     }:{};
-    return {gens:[1,n],alternate:d?[8,15]:[1,n+1],notation,word,mul,matrix,alias,tip,presentation,
+    return {gens:[1,n],alternate:d?[8,15]:key==='Dic10'?[2,10]:[1,n+1],notation,word,mul,matrix,alias,tip,presentation,
       matrixNames:[a.toUpperCase(),b.toUpperCase()],root:n,geometry:four?'grid':'rings',...octagon,
-      aut:({C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:q||d?'V_4':undefined};
+      aut:({V4:'S_3',Dic10:'C_2 × Fr_20',C6xC2:'C_2 × S_3',C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:q||d?'V_4':undefined};
+  }
+  function affine(){
+    // Section 2's matrices act by r(x)=x+1 and s(x)=2x+1.
+    // The element i+5j represents r^i s^j, with s^j(x)=2^j(x+1)−1.
+    const matrix=x=>{
+      const a=(1<<(x/5|0))%5;
+      return [String(a),String((x%5+a-1)%5),'0','1'];
+    };
+    return {gens:[1,5],alternate:[1,9],geometry:'affine',
+      notation:{rs:'Generators · r, s',ab:'Chapter 2 · a, b',maps:'Affine maps'},
+      word:(x,t)=>{
+        if(t==='maps'){
+          const [a,b]=matrix(x);
+          return (a==='1'?'':a)+'x'+(b==='0'?'':'+'+b);
+        }
+        return pow(t==='ab'?'a':'r',x%5)+pow(t==='ab'?'b':'s',x/5|0)||'1';
+      },
+      mul:(x,y)=>(x%5+(1<<(x/5|0))*(y%5))%5+5*(((x/5|0)+(y/5|0))%4),
+      matrix,matrixNames:['r','s'],alias:'Fr_20 · F_5 · C_5 ⋊ C_4',
+      aut:'Fr_20',outer:'C_1',presentation:'⟨r,s | r^5 = s^4 = 1, rs = sr^3⟩',
+      tip:'Switch to affine maps. The red generator translates by one, and the blue generator sends x to 2x + 1 modulo five. The five subgroups of order four are the five point stabilizers.'};
   }
   function elementaryProduct(key){
     const binary=key==='C2x4',gens=binary?[1,2,4,8]:[1,4,8];
@@ -221,7 +268,7 @@ const Catalogue=(()=>{
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=['C6','C8','C16'].includes(key)?cyclic(entry.size):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
+    const model=entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():key==='C3xC3'?ternaryPlane():['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
       key==='A4'?alternating():key==='SL23'?binary():split(key);
     const group=algebra.finiteGroup({...entry,...model,custom:true,n:entry.size/2});

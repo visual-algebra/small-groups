@@ -12,7 +12,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const url=process.argv[2]||pathToFileURL('index.html').href;
   await p.goto(url);
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),26);
+  assert.equal(await count('#popup [data-do^="group-"]'),58);
   await click('compare16');
   assert.equal(new URL(p.url()).hash,'#compare16');
   await p.reload();
@@ -88,14 +88,14 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
     }
     await click('labels-matrix');
     assert.equal(await count('.matrix-label'),2*a.size);
-    const h=a.subgroups.find(h=>!h.normal)||a.subgroups[1];
+    const h=a.subgroups.find(h=>!h.normal)||a.subgroups[1]||a.byId.G;
     await p.locator('[data-sub="'+h.id+'"]').click();
     assert.equal(await count('.active.vertex'),2*h.members.length);
     await click('mode-compare');
     assert.equal(await count('.compare-grid .box'),h.index*2);
     await responsive(key,'compare');
     await click('mode-quotient');
-    assert.equal(await count('.quotient-node'),h.index);
+    assert.equal(await count(h.id==='e'?'#left .vertex':'.quotient-node'),h.index);
     await click('clear');
     await click('menu-gens');await click('gens-alt');await click('done');
     await click('menu-types');await click('type-mini');

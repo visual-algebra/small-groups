@@ -374,7 +374,15 @@ table thead{height:11.111%}
 .caption .switch{font-size:13px;padding:6px 0 6px 1px;color:var(--ink)}
 .dic-mini :is(circle,path){stroke-width:6}
 .class-ring{fill:none;stroke:#76828a;stroke-width:1.45;stroke-dasharray:4.5 3.4;pointer-events:none}
-.subnode.normal:not(.picked) .outline{stroke-dasharray:none;stroke-width:1.7;fill:#edf9f5}
+.subnode.normal:not(.picked) .outline{stroke-dasharray:4 3.4;stroke-width:1.7;fill:#dff5eb}
+.subnode.normal.picked .outline{stroke-dasharray:4 3.4;stroke:#064f45;stroke-width:2}
+.prime{font:1em Book;top:-.4em}
+.cyclic-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:4px 6px}
+.cyclic-choice{padding:6px 2px;border:1px solid var(--line);color:var(--forest)}
+.cyclic-choice[aria-pressed=true]{background:var(--mint);border-color:var(--green)}
+@media(max-width:530px){.cyclic-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cycle-options .switch{white-space:normal;text-align:left}
+.cycle-options .switch .track{flex-shrink:0}
 .subnode.normal:not(.picked):hover .outline{fill:#d8eee6}
 .pop-axis .switch{display:flex;padding:8px 10px;justify-content:flex-start;width:100%}
 .quotient-node{cursor:pointer;outline:none}
@@ -740,8 +748,8 @@ body[data-n="4"]{--cells:9}
 /* The larger groups have room for larger level numbers in SVG coordinates. */
 .catalogue .axis text{font-size:21px;fill:#52686e}
 .catalogue .axis text:first-child{font-size:17px}
-body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4]) .axis text{font-size:25px}
-body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4]) .axis text:first-child{font-size:20px}
+body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text{font-size:25px}
+body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text:first-child{font-size:20px}
 body[data-group=SL23] .axis text{font-size:32px}
 body[data-group=SL23] .axis text:first-child{font-size:24px}
 body[data-group=C4rtC4] .class-blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(310px,95%)}
