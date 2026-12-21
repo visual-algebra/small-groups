@@ -2,9 +2,21 @@
 
 [Launch Small Groups Explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 58 examples, including all groups of order at most 12 and all 14 groups of order 16. The cyclic picker covers C₁ through C₃₀, following the order range in the Chapter 2 table. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 68 examples, including every group up to order 20. The cyclic picker covers C₁ through C₃₀, following the order range in the Chapter 2 table. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+
+## Compare groups
+
+Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Each graph has an **Explore** link to its group.
 
 [Compare four Cayley graphs from Chapter 2](https://visual-algebra.github.io/small-groups/#compare16). Choose **Start at s** to follow the red r-arrow in C₈ × C₂, D₈, SD₈ and SA₈. The four destinations are rs, r⁷s, r³s and r⁵s. Choose another vertex to compare the same step in every graph. **Chapter 2 labels** switches to the book’s ±1, ±a, ±b, ±c and ±w, ±x, ±y, ±z.
+
+[Compare the four actions of C₄ on C₅](https://visual-algebra.github.io/small-groups/#compare20). Start at b and multiply by a. The destinations are ab, a²b, a³b and a⁴b. Choose **Relabel the vertices** to align the red arrows. The actions with exponents 2 and 3 give isomorphic affine groups, with inverse choices of the order-four generator.
+
+Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [five dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
+
+[Compare the two flattened cubes](https://visual-algebra.github.io/small-groups/#compare24) for S₄ and A₄ × C₂. Four of the eight triangles reverse orientation. Trace one step from the same position on both cubes or choose **Permutations** to inspect the elements.
+
+## Examples
 
 | Example | Group | Order | Try this |
 | --- | --- | --- | --- |
@@ -27,6 +39,7 @@ An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.m
 | [Direct product](https://visual-algebra.github.io/small-groups/#C4xC4) | C₄² | 16 | Find two cyclic subgroups of order four above each involution. |
 | [Direct product](https://visual-algebra.github.io/small-groups/#C4xV4) | C₄ × C₂² | 16 | Find the common square of all eight elements of order four. |
 | [Binary quadruples](https://visual-algebra.github.io/small-groups/#C2x4) | C₂⁴ | 16 | Choose binary coordinates. Each edge changes one bit. |
+| [Heptagon](https://visual-algebra.github.io/small-groups/#D7) | D₇ | 14 | Find the seven conjugate reflection subgroups. |
 | [Octagon](https://visual-algebra.github.io/small-groups/#D8) | D₈ | 16 | Compare the axes through vertices and through sides. |
 | [Semidihedral](https://visual-algebra.github.io/small-groups/#SD8) | SD₈ | 16 | Follow the red arrows three steps at a time on the inner circle. |
 | [Semiabelian](https://visual-algebra.github.io/small-groups/#SA8) | SA₈ | 16 | Compare the inner circle to SD₈. The step is now five. |
@@ -36,8 +49,17 @@ An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.m
 | [Direct product](https://visual-algebra.github.io/small-groups/#Q8xC2) | Q₈ × C₂ | 16 | Turn on **Normal subgroups** and compare with D₄ × C₂. |
 | [Semidirect product](https://visual-algebra.github.io/small-groups/#V4rtC4) | C₂² ⋊ C₄ | 16 | Conjugation by c exchanges a and b. Check that c² is central. |
 | [Semidirect product](https://visual-algebra.github.io/small-groups/#C4rtC4) | C₄ ⋊ C₄ | 16 | Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ in Section 4.3.2. |
+| [Nonagon](https://visual-algebra.github.io/small-groups/#D9) | D₉ | 18 | Follow the three reflection subgroups inside each copy of D₃. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C6xC3) | C₆ × C₃ | 18 | Find the involution shared by all four maximal cycles. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#D3xC3) | D₃ × C₃ | 18 | Compare the two layers of arrows with C₃ ⋊ D₃. |
+| [Semidirect product](https://visual-algebra.github.io/small-groups/#C3rtD3) | C₃ ⋊ D₃ | 18 | Check how f acts on both coordinates of C₃². |
+| [Decagon](https://visual-algebra.github.io/small-groups/#D10) | D₁₀ | 20 | Compare the five Klein four-subgroups and their common half-turn. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C10xC2) | C₁₀ × C₂ | 20 | Find the five vertices shared by all three 10-cycles. |
 | [Dicyclic group](https://visual-algebra.github.io/small-groups/#Dic10) | Dic₁₀ | 20 | Quotient by ⟨r⁵⟩ to see D₅. |
 | [Affine group](https://visual-algebra.github.io/small-groups/#AGL15) | AGL₁(ℤ₅) ≅ Fr₂₀ | 20 | Switch to affine maps and find the five point stabilizers. |
+| [Dicyclic group](https://visual-algebra.github.io/small-groups/#Dic12) | Dic₁₂ | 24 | Collapse the center to get D₆. |
+| [Cube rotations](https://visual-algebra.github.io/small-groups/#S4) | S₄ | 24 | Follow ab four times around an octagonal face. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#A4xC2) | A₄ × C₂ | 24 | Follow ab six times to return to the identity. |
 | [Binary tetrahedral group](https://visual-algebra.github.io/small-groups/#SL23) | SL₂(ℤ₃) ≅ 2T | 24 | Collapse the center to get A₄, then try the normal Q₈ subgroup. |
 
 ## Open the explorer
@@ -48,13 +70,15 @@ For development, open **index.html** directly. To serve the source as a static s
 
 ## Reading larger lattices
 
-Hover over the center to see Z(G), its generators and its elements. **Normal subgroups** adds dashed green outlines and a pale green fill. **Subgroup conjugacy classes** groups the remaining subgroups with their conjugates. Only classes with at least two members get a separate outline.
+Hover over the center to see Z(G), its generators and its elements. **Subgroup conjugacy classes** outlines every class, including singletons. **Normal subgroups** independently gives the singletons dashed green outlines and pale green shading. With both switches on, each singleton keeps just one outline.
 
-The widest lattices open zoomed in. Scroll horizontally to see more subgroups. The index and order scales stay in place. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections. For C₂⁴ the 20,160 automorphisms are listed in pages of 200.
+Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
+
+For C₂⁴, expand the lattice or select **Pop out** to open [the full lattice](https://visual-algebra.github.io/small-groups/#lattice-C2x4) in a separate tab. All 67 subgroups fit in one view. Portrait screens show the levels in columns. Tap a subgroup to read its generators and elements below the diagram. The fourth generator uses the book’s ePurple. Group properties lists the 20,160 automorphisms in pages of 200.
 
 ## Vertex labels
 
-Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
+Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₃ ⋊ D₃ uses 4 × 4 block matrices. S₄, A₄ × C₂, D₃ × C₃, C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
 
 For AGL₁(ℤ₅), the generators are r(x) = x + 1 and s(x) = 2x + 1 modulo five. In Chapter 2 notation a = r and b = s, so ab = ba³. For Dic₁₀ switch to the alternate generators a = r² and b = s to see ab = ba⁴. Both actions give semidirect products of C₅ by C₄. The book’s Dic₁₀ has order 20, which [GroupNames calls Dic₅](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/Dic5.html). The [affine group](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/F5.html) also appears as F₅.
 
@@ -99,6 +123,7 @@ node portable.cjs
 node --test test/*.test.cjs
 node test/browser.cjs
 node test/catalogue-browser.cjs
+node test/comparisons-browser.cjs
 ```
 
-Only the last two commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.
+Only the last three commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.

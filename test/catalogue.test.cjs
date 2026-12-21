@@ -5,6 +5,8 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  C6xC3:[12,12,18,48],C10xC2:[10,10,20,24],D7:[10,3,5,42],D9:[16,4,6,54],D10:[22,7,8,40],
+  D3xC3:[14,6,9,12],C3rtD3:[28,7,6,432],Dic12:[18,9,9,48],S4:[30,4,5,24],A4xC2:[26,6,8,24],
   V4:[5,5,4,6],C3xC3:[6,6,9,48],C6xC2:[10,10,12,12],Dic10:[10,5,8,40],AGL15:[14,4,5,20],
   C16:[5,5,16,8],C8xC2:[11,11,16,16],C4xC4:[15,15,16,96],C4xV4:[27,27,16,192],
   C2x4:[67,67,16,20160],D4xC2:[35,19,10,64],Q8xC2:[19,19,10,192],V4rtC4:[23,11,10,32],
@@ -172,5 +174,80 @@ test('every cyclic group in the Chapter 2 table is available',()=>{
     const g=C.create('C'+n);
     assert.equal(g.size,n);assert.equal(g.order(g.gens[0]),n);
     assert.equal(g.center.id,'G');
+  }
+});
+
+test('every group through order 20 is represented exactly once',()=>{
+  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5];
+  const core=[3,4,5,6].map(Algebra.dihedral).concat(Algebra.dicyclic(4),Algebra.dicyclic(6));
+  for(const [index,count] of counts.entries()){
+    const ids=[...core,...C.entries].filter(g=>g.size===index+1).map(g=>g.gap).sort((a,b)=>a-b);
+    assert.deepEqual(ids,Array.from({length:count},(_,i)=>i+1));
+  }
+});
+
+test('all four C₅ actions give the indicated group, generators and edge steps',()=>{
+  for(const [k,key,a,b] of [[1,'C20',4,5],[2,'AGL15',1,5],[3,'AGL15',1,15],[4,'Dic10',2,10]]){
+    const g=C.action20(k),target=C.create(key),d=D.forGroup(g);
+    assert.equal(g.target,key);
+    const image=g.elements.map(x=>{
+      let z=0;
+      for(let i=0;i<x%5;i++)z=target.mul(z,a);
+      for(let j=0;j<(x/5|0);j++)z=target.mul(z,b);
+      return z;
+    });
+    assert.equal(new Set(image).size,20);
+    for(const x of g.elements)for(const y of g.elements){
+      assert.equal(image[g.mul(x,y)],target.mul(image[x],image[y]));
+    }
+    for(const relabel of [true,false]){
+      const pts=d.layout({relabel}).pts;
+      for(const x of g.elements){
+        const [col,row]=pts[x];
+        const right=pts[g.mul(x,1)],down=pts[g.mul(x,5)];
+        assert.equal(row,right[1]);
+        assert.equal((right[0]-col+450)%450,90*(relabel?1:k**(x/5|0)%5));
+        assert.equal((down[1]-row+360)%360,90);
+        if(!relabel)assert.equal(col,down[0]);
+      }
+    }
+  }
+});
+
+test('the two flattened cubes share their blue edges and reverse four triangles',()=>{
+  const groups=['S4','A4xC2'].map(C.create);
+  const layouts=groups.map(g=>D.forGroup(g).layout({}));
+  const actions=groups.map((g,i)=>{
+    const sites=layouts[i].sites;
+    assert.equal(new Set(sites).size,24);
+    assert.equal(g.order(g.mul(...g.gens)),i?6:4);
+    return g.gens.map(gen=>sites.map(x=>sites.indexOf(g.mul(x,gen))));
+  });
+  assert.deepEqual(actions[0][1],actions[1][1]);
+  assert.equal(actions[0][0].filter((x,i)=>x!==actions[1][0][i]).length,12);
+  assert.deepEqual(...layouts.map(l=>l.sites.map(x=>l.pts[x])));
+});
+
+test('all class blocks tile their rectangles and all subgroup classes are outlined once',()=>{
+  for(const {key} of C.entries){
+    const g=C.create(key),d=D.forGroup(g),state={notation:Object.keys(g.notation)[0],mode:'elements',gens:g.gens};
+    const blocks=[...d.classPartition(state).matchAll(/grid-area:(\d+)\/(\d+)\/span (\d+)\/span (\d+).*?data-box="([\d,]+)"/g)];
+    const cells=new Set();
+    assert.equal(blocks.length,g.elementClasses.length);
+    for(const [,row,col,h,w,box] of blocks){
+      assert.ok(g.elementClasses.some(c=>c.join()===box));
+      assert.equal(h*w,box.split(',').length);
+      for(let i=0;i<+h;i++)for(let j=0;j<+w;j++)cells.add([+row+i,+col+j].join());
+    }
+    assert.equal(cells.size,g.size);
+    const n=g.subgroups.filter(h=>h.normal).length;
+    for(const normal of [false,true])for(const subClasses of [false,true]){
+      const svg=d.lattice({...state,normal,subClasses});
+      assert.equal((svg.match(/class="subnode [^"]*normal"/g)||[]).length,normal?n:0,key);
+      assert.equal((svg.match(/class="subnode [^"]*singleton"/g)||[]).length,subClasses&&!normal?n:0,key);
+      assert.equal((svg.match(/class="class-ring /g)||[]).length,subClasses?g.subgroups.filter(h=>!h.normal&&h.id===h.rep).length:0,key);
+    }
+    const pts=geometry(g,(i,n,r)=>[r*Math.cos(2*i*Math.PI/n),r*Math.sin(2*i*Math.PI/n)]).cycles().pts;
+    assert.equal(new Set(pts.map(String)).size,g.size,key);
   }
 });

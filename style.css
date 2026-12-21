@@ -29,6 +29,9 @@ button:active{background:#e2efeb}
 span.math{font-size:1.24em}
 .math i,.mi{font-family:Letter,'Times New Roman',serif;font-style:normal}
 sub,sup{font-size:.7em;line-height:0;position:relative;vertical-align:baseline}
+.scripts{display:inline-grid;vertical-align:baseline;line-height:1;letter-spacing:0}
+.scripts sub,.scripts sup{grid-area:1/1;text-align:left;line-height:1}
+.scripts sup{top:-.59em}
 sub{bottom:-.24em}sup{top:-.49em}
 .sr-only{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 header{background:#fff;border-bottom:1px solid var(--line)}
@@ -90,6 +93,7 @@ g.dim:is(:hover,:focus-visible,.preview){opacity:1}
 .cover.strong{stroke:var(--green);stroke-width:2.1}
 .subnode .target{fill:transparent}
 .subnode .outline{stroke:transparent;fill:transparent;stroke-width:1.6}
+.subnode.singleton .outline{stroke:#76828a;stroke-dasharray:4.5 3.4}
 .subnode.normal .outline{stroke:var(--green);stroke-dasharray:4 3.4}
 .subnode .interval{fill:#ecf8f4}
 .subnode.secondary .outline{fill:#fff0d9;stroke:#cf8c36}
@@ -373,6 +377,7 @@ table thead{height:11.111%}
 #counts:only-child{margin:auto}
 .caption .switch{font-size:13px;padding:6px 0 6px 1px;color:var(--ink)}
 .dic-mini :is(circle,path){stroke-width:6}
+.subnode.singleton.picked .outline{stroke:#064f45;stroke-dasharray:4.5 3.4}
 .class-ring{fill:none;stroke:#76828a;stroke-width:1.45;stroke-dasharray:4.5 3.4;pointer-events:none}
 .subnode.normal:not(.picked) .outline{stroke-dasharray:4 3.4;stroke-width:1.7;fill:#dff5eb}
 .subnode.normal.picked .outline{stroke-dasharray:4 3.4;stroke:#064f45;stroke-width:2}
@@ -700,9 +705,17 @@ body[data-n="4"]{--cells:9}
 .catalogue .group-title{font-size:clamp(21px,2.05vw,29px)}
 .catalogue .group-title .math{letter-spacing:0;font-size:1.16em}
 .catalogue .group-title span:not(.math){white-space:nowrap}
-.class-blocks{display:flex;flex-wrap:wrap;gap:3px;max-width:min(440px,94%);justify-content:center;min-width:0}
-.class-blocks .box{display:flex;justify-content:center;gap:10px;min-height:42px;min-width:40px;padding:6px 9px;font-size:14px;border-radius:4px}
-.class-blocks .math{font-size:16px}
+.class-blocks{min-width:0;max-width:100%;overflow:auto}
+.class-blocks .boxes{height:calc(var(--rows)*42px);width:min(calc(var(--cols)*67px),438px,78vw)}
+.class-blocks .box{min-width:0;min-height:0}
+.class-blocks .math{font-size:clamp(13px,3.6vw,17px)}
+.permutations .class-blocks .boxes{height:calc(var(--rows)*62px)}
+.permutations[data-group=D10] .class-blocks .boxes{height:calc(var(--rows)*82px)}
+.permutations[data-group=D10] .class-blocks .perm-word .math{font-size:clamp(8px,1.9vw,10px)}
+.permutations[data-group=D10] .table-wrap table{min-width:calc(var(--cells)*70px)}
+.permutations[data-group=D10] .table-wrap :is(th,td){height:78px}
+.permutations .class-blocks .perm-word .math{font-size:clamp(7px,1.6vw,11px)}
+.class-blocks .boxes:is([style*="--cols:7"],[style*="--cols:8"]) .math{font-size:clamp(10px,2.8vw,15px)}
 .catalogue .compare-grid figure{gap:10px;padding-inline:0}
 .catalogue .compare-grid .box{min-width:0;font-size:12px}
 .catalogue .boxes{max-width:84vw}
@@ -735,7 +748,6 @@ body[data-n="4"]{--cells:9}
 .catalogue .class-intro p .math,.catalogue .box-guide .math{white-space:normal}
 .catalogue #classes .box-guide{max-width:min(360px,100%);padding-right:16px}
 .catalogue .class-intro{max-width:100%}
-.catalogue .class-blocks .box{flex-wrap:wrap;max-width:100%}
 .catalogue .compare-grid .boxes[style*="--cols:8"] .box{font-size:10px}
 .catalogue .compare-grid .box .math{font-size:1.05em}
 .catalogue .matrix-grid[style*="--dim:3"]{font-size:14px}
@@ -750,10 +762,24 @@ body[data-n="4"]{--cells:9}
 .catalogue .axis text:first-child{font-size:17px}
 body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text{font-size:25px}
 body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text:first-child{font-size:20px}
+#right.overview .axis text{font-size:46px}
+#right.overview .axis text:first-child{font-size:31px}
+#right.overview .portrait .axis text{font-size:65px}
+#right.overview .portrait .axis text:first-child{font-size:60px}
+#right.overview .portrait .cover:not(.strong){stroke-width:4}
+#right.overview .subnode:is(.normal,.singleton) .outline{stroke-width:3;stroke-dasharray:8 6}
+#right.overview .cover:not(.strong){stroke-width:2.2}
+#right.overview .cover.incident:not(.dim){stroke-width:6;opacity:1}
+#right.overview:has(.incident) .cover:not(.incident){opacity:.15}
+#right .popout{gap:4px;font-size:13px}
+body[data-group=C2x4] .lattice-foot{flex-wrap:wrap;justify-content:center;gap:6px 16px}
+body[data-group=C2x4]:has(#right.full) :is(header,footer,#intro,#classes,#explore){display:none}
+body[data-group=C2x4]:has(#right.full) main.wrap{width:100%;max-width:none;padding:0}
+body[data-group=C2x4] #right.full{height:100dvh;min-height:340px;border-radius:0}
+body[data-group=C2x4] #right.full .viewport{height:0;min-height:0}
+body[data-group=C2x4] #right.full .lattice-foot{min-height:64px}
 body[data-group=SL23] .axis text{font-size:32px}
 body[data-group=SL23] .axis text:first-child{font-size:24px}
-body[data-group=C4rtC4] .class-blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(310px,95%)}
-body[data-group=C4rtC4] .class-blocks .box.noncentral{grid-column:span 2;justify-content:space-around;gap:0}
 .auto-pages{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
 .auto-pages button:disabled{opacity:.45;cursor:default}
 .tabs [data-do=zoom]+.icon-btn{margin-left:-14px}
@@ -767,14 +793,29 @@ body[data-group=C4rtC4] .class-blocks .box.noncentral{grid-column:span 2;justify
 .lattice-zoom .figure{min-width:100%;position:relative}
 .catalogue .matrix-grid[style*="--dim:4"]{font-size:12px}
 
-.compare-shortcut{background:var(--mint);color:var(--forest);width:100%;padding:11px 4px;white-space:normal}
+.comparison-list{display:grid;gap:5px}
+.pop-group .comparison-list{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+.compare-shortcut{background:var(--mint);color:var(--forest);justify-content:flex-start;text-align:left;font-size:13px;gap:6px;width:100%;padding:10px;white-space:normal}
+.compare-shortcut:hover,.compare-shortcut[aria-pressed=true],.trace-bar .pick[aria-pressed=true]{background:#ccebe0}
+.compare-shortcut .math{font-size:16px}
+#comparison .trace-bar{justify-content:center}
+#comparison .trace-bar>div{flex-wrap:wrap;justify-content:center}
+#comparison .trace-bar .pick{min-width:32px}
+#comparison .example-title:has(h3:only-child){justify-content:center}
+#comparison .example-title{min-height:56px}
+#comparison .example-graph{max-width:clamp(300px,50vh,560px);margin:auto}
+.comparison-intro h2 .math{font-size:1.06em}
+.comparison-intro>div{flex:1 1 560px}
+.comparison-intro p{line-height:1.5}
+@media(min-width:1091px){.four-graphs{grid-template-columns:repeat(var(--cards),minmax(0,1fr))}}
+@media(max-width:1090px){.four-graphs[style*="--cards:5"] article:last-child{grid-column:1/-1;width:50%;justify-self:center}}
 #comparison{padding:30px 0 20px}
 .comparison-intro,.trace-bar,.trace-bar>div,.example-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .comparison-intro,.example-title{justify-content:space-between}
 .comparison-intro{margin-bottom:22px}
 .comparison-intro h2{font:500 30px var(--serif);letter-spacing:-.5px;margin-bottom:8px}
 .comparison-intro p,.trace-bar p{color:var(--soft)}
-.four-graphs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.four-graphs{display:grid;gap:12px}
 .four-graphs article{text-align:center;padding-bottom:10px}
 .example-title{padding:15px 20px;border-bottom:1px solid var(--line);color:var(--soft)}
 .example-title h3{font-size:20px;color:var(--forest)}
@@ -810,11 +851,16 @@ body[data-group=C4rtC4] .class-blocks .box.noncentral{grid-column:span 2;justify
   .comparison-intro{font-size:13px;margin-bottom:12px}
   .trace-bar{padding:10px}
 }
-@media(max-width:355px){.four-graphs{grid-template-columns:1fr}}
+@media(max-width:355px){.four-graphs{grid-template-columns:1fr}.four-graphs[style*="--cards:5"] article:last-child{width:100%}}
 
 #right.dense .cover:not(.strong){stroke:#657682;opacity:.33}
 #right.dense .cover.dim{opacity:.08}
 #right .cover.incident:not(.dim){stroke:var(--green);stroke-width:3;opacity:1}
 .lattice-zoom .figure{overflow:hidden}
+#right .scale-rail .axis text:first-child{font-size:19px}
+body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[data-group=C3rtD3],[data-group=D3xC3],[data-group=S4],[data-group=A4xC2]) .axis text{font-size:30px}
+body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[data-group=C3rtD3],[data-group=D3xC3],[data-group=S4],[data-group=A4xC2]) .axis text:first-child{font-size:23px}
+#right.full .scale-rail{width:60px}
+#right .lattice-zoom{overscroll-behavior:contain}
 #right.dense .subnode:not(.picked,.normal,.secondary,.preview,:hover,:focus-visible) .outline{fill:white}
 #right.dense .subnode .interval+.outline{fill:none}
