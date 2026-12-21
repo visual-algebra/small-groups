@@ -79,7 +79,8 @@ function diagramsFor(A) {
   const actions=elements.map(x=>A.dic||A.custom?'Order '+A.order(x):x===0?'Identity':x<n?360*Math.min(x,n-x)/n+'° '+(x*2>n?'clockwise ':x*2<n?'counterclockwise ':'')+'rotation':
     x===n?'Vertical axis':x===1.5*n?'Horizontal axis':'Reflection');
   // Generator colors follow the element even if its word or position changes.
-  const palette = () => colors;
+  const palette = gens => A.key==='SL23'&&gens?.includes(1)&&!gens.includes(13)?
+    colors.map((c,x)=>x===1?'#204be1':c):colors;
   const polar = (i,n,r) => [270+r*Math.cos(i*2*Math.PI/n),196-r*Math.sin(i*2*Math.PI/n)];
   const geo=A.custom?(typeof module==='undefined'?groupGeometry:require('./geometry'))(A,polar):null;
   function layout(s) {
@@ -173,28 +174,31 @@ function diagramsFor(A) {
     if(!w.startsWith('(')||w.length<=5)return label(x,y,w,font);
     if(w.includes(','))return label(x,y,w,13);
     const parts=w.match(/\(\d+\)/g);
+    if(!parts)return label(x,y,w,font);
     if(parts.length===1)return label(x,y,w,Math.min(font,78/w.length));
     const step=parts.length>=3?39/parts.length:15;
     return parts.map((part,i)=>label(x,y+(i-(parts.length-1)/2)*step,part,
       Math.min(step,82/part.length))).join('');
   }
-  function matrixLabel(x){
-    if(A.matrix(x).length===9)return `<g class="matrix-label" aria-label="Matrix ${A.matrix(x).join(', ')}">
-      <path d="M-17 -19h-4v38h4 M17 -19h4v38h-4" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      ${A.matrix(x).map((v,i)=>label((i%3-1)*13,((i/3|0)-1)*12,v,10.5)).join('')}</g>`;
-    return `<g class="matrix-label" aria-label="Matrix ${A.matrix(x).map(plain).join(', ')}">
-      <path d="M-16 -16h-4v32h4 M16 -16h4v32h-4" fill="none" stroke="currentColor" stroke-width="1.4"/>
-      ${A.matrix(x).map((v,i)=>label(i%2?9:-9,i<2?-8:8,v,14)).join('')}</g>`;
+  function matrixLabel(x,s){
+    const entries=A.matrix(x,s.signed),d=Math.sqrt(entries.length);
+    const half=(d-1)/2, dx=d===2?18:13, dy=d===2?16:12;
+    const w=d===4?26:d===3?21:20, h=d===4?24:d===3?19:16;
+    return `<g class="matrix-label" aria-label="Matrix ${entries.map(plain).join(', ')}">
+      <path d="M${4-w} -${h}h-4v${2*h}h4 M${w-4} -${h}h4v${2*h}h-4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      ${entries.map((v,i)=>label((i%d-half)*dx,((i/d|0)-half)*dy,v,d===2?14:10.5)).join('')}</g>`;
   }
-  const disc=s=>s.matrices?(A.matrix(0).length===9?31:28):23;
+  const disc=s=>s.matrices?({4:28,9:31,16:38})[A.matrix(0).length]:23;
   function vertex(x,p,s,look,cycle=false) {
-    const w=word(x,s.notation);
+    const w=s.bookLabels?.[x]||word(x,s.notation);
+    const target=s.compare?'data-do="trace-'+x+'"':'data-v="'+x+'"';
+    const description=s.compare?'Choose this starting vertex.':'Centralizer '+plain(name(A.centralizers[x],s))+'. Select its cyclic subgroup.';
     const active=look.focus[x], byClass=s.colorClasses && s.mode==='elements';
     const bg=byClass ? symColors[x] : look.colors[x] || (cycle && s.cycleColor?symColors[x]:'#dfe1e3');
-    return `<g transform="translate(${p})" data-v="${x}" tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
-      aria-label="${plain(w)}, ${actions[x]}. Centralizer ${plain(name(A.centralizers[x],s))}. Select its cyclic subgroup.">
+    return `<g transform="translate(${p})" ${target} tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
+      aria-label="${plain(w)}, ${actions[x]}. ${description}">
       ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="${disc(s)+5}"/><circle r="${disc(s)}" class="disc" fill="${bg}"/>
-      ${s.matrices?matrixLabel(x):s.bare?'':elementLabel(0,0,w,s.notation==='perm'?16:w.length>=6?13:w.length>4?15:w.length>3?20:23)}`}
+      ${s.matrices?matrixLabel(x,s):s.bare?'':elementLabel(0,0,w,s.notation==='perm'?16:w.length>=6?13:w.length>4?15:w.length>3?20:23)}`}
     </g>`;
   }
   function cayley(s,h) {
@@ -221,7 +225,7 @@ function diagramsFor(A) {
       const onEdge = failure && failure.g===g && ([0,failure.y].includes(x)||(!arrow&&[0,failure.y].includes(y)));
       const faded = failure ? !onEdge : look.dim[x] || look.dim[y];
       const angle=p=>Math.atan2(p[1]-196,p[0]-270);
-      const circle=geo&&!['binary','grid','tetra'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
+      const circle=geo&&!['binary','grid','tetra','double','hypercube','swap'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01 && (A.geometry!=='rings'||g===1||g===n-1);
       if(geo){
         bend=geo.bend(pts,x,y,disc(s),bend);
@@ -276,7 +280,7 @@ function diagramsFor(A) {
         const y=pts[v][1]+pts[u][1]>392?455:-63;
         return path(`M${pts[v]} Q${x} ${y} ${pts[u]}`,color);
       }
-      if(A.key==='SA8'&&cycle.length===4){
+      if((A.key==='SA8'||A.key==='C8xC2')&&cycle.length===4){
         const node=v===10||v===14?v:u;
         const end=node===v?u:v;
         const direction=pts[end][0]<270?-1:1;
@@ -394,7 +398,7 @@ function diagramsFor(A) {
       if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
       return diagram?396:n===5?176+87*(k.gens[0]-n):211+114*(k.gens[0]-n);
     }
-    const y = n => 48+rows.indexOf(n)*(custom?110:99);
+    const y = n => custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
     for(const k of A.subgroups) {
       if(key(k.id)!==k.id) continue;
       const multi=diagram && k.conjugates.length>1;
@@ -416,7 +420,8 @@ function diagramsFor(A) {
       let width=str.includes('⟨') && longer ? 79 : 60;
       if(n===6 && !A.dic && !diagram)width=str.length>3?74:60;
       if(str.includes(','))width=n===6 && diagram?99:94;
-      if(custom)width=A.key==='A4'&&str.length>15?190:A.key==='A4'&&str.length>7?126:str.length>=5?94:74;
+      if(custom)width=A.key==='SL23'&&k.id==='h1'?147:A.key==='A4'&&str.length>15?190:A.key==='A4'&&str.length>7?126:str.length>=5?94:74;
+      if(A.key==='DQ8'&&!diagram)width=k.members.length===2?74:Math.max(width,115);
       if(s.mini)width=80;
       const special=look.secondary.map(key).includes(k.id);
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':''].join(' ');
@@ -425,7 +430,7 @@ function diagramsFor(A) {
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="20" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="20" class="outline"/>
-        ${label(0,0,str,custom?Math.min(25,(width-8)*1.58/str.replace(/[_^ ]/g,'').length):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24)}`;
+        ${label(0,0,str,custom?Math.min(['SL23','DQ8'].includes(A.key)?29:25,(width-8)*1.58/str.replace(/[_^ ]/g,'').length):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24)}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
       nodes.push(`<g role="button" tabindex="0" data-sub="${id}" class="subnode ${cls}" transform="translate(${p})"
@@ -467,8 +472,8 @@ function diagramsFor(A) {
         class="cover ${q?(active(k)?'strong':'dim'):''}" data-bottom="${id}" data-top="${target}"/>`);
     }
     const divisor=q && s.collapsed ? h.members.length : 1;
-    const scale=(title,x,value)=>`<g class="axis"><text x="${x}" y="19">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
-      `<text x="${x}" y="${y(n)+5}">${value(n)}</text>`).join('')}</g>`;
+    const scale=(title,x,value)=>`<g class="axis"><text x="${x}" y="${custom?26:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
+      `<text x="${x}" y="${y(n)+(custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
     let orderX=n===5?598:514, viewBox=n===5?'0 0 628 392':'0 0 540 392';
     if(n===6 && A.dic){
       orderX=diagram?510:578;
@@ -477,8 +482,8 @@ function diagramsFor(A) {
       orderX=diagram?617:913;
       viewBox=diagram?'-10 0 662 592':'-10 0 958 592';
     }
-    if(custom){orderX=custom.width-31;viewBox='0 0 '+custom.width+' '+custom.height}
-    const axis=(s.index?scale('Index',n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
+    if(custom){orderX=custom.width-custom.margin/2+22;viewBox='0 0 '+custom.width+' '+custom.height}
+    const axis=(s.index?scale('Index',custom?custom.margin/2-22:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
     return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',
       diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),'lattice',viewBox);
   }
@@ -606,7 +611,10 @@ function diagramsFor(A) {
   }
   function classPartition(s) {
     if(geo){
-      return '<div class="class-blocks">'+A.elementClasses.map(c=>{
+      // Put the center in a two-by-two square, beside the two pairs in ⟨a,b²⟩.
+      const classes=A.key==='C4rtC4'?[0,2,1,8,10,9,4,5,12,13].map(x=>A.elementClasses.find(c=>c.includes(x))):
+        [...A.elementClasses].sort((a,b)=>Number(a.length>1)-Number(b.length>1));
+      return '<div class="class-blocks">'+classes.map(c=>{
         const title=plain(set(c,s));
         return `<button class="box ${c.length===1?'central':'noncentral'}" data-box="${c.join(',')}" aria-pressed="false" title="${title}" aria-label="${title}">
           ${c.map(x=>elementHTML(x,s.notation)).join('')}</button>`;
@@ -637,7 +645,7 @@ function diagramsFor(A) {
       <button data-v="${x}" title="Select the subgroup generated by ${plain(word(x,s.notation))}">${elementHTML(x,s.notation)}</button></th>`;
     const body=order.map((x,i)=>`<tr class="${cut(i)?'break':''}">${head(x,i,false)}${order.map((y,j)=>{
       const z=mul(x,y), color=part?fills[part.of[z]]:s.colorClasses && s.mode==='elements'?
-        symColors[z]:look.colors[z] || (h?'#fafbfc':symColors[z]);
+        symColors[z]:look.colors[z] || '#fafbfc';
       return `<td class="${cut(j)?'vcut':''} ${!part&&look.dim[z]?'muted':''}" style="--cell:${color}" data-product="${z}"><button data-cell="${x},${y}"
         aria-label="${plain(word(x,s.notation))} ${add?'plus':'times'} ${plain(word(y,s.notation))} equals ${plain(word(z,s.notation))}">${elementHTML(z,s.notation)}</button></td>`;
     }).join('')}</tr>`).join('');

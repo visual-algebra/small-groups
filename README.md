@@ -2,7 +2,9 @@
 
 [Launch Small Groups Explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose a group in the menu or open an example directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 26 examples, including all 14 groups of order 16, or open a group directly.
+
+[Compare four Cayley graphs from Chapter 2](https://visual-algebra.github.io/small-groups/#compare16). Choose **Start at s** to follow the red r-arrow in C₈ × C₂, D₈, SD₈ and SA₈. The four destinations are rs, r⁷s, r³s and r⁵s. Choose another vertex to compare the same step in every graph. **Chapter 2 labels** switches to the book’s ±1, ±a, ±b, ±c and ±w, ±x, ±y, ±z.
 
 | Example | Group | Order | Try this |
 | --- | --- | --- | --- |
@@ -17,12 +19,20 @@ An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.m
 | [Direct product](https://visual-algebra.github.io/small-groups/#C4xC2) | C₄ × C₂ | 8 | Compare the two cyclic subgroups of order four. |
 | [Binary triples](https://visual-algebra.github.io/small-groups/#C2x3) | C₂³ | 8 | Select any of the seven planes in the cube. |
 | [Tetrahedron](https://visual-algebra.github.io/small-groups/#A4) | A₄ | 12 | Find the two conjugacy classes of 3-cycles. |
+| [Cyclic group](https://visual-algebra.github.io/small-groups/#C16) | C₁₆ | 16 | Generate the group with r² and r³, then remove r³. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C8xC2) | C₈ × C₂ | 16 | Compare its cycle graph with SA₈. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C4xC4) | C₄² | 16 | Find two cyclic subgroups of order four above each involution. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C4xV4) | C₄ × C₂² | 16 | Find the common square of all eight elements of order four. |
+| [Binary quadruples](https://visual-algebra.github.io/small-groups/#C2x4) | C₂⁴ | 16 | Choose binary coordinates. Each edge changes one bit. |
 | [Octagon](https://visual-algebra.github.io/small-groups/#D8) | D₈ | 16 | Compare the axes through vertices and through sides. |
 | [Semidihedral](https://visual-algebra.github.io/small-groups/#SD8) | SD₈ | 16 | Follow the red arrows three steps at a time on the inner circle. |
 | [Semiabelian](https://visual-algebra.github.io/small-groups/#SA8) | SA₈ | 16 | Compare the inner circle to SD₈. The step is now five. |
 | [Pauli group](https://visual-algebra.github.io/small-groups/#DQ8) | DQ₈ | 16 | Switch from X, Y, Z to quaternion labels or matrices. |
 | [Generalized quaternions](https://visual-algebra.github.io/small-groups/#Q16) | Q₁₆ ≅ Dic₈ | 16 | Quotient by the center to see D₄. |
-| [Semidirect product](https://visual-algebra.github.io/small-groups/#C4rtC4) | C₄ ⋊ C₄ | 16 | Compare the three quotients by subgroups of order two. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#D4xC2) | D₄ × C₂ | 16 | Remove c to see two copies of the square group. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#Q8xC2) | Q₈ × C₂ | 16 | Turn on **Normal subgroups** and compare with D₄ × C₂. |
+| [Semidirect product](https://visual-algebra.github.io/small-groups/#V4rtC4) | C₂² ⋊ C₄ | 16 | Conjugation by c exchanges a and b. Check that c² is central. |
+| [Semidirect product](https://visual-algebra.github.io/small-groups/#C4rtC4) | C₄ ⋊ C₄ | 16 | Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ in Section 4.3.2. |
 | [Binary tetrahedral group](https://visual-algebra.github.io/small-groups/#SL23) | SL₂(ℤ₃) ≅ 2T | 24 | Collapse the center to get A₄, then try the normal Q₈ subgroup. |
 
 ## Open the explorer
@@ -31,11 +41,15 @@ Open [the standalone file](dist/Small%20Groups%20Explorer.html) in a current bro
 
 For development, open **index.html** directly. To serve the source as a static site, keep the CSS, five client scripts and fonts folder next to it. No build step is required for the site.
 
+## Reading larger lattices
+
+The widest lattices open zoomed in. Scroll horizontally to see more subgroups. The index and order scales stay in place. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections. For C₂⁴ the 20,160 automorphisms are listed in pages of 200.
+
 ## Vertex labels
 
-Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂³ uses diagonal sign matrices, A₄ uses signed permutation matrices, and C₄ ⋊ C₄ uses a dihedral representation with an extra scalar coordinate tracking the second factor. Those three representations are 3 × 3. The remaining groups use 2 × 2 matrices, with entries modulo three for SL₂(ℤ₃). **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
+Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
 
-For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The generators in the four-hexagon layout are R = −u and S = i. For DQ₈ the Pauli matrices give XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
+For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The default generators are a = −u and b = ku as in Section 4.5. **Labels** and **Group properties** let you write matrix entries modulo three using either 0, 1, 2 or 0, 1, −1. The alternate generator preset uses the Chapter 2 pair −u and i. For DQ₈ the Pauli matrices give XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
 
 For Q₈ use ±1, ±i, ±j, ±k or generator words with r = i and s = j. For Dic₆ use words or quaternion labels with r = ζ₆ and s = j. Choose **Cycles of s** in the generator layout menu to arrange the elements in concentric 4-cycles. In both examples s² = −1. In the dihedral examples the optional rⁱsʲ notation uses s = f, so s² = 1.
 
@@ -47,7 +61,7 @@ For polygons, choose rotation-first or reflection-first words, the adjacent refl
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
 - Choose **Two reflections** under Generators, then open **Square**. Chapter 2 uses s = f and t = fr. The four dashed axes are s, t, sts and tst. The quarter-turn is st = r. Use **Labels** to switch between words independently of the generator choices.
 - Hover over a vertex to see its centralizer. Click a vertex or a reflection axis and select the subgroup in the **Centralizer** row to highlight all elements that commute with it.
-- The **Conjugacy classes** panel opens by default. Use its color switch to color both graphs by element class. Select a purple singleton or an orange pair in the partition to see its elements. Use **Subgroup conjugacy classes** under the lattice for dashed outlines around each class of subgroups. The independent index and order scales are on by default.
+- The **Conjugacy classes** panel opens by default with vertex coloring off. Use its color switch to color both graphs by element class. Select a purple singleton or an orange pair in the partition to see its elements. Use **Subgroup conjugacy classes** under the lattice for dashed outlines around each class of subgroups. The independent index and order scales are on by default.
 - Switch element labels from rotation first to flip first, or follow the numbered square configurations. The positions of the group elements stay fixed.
 - Select **Cycle graphs** in the subgroup label menu. Each miniature uses the symmetry colors from Chapter 3. In the subgroup diagram, a miniature represents one subgroup in its conjugacy class.
 - Open the table and sort by left or right cosets. Selecting another subgroup changes the sort while keeping the chosen side. Each cell colors the coset containing its product. Compare the center with a reflection subgroup.
@@ -62,7 +76,7 @@ For polygons, choose rotation-first or reflection-first words, the adjacent refl
 Products are read left to right. Arrows multiply on the right. For dihedral groups the rotation is counterclockwise by 360°/n and the flip reflects across the vertical axis. In the original dihedral and dicyclic models, element i + nj means r to the power i followed by f (or s in the dicyclic groups) to the power j. The right graph of a partial generating set connects left cosets of the subgroup generated by that set.
 
 - **algebra.js** implements dihedral and dicyclic groups, matrix representations, closure, cosets, conjugation, normalizers, quotient multiplication, right coset actions and complements. The preferred generating lists and ordering of the subgroups follow Chapter 3.
-- **groups.js** defines the twelve additional examples, their matrices and label conventions. **geometry.js** contains the corresponding Cayley, cycle and lattice layouts.
+- **groups.js** defines the twenty additional examples, their matrices and label conventions. **geometry.js** contains the corresponding Cayley, cycle and lattice layouts.
 - **diagrams.js** draws native SVG graphs and lattices, shoebox partitions and an HTML multiplication table. It keeps labels independent of the underlying elements.
 - **app.js** coordinates selections, controls and transitions. Group selection updates the URL so a link can open directly on a particular group.
 - **style.css** contains desktop and mobile layouts. The Main and Math Italic fonts are from KaTeX 0.16.22. See **fonts/LICENSE**.

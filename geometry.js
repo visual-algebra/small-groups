@@ -39,7 +39,40 @@ function groupGeometry(A,polar){
     if(geometry==='cube'){
       return {pts:elements.map(x=>polar([0,1,3,2][x%4]+.5,4,x<4?195:91))};
     }
+    if(geometry==='hypercube'||geometry==='double'){
+      // Project the four coordinate directions at 45° intervals. A cyclic
+      // factor of order four traverses one square in Gray-code order.
+      for(const x of elements){
+        const v=key==='C2x4'?x:(x&12)|[0,1,3,2][x%4];
+        const d=bit=>(v&bit?1:-1)*107;
+        pts[x]=[270+d(1)+(d(4)-d(8))/Math.SQRT2,196+d(2)+(d(4)+d(8))/Math.SQRT2];
+      }
+      return {pts};
+    }
+    if(geometry==='swap'){
+      // Each c-cycle is a square. Horizontal pairs differ by a on even
+      // levels and by b on odd levels.
+      for(const x of elements){
+        const i=x%4,j=x>>2;
+        pts[x]=[270+((i&1)?1:-1)*(j===0?52:j===2?162:107),
+          196+((i&2)?1:-1)*(j===1?52:j===3?162:107)];
+      }
+      return {pts};
+    }
     if(geometry==='binary'){
+      if(!s.gens.includes(A.alternate[1])){
+        // Left multiplication by a preserves every right Cayley edge.
+        // Place each orbit on a regular hexagon so both colors repeat
+        // after a sixth of a turn. The outside cycle is ⟨a⟩.
+        for(const [seed,radius,offset] of [[0,333,0],[1,87,-1],[4,169,3],[5,251,8]]){
+          let v=seed;
+          for(let j=0;j<6;j++){
+            pts[v]=polar(offset+4*j,24,radius);
+            v=mul(gens[0],v);
+          }
+        }
+        return {pts};
+      }
       // Chapter 2 places R,S on four hexagons. Each code records the
       // radius (tens) and angle in sixths of a turn (units), starting at I.
       const codes=[10,25,15,20,43,32,33,42,14,30,13,40,23,41,24,31,12,45,11,35,34,21,44,22];
@@ -70,21 +103,36 @@ function groupGeometry(A,polar){
   function cycles(){
     const paths=A.maximalCycles.map(h=>ring(0,h.gens[0]));
     const pts=[];
-    if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,158))};
-    if(geometry==='cube'||geometry==='tetra'){
+    if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,size>8?206:158))};
+    if(key==='C2x4'){
+      pts[0]=[270,196];
+      paths.forEach(([_,v],i)=>pts[v]=polar(i,15,213));
+    }else if(key==='C4xC4'||geometry==='swap'){
+      pts[0]=[270,196];
+      // The order-four cycles come in pairs sharing an involution.
+      const hubs=[...new Set(paths.filter(p=>p.length===4).map(p=>p[2]))];
+      hubs.forEach((hub,i)=>{
+        const t=2*Math.PI*i/3+Math.PI/2;
+        pts[hub]=point(t,283);
+        const middle=point(t,144);
+        const ends=paths.filter(p=>p[2]===hub).flatMap(p=>[p[1],p[3]]);
+        ends.forEach((x,j)=>pts[x]=point(t+Math.PI/2,(j-1.5)*76,...middle));
+      });
+      paths.filter(p=>p.length===2).forEach((p,i)=>pts[p[1]]=point((i-2)*.46-.55,222));
+    }else if(geometry==='cube'||geometry==='tetra'){
       pts[0]=[270,196];
       paths.forEach((p,i)=>p.slice(1).forEach((x,j)=>pts[x]=polar(i+(p.length===3?(j?1:-1)*.29:0),paths.length,165)));
     }else if(key==='D8'){
       ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+i*Math.PI/4,131,270,297));
       elements.slice(8).forEach(x=>pts[x]=[270+(x-11.5)*68,46]);
-    }else if(key==='SA8'){
+    }else if(key==='SA8'||key==='C8xC2'){
       // Two octagons share every other vertex. Draw each shared segment as a lens.
       [0,2,4,6].forEach((x,i)=>pts[x]=polar(i,4,186));
       for(const g of [1,9])ring(0,g).forEach((x,i,p)=>{
-        if(i%2)pts[x]=polar(p[i-1]+(g===1?1:-1),8,g===1?177:87);
+        if(i%2)pts[x]=polar(p[i-1]+(g===1||key==='C8xC2'?1:-1),8,g===1?177:87);
       });
       pts[10]=[270,157];pts[14]=[270,235];pts[8]=[501,135];pts[12]=[501,257];
-    }else if(geometry==='grid'){
+    }else if(key==='C4rtC4'){
       pts[0]=[270,196];pts[2]=[270,4];pts[8]=[270,388];pts[10]=[464,192];
       for(const top of [true,false]){
         const row=paths.filter(p=>p.length===4&&p[2]===(top?2:8)).flatMap(p=>[p[1],p[3]]);
@@ -98,10 +146,11 @@ function groupGeometry(A,polar){
       const height=geometry==='binary'?520:360;
       pts[0]=[270,196-height/2];pts[long[0][long[0].length/2]]=[270,196+height/2];
       chains.forEach((chain,i)=>{
-        const dx=(i%2?1:-1)*(36+Math.floor(i/2)*72);
+        const dx=(i%2?1:-1)*(40+Math.floor(i/2)*79);
         chain.forEach((x,j)=>pts[x]=[270+dx,196+height*((j+1)/(chain.length+1)-.5)]);
       });
       short.forEach((p,i)=>{
+        if(short.length>6){pts[p[1]]=point(.22+i*(Math.PI-.44)/(short.length-1),273,...pts[0]);return}
         const side=i%2?1:-1;
         pts[p[1]]=[270+side*(Math.floor(i/2)+.5)*98,pts[0][1]-83];
       });
@@ -139,28 +188,51 @@ function groupGeometry(A,polar){
       if(!rows.has(h.members.length))rows.set(h.members.length,[]);
       rows.get(h.members.length).push(h);
     }
-    // Columns within a level. Keep conjugates adjacent and the main
-    // containment chains vertical, with a separate branch for coprime orders.
+    // Use actual subgroup identities for the book layouts, independent
+    // of the current label mode. Each row runs left to right as in the TikZ.
+    const book={
+      D8:[['G'],['h2','rot','h3'],['h5','h7','h4','h8','h6'],
+        ['h10','h14','h12','h16','center','h17','h13','h15','h11'],['e']],
+      SD8:[['G'],['h2','rot','h3'],['h7','h8','h4','h5','h6'],
+        ['h10','h12','h11','h13','center'],['e']],
+      SA8:[['G'],['h3','h2','rot'],['h6','h5','center'],['h8','h9','h7'],['e']],
+      C4rtC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','center','rot','h9'],['h12','h13','h11'],['e']],
+      DQ8:[['G'],['h3','h2','h5','h4','h6','h7','h1'],['h12','h13','h14','center','h8','h9','h10'],
+        ['rot','h18','h19','h17','h20','h21','h15'],['e']],
+      SL23:[['G'],['h1'],['rot','h5','h4','h2'],['h7','h6','h8'],['h9','h12','h11','h10'],['center'],['e']],
+      C4xC4:[['G'],['h1','h3','h2'],['rot','h9','h6','h8','h10','h5','h7'],['h11','h13','h12'],['e']]
+    };
+    book.C8xC2=book.SA8.map(row=>row.map(id=>id==='center'?'h4':id));
+    const symmetric=[[0],[-1.7,0,1.7],[-3.4,-1.7,0,1.7,3.4]];
     const columns={
       C6:[[0],[-1],[1],[0]],C4xC2:[[0],[-1.5,-.5,1],[-.5,.5,1.5],[0]],
       A4:[[0],[-1.7],[.3,1.3,2.3,3.3],[-2.7,-1.7,-.7],[0]],
-      D8:[[0],[-3,-1,2.5],[-4,-3,-2,1,2],[-4,-3,-2,-1,0,1,2,3,4],[0]],
-      SD8:[[0],[0,1.65,-1.65],[0,-2,-1,1,2],[0,.98,1.98,2.98,3.98],[0]],
+      D8:[...symmetric,[-4,-3,-2,-1,0,1,2,3,4],[0]],
+      SD8:[...symmetric,[-4,-3,-2,-1,0],[0]],
+      SA8:[[1],[0,1,2],[-1,0,1],[-2,-1,0],[-1]],
       Q16:[[0],[0,-1.5,1.5],[0,-2,-1,1,2],[0],[0]],
-      SA8:[[0],[-1.4,-.4,1.25],[-.8,.25,1.35],[-.8,.8,1.9],[0]],
-      SL23:[[0],[-2],[0,1,2,3],[-3,-2,-1],[2,1,3,4],[-2],[0]]
+      C4rtC4:[[0],[-2,0,2],[-4.1,-3.1,-2,-1,0,2,4.1],[-2,0,2],[0]],
+      DQ8:[[0],[-3,-2,-1,0,1,2,3],[-3,-2,-1,0,1,2,3],
+        [-3.25,-2.75,-2.25,-1.75,-1.25,-.75,1],[0]],
+      SL23:[[0],[-2.5],[.4,1.5,2.6,3.8],[-3.75,-2.5,-1.25],[.85,1.95,3.05,4.25],[-2.5],[0]],
+      C4xC4:[[0],[-2,0,2],[-3,-2,-1,1,0,2,3],[-2,0,2],[0]]
     };
+    columns.C8xC2=columns.SA8;
     const axis=diagram&&key==='A4'?[[0],[-1],[1],[-1],[0]]:
       diagram&&key==='SL23'?[[0],[-1],[1],[-1],[1],[-1],[0]]:!diagram?columns[key]:null;
-    const step=key==='A4'?146:108;
+    const step=key==='A4'?146:key==='DQ8'?174:108;
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
+      if(!diagram&&book[key])j=book[key][i].indexOf(h.id);
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const width=(max-min)*step+196;
-    for(const id in xs)xs[id]=98+(xs[id]-min)*step;
-    return {xs,width,height:98+(rows.size-1)*110};
+    const margin=key==='SL23'?140:116;
+    const width=(max-min)*step+2*margin;
+    for(const id in xs)xs[id]=margin+(xs[id]-min)*step;
+    const levels=key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:[...rows.keys()].map((_,i)=>i);
+    const gap=({D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:145,D4xC2:152,V4rtC4:160})[key]||110;
+    return {xs,width,margin,ys:levels.map(i=>57+i*gap),height:112+levels.at(-1)*gap};
   }
   return {cayley,cycles,bounds,bend,lattice,tetra};
 }

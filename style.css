@@ -736,3 +736,77 @@ body[data-n="4"]{--cells:9}
   .catalogue #classes .class-intro p{max-width:82vw}
   .catalogue #classes .class-intro p .math{font-size:14px}
 }
+
+/* The larger groups have room for larger level numbers in SVG coordinates. */
+.catalogue .axis text{font-size:21px;fill:#52686e}
+.catalogue .axis text:first-child{font-size:17px}
+body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4]) .axis text{font-size:25px}
+body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4]) .axis text:first-child{font-size:20px}
+body[data-group=SL23] .axis text{font-size:32px}
+body[data-group=SL23] .axis text:first-child{font-size:24px}
+body[data-group=C4rtC4] .class-blocks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(310px,95%)}
+body[data-group=C4rtC4] .class-blocks .box.noncentral{grid-column:span 2;justify-content:space-around;gap:0}
+.auto-pages{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
+.auto-pages button:disabled{opacity:.45;cursor:default}
+.tabs [data-do=zoom]+.icon-btn{margin-left:-14px}
+@media(max-width:960px){.tabs [data-do=zoom]+.icon-btn{margin-left:-7px}}
+.viewport.zoomed{display:flex;align-items:stretch}
+.scale-rail{width:44px;flex:none;height:100%;pointer-events:none}
+.lattice-zoom{overflow:auto;flex:1;min-width:0;scrollbar-color:#99b9b4 #eff4f4}
+.lattice-zoom::-webkit-scrollbar{height:8px}
+.lattice-zoom::-webkit-scrollbar-thumb{background:#99b9b4;border-radius:6px}
+.lattice-zoom::-webkit-scrollbar-track{background:#eff4f4}
+.lattice-zoom .figure{min-width:100%;position:relative}
+.catalogue .matrix-grid[style*="--dim:4"]{font-size:12px}
+
+.compare-shortcut{background:var(--mint);color:var(--forest);width:100%;padding:11px 4px;white-space:normal}
+#comparison{padding:30px 0 20px}
+.comparison-intro,.trace-bar,.trace-bar>div,.example-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.comparison-intro,.example-title{justify-content:space-between}
+.comparison-intro{margin-bottom:22px}
+.comparison-intro h2{font:500 30px var(--serif);letter-spacing:-.5px;margin-bottom:8px}
+.comparison-intro p,.trace-bar p{color:var(--soft)}
+.four-graphs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.four-graphs article{text-align:center;padding-bottom:10px}
+.example-title{padding:15px 20px;border-bottom:1px solid var(--line);color:var(--soft)}
+.example-title h3{font-size:20px;color:var(--forest)}
+.example-graph{position:relative;width:100%;aspect-ratio:1}
+.example-graph .figure{overflow:hidden}
+.example-result{font-size:17px;padding:7px 0 12px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.trace-bar{margin-top:16px;padding:14px 22px;font-size:14px}
+.trace-bar p{flex:1 1 270px;text-align:center}
+.trace-bar>div{gap:6px}
+.trace-bar .pick,.trace-bar .quiet{font-size:14px}
+.red-step,.blue-step{font-size:16px;border-color:var(--border);width:44px}
+.red-step{color:#ba2326}
+.blue-step{color:#244ac2}
+.red-step[aria-pressed=true]{background:#fff0ec;border-color:#e24748}
+.blue-step[aria-pressed=true]{background:#edf3ff;border-color:#4570cf}
+#comparison .source .disc{fill:#ffedac;stroke:#815d17;stroke-width:3}
+#comparison .destination .disc{fill:#9fe3d1;stroke:var(--forest);stroke-width:3}
+#comparison .link.follow path[stroke]{stroke-width:5}
+#comparison .link.dim{opacity:.24}
+@media(max-width:1090px){
+  .four-graphs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .example-graph{max-width:350px;margin:auto}
+  .trace-bar{justify-content:center}
+}
+@media(max-width:600px){
+  .four-graphs{gap:6px}
+  .example-title{padding:8px;gap:4px;justify-content:center;font-size:12px;flex-direction:column}
+  .example-title h3{font-size:16px}
+  .example-result{padding:0 0 5px;font-size:13px}
+  .four-graphs .outlink{font-size:12px;padding:2px;gap:5px}
+  .comparison-intro h2{font-size:24px}
+  #comparison{padding:14px 0}
+  .comparison-intro{font-size:13px;margin-bottom:12px}
+  .trace-bar{padding:10px}
+}
+@media(max-width:355px){.four-graphs{grid-template-columns:1fr}}
+
+#right.dense .cover:not(.strong){stroke:#657682;opacity:.33}
+#right.dense .cover.dim{opacity:.08}
+#right .cover.incident:not(.dim){stroke:var(--green);stroke-width:3;opacity:1}
+.lattice-zoom .figure{overflow:hidden}
+#right.dense .subnode:not(.picked,.normal,.secondary,.preview,:hover,:focus-visible) .outline{fill:white}
+#right.dense .subnode .interval+.outline{fill:none}

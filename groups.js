@@ -6,6 +6,11 @@ const Catalogue=(()=>{
     ['C8','C_8',8,1,'Cyclic group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
     ['C2x3','C_2^3',8,5,'Elementary abelian group','Abelian'],
+    ['C16','C_16',16,1,'Cyclic group','Abelian'],
+    ['C8xC2','C_8 × C_2',16,5,'Direct product','Abelian'],
+    ['C4xC4','C_4^2',16,2,'Direct product','Abelian'],
+    ['C4xV4','C_4 × C_2^2',16,10,'Direct product','Abelian'],
+    ['C2x4','C_2^4',16,14,'Elementary abelian group','Abelian'],
     ['A4','A_4',12,3,'Alternating group','Other groups'],
     ['D8','D_8',16,7,'Dihedral group','Dihedral groups'],
     ['SD8','SD_8',16,8,'Semidihedral group','Other groups'],
@@ -13,6 +18,9 @@ const Catalogue=(()=>{
     ['DQ8','DQ_8',16,13,'Diquaternion group','Other groups'],
     ['Q16','Q_16',16,9,'Generalized quaternion group','Dicyclic groups'],
     ['C4rtC4','C_4 ⋊ C_4',16,4,'Semidirect product','Other groups'],
+    ['D4xC2','D_4 × C_2',16,11,'Direct product','Other groups'],
+    ['Q8xC2','Q_8 × C_2',16,12,'Direct product','Other groups'],
+    ['V4rtC4','C_2^2 ⋊ C_4',16,3,'Semidirect product','Other groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
   const range=n=>Array.from({length:n},(_,i)=>i);
@@ -33,9 +41,9 @@ const Catalogue=(()=>{
     return {gens:[1],alternate:[2,3],notation:{power:'Powers',add:'Residues',root:'Roots of unity'},
       word:(x,t)=>t==='add'?String(x):t==='root'?root(n,x):pow('r',x)||'1',
       mul:(x,y)=>(x+y)%n,matrix:x=>[root(n,x),'0','0',root(n,-x)],
-      matrixNames:['R'],root:n,alias:'ℤ_'+n,aut:n===6?'C_2':'V_4',
+      matrixNames:['R'],root:n,alias:'ℤ_'+n,aut:n===6?'C_2':n===16?'C_4 × C_2':'V_4',
       presentation:`⟨ r | r^${n} = 1 ⟩`,geometry:'circle',
-      tip:n===6?'Choose the generators r² and r³. Neither generates the group alone. Together they connect all six vertices.':'Select the order-four subgroup and follow every second arrow around the circle.'};
+      tip:n===6?'Choose the generators r² and r³. Neither generates the group alone. Together they connect all six vertices.':'Select the index-two subgroup and follow every second arrow around the circle.'};
   }
   function cube(){
     return {gens:[1,2,4],alternate:[3,5,7],notation:{letters:'Products',binary:'Binary triples'},
@@ -46,11 +54,11 @@ const Catalogue=(()=>{
       geometry:'cube',tip:'Each generator toggles one coordinate. Switch to binary triples and select a Klein four-subgroup to see a plane in the three-dimensional vector space.'};
   }
   function split(key){
-    const q=key==='Q16', d=key==='D8', direct=key==='C4xC2', four=key==='C4rtC4';
-    const n=four||direct?4:8, m=four?4:2;
+    const q=key==='Q16', d=key==='D8', direct=['C4xC2','C8xC2','C4xC4'].includes(key), four=key==='C4rtC4'||key==='C4xC4';
+    const n=four||key==='C4xC2'?4:8, m=four?4:2;
     const action=direct?1:key==='SD8'?3:key==='SA8'?5:n-1;
-    const a=four?'t':'r',b=d?'f':'s';
-    const notation={[d?'rf':'rs']:a+' first',reverse:b+' first'};
+    const a=four?'a':'r',b=four?'b':d?'f':'s';
+    const notation={[four?'ab':d?'rf':'rs']:a+' first',reverse:b+' first'};
     if(d)Object.assign(notation,{rs:'r first · s = f',st:'Two reflections',perm:'Permutations'});
     if(direct)notation.coords='Coordinates';
     if(q)notation.quat='Quaternions';
@@ -67,13 +75,14 @@ const Catalogue=(()=>{
     };
     const matrix=x=>{
       const i=x%n,j=Math.floor(x/n),r=root(n,i),s=root(n,action*i+(q&&j?4:0));
+      if(direct&&four)return [r,'0','0',root(4,j)];
       if(four)return j%2?['0',r,'0',s,'0','0','0','0',root(4,j)]:diag(r,s,root(4,j));
       return j?[ '0',r,s,'0']:[r,'0','0',s];
     };
-    const relation=four?'s^3ts = t^3':direct?'rs = sr':q?'r^4 = s^2, rsr = s':b+'r'+b+' = '+pow('r',action);
+    const relation=four?(direct?'ab = ba':'ab = ba^3'):direct?'rs = sr':q?'r^4 = s^2, rsr = s':b+'r'+b+' = '+pow('r',action);
     const presentation='⟨'+a+','+b+' | '+pow(a,n)+' = '+(q?'':pow(b,m)+' = ')+'1, '+relation+'⟩';
-    const alias={D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
-    const tip=four?'The second generator reverses the first. Look at the red arrows in successive rows, then take the quotient by the square of the second generator.':
+    const alias={C8xC2:'ℤ_8 × ℤ_2',C4xC4:'ℤ_4^2',D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
+    const tip=direct&&four?'Compare the six cyclic subgroups of order four. Each order-two subgroup lies in two of them.':four?'The relation ab = ba³ reverses the red arrows in successive rows. Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ as in Section 4.3.2.':
       q?'Follow two blue arrows to the antipodal element. The quotient by the center is the square group.':
       'Start at the identity. Compare the next red step on the outer and inner circles. The second generator changes the step on the inner circle to '+action+' modulo '+n+'.';
     const octagon=d?{
@@ -89,7 +98,58 @@ const Catalogue=(()=>{
     }:{};
     return {gens:[1,n],alternate:d?[8,15]:[1,n+1],notation,word,mul,matrix,alias,tip,presentation,
       matrixNames:[a.toUpperCase(),b.toUpperCase()],root:n,geometry:four?'grid':'rings',...octagon,
-      aut:direct?'D_4':undefined,outer:direct?'D_4':q||d?'V_4':undefined};
+      aut:({C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:q||d?'V_4':undefined};
+  }
+  function elementaryProduct(key){
+    const binary=key==='C2x4',gens=binary?[1,2,4,8]:[1,4,8];
+    const coords=x=>binary?gens.map(g=>+(!!(g&x))):[x%4,(x>>2)%2,x>>3];
+    const matrix=x=>{
+      const diagonal=coords(x).map((v,i)=>root(!binary&&!i?4:2,v));
+      return range(gens.length**2).map(i=>i%(gens.length+1)?'0':diagonal[i/(gens.length+1)]);
+    };
+    return {gens,alternate:binary?[3,6,12,8]:[5,4,12],geometry:'hypercube',
+      notation:binary?{letters:'Products',binary:'Binary coordinates'}:{letters:'Products',coords:'Coordinates'},
+      word:(x,t)=>t==='binary'?coords(x).join(''):t==='coords'?'('+coords(x).join(',')+')':
+        coords(x).map((v,i)=>pow('abcd'[i],v)).join('')||'1',
+      mul:(x,y)=>binary?x^y:((x+y)%4)|((x^y)&12),matrix,matrixNames:gens.map((_,i)=>'ABCD'[i]),
+      alias:binary?'ℤ_2^4':'ℤ_4 × V_4',aut:binary?'GL_4(𝔽_2)':'C_2^3 ⋊ S_4',
+      presentation:binary?'⟨a,b,c,d | a^2 = b^2 = c^2 = d^2 = 1, [a,b] = [a,c] = [a,d] = [b,c] = [b,d] = [c,d] = 1⟩':
+        '⟨a,b,c | a^4 = b^2 = c^2 = 1, ab = ba, ac = ca, bc = cb⟩',
+      tip:binary?'Choose binary coordinates. Each color changes exactly one bit. The 35 subgroups of order four are planes through the origin.':
+        'Select the subgroup generated by the squares. Each element of order four has the same square.'};
+  }
+  function double(key){
+    const q=key==='Q8xC2',base=q?algebra.dicyclic(4):algebra.dihedral(4);
+    const word=x=>q?unit[x]:pow('r',x%4)+(x>=4?'f':'')||'1';
+    return {gens:[1,4,8],alternate:[9,4,8],geometry:'double',
+      notation:{letters:q?'Quaternions and c':'Products',pairs:'Ordered pairs'},
+      word:(x,t)=>t==='pairs'?'('+word(x%8)+','+(x>>3)+')':x<8?word(x):x===8?'c':q&&x===10?'−c':word(x%8)+'c',
+      mul:(x,y)=>base.mul(x%8,y%8)+((x^y)&8),
+      matrix:x=>{
+        const [r,s,t,u]=base.matrix(x%8);
+        return [r,s,'0',t,u,'0','0','0',x<8?'1':'−1'];
+      },matrixNames:q?['i','j','C']:['R','F','C'],
+      alias:q?'C_2 × Q_8':'C_2 × D_4',aut:q?'C_2^4 ⋊ D_6':'C_2 ≀ C_2^2',outer:q?'C_2 × S_4':'C_2 × D_4',
+      presentation:q?'⟨i,j,c | i^4 = c^2 = 1, i^2 = j^2, iji = j, ic = ci, jc = cj⟩':
+        '⟨r,f,c | r^4 = f^2 = c^2 = 1, rfr = f, rc = cr, fc = cf⟩',
+      tip:'Remove c to see the two copies of the first factor. Then quotient by ⟨c⟩ and compare the result with either copy.'};
+  }
+  function swapProduct(){
+    // The order-four generator c acts on V4 by swapping a and b.
+    const swap=[0,2,1,3];
+    return {gens:[4,1],alternate:[4,2],geometry:'swap',alias:'V_4 ⋊ C_4',
+      notation:{letters:'Products',reverse:'c first'},aut:'V_4 ≀ C_2',outer:'D_4',
+      word:(x,t)=>{
+        const c=pow('c',x>>2),v=['','a','b','ab'];
+        return (t==='reverse'?c+v[x&4?swap[x%4]:x%4]:v[x%4]+c)||'1';
+      },
+      mul:(x,y)=>((x%4)^(x&4?swap[y%4]:y%4))+((x+y-(x%4)-(y%4))%16),
+      matrix:x=>{
+        const a=x&1?'−1':'1',b=x&2?'−1':'1',c=root(4,x>>2);
+        return x&4?['0',a,'0',b,'0','0','0','0',c]:diag(a,b,c);
+      },matrixNames:['C','A'],
+      presentation:'⟨a,b,c | a^2 = b^2 = c^4 = 1, ab = ba, ca = bc, cb = ac⟩',
+      tip:'Multiplying by c exchanges the roles of a and b. Verify that ca = bc and cb = ac in the table, then look for c² in the center.'};
   }
   function pauli(){
     const q=algebra.dicyclic(4);
@@ -134,33 +194,40 @@ const Catalogue=(()=>{
   function binary(){
     // Work directly over ℤ₃. R = −u and S = i, with u cycling i,j,k.
     const product=([a,b,c,d],[e,f,g,h])=>[a*e+b*g,a*f+b*h,c*e+d*g,c*f+d*h].map(x=>x%3);
-    const I=[1,0,0,1],R=[2,1,0,2],S=[0,1,2,0],B=[2,0,1,2];
+    const I=[1,0,0,1],R=[2,1,0,2],S=[0,1,2,0],B=[2,0,2,2];
     const neg=a=>a.map(x=>2*x%3),u=neg(R),v=product(u,u),j=product(product(u,S),v),k=product(S,j);
     const quats=[I,S,neg(I),neg(S),j,k,neg(j),neg(k)];
     const mats=[I,u,v].flatMap(t=>quats.map(q=>product(q,t)));
     const lookup=new Map(mats.map((m,i)=>[m.join(),i]));
     const id=m=>lookup.get(m.join());
     const mul=(x,y)=>id(product(mats[x],mats[y]));
-    const gens=[id(R),id(S)];
-    const words=['1'],queue=[0];
-    for(const x of queue)for(const g of gens){
-      const y=mul(x,g);
-      if(words[y])continue;
-      words[y]=(x?words[x]:'')+(g===gens[0]?'R':'S');queue.push(y);
+    // Section 4.5 uses a and b of order six. The earlier R,S graph
+    // remains available with the alternate pair.
+    const gens=[id(R),id(B)];
+    const words=[];
+    for(const [w,x] of Object.entries({'1':0,a:gens[0],b:gens[1],ab:19,ba:23,'a^2':16,'b^2':20,
+      '(ab)^2':14,'(ba)^2':11,'a^2b':4,aba:1,'ab^2':7})){
+      words[x]=w;words[mul(2,x)]='−'+w;
     }
+    words[2]='a^3';
     const quat=x=>x<8?unit[x]:(['','i','−','−i','j','k','−j','−k'][x%8]+pow('u',x>>3));
-    return {gens,alternate:[id(R),id(B)],notation:{quat:'Quaternions',words:'Generator words'},
-      word:(x,t)=>t==='words'?words[x].replace(/R+/g,w=>pow('R',w.length)).replace(/S+/g,w=>pow('S',w.length)):quat(x),
-      mul,matrix:x=>mats[x].map(String),matrixNames:['R','S'],geometry:'binary',alias:'2T · Q_8 ⋊ C_3',aut:'S_4',outer:'C_2',
-      presentation:'⟨R,S | R^6 = S^4 = (RS)^3 = 1, R^3 = S^2⟩',
+    return {gens,alternate:[id(R),id(S)],notation:{words:'Section 4.5 · a, b',quat:'Quaternions'},
+      word:(x,t)=>t==='quat'?quat(x):words[x],
+      mul,matrix:(x,signed=false)=>mats[x].map(v=>signed&&v===2?'−1':String(v)),matrixNames:['a','b'],geometry:'binary',alias:'2T · Q_8 ⋊ C_3',aut:'S_4',outer:'C_2',
+      presentation:'⟨a,b | a^6 = 1, a^3 = b^3 = (ab^2)^2⟩',
+      preferred:[[4,7],[10],[13],[19],[23],[4],[1],[7],[16],[20],[14],[11],[2]],
       tip:'The eight signed quaternion units form a normal subgroup. Collapse it to see a three-cycle, or collapse just the center to get the tetrahedral group.'};
   }
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=key==='C6'||key==='C8'?cyclic(entry.size):key==='C2x3'?cube():key==='DQ8'?pauli():
+    const model=['C6','C8','C16'].includes(key)?cyclic(entry.size):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
+      ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
       key==='A4'?alternating():key==='SL23'?binary():split(key);
-    return algebra.finiteGroup({...entry,...model,custom:true,n:entry.size/2});
+    const group=algebra.finiteGroup({...entry,...model,custom:true,n:entry.size/2});
+    const preferred=model.preferred||({D8:[[4,13]],SD8:[[10,4]],DQ8:[[8,10],[11,9],[12,14],[1,4],[8,11],[8,12],[11,12],[13,8],[13,11],[13,12],[11]]})[key]||[];
+    for(const gs of preferred)group.generated(gs).gens=gs;
+    return group;
   }
   return {entries,create};
 })();

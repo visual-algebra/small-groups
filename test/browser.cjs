@@ -141,6 +141,8 @@ const A=require('../algebra.js');
     assert.equal(await count('.class-ring[data-members*=" "]'),2);
     assert.equal(await count('#classes:visible'),1);
     assert.equal(await count('.box.central'),2);assert.equal(await count('.box.noncentral'),3);
+    assert.equal(await count('.vertex .disc[fill="#dfe1e3"]'),16);
+    await click('classcolor');
     for(const section of ['#left','#middle']){
       const fills=await p.locator(section+' .vertex .disc').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('fill')));
       assert.equal(new Set(fills).size,5);
