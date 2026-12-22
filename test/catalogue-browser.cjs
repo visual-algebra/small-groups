@@ -117,7 +117,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
     if(key==='C2x4'){
       await p.locator('.autos summary').click();
       await click('autos-200');
-      assert.match(await p.locator('.auto-pages').textContent(),/201–400 of 20160/);
+      assert.match(await p.locator('.autos .auto-pages').textContent(),/201–400 of 20160/);
     }
     if(key==='C31')assert.match(await p.locator('#dialog').textContent(),/Sylow 31-subgroups/);
     if(key==='C2x5'){

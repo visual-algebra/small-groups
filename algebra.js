@@ -155,21 +155,58 @@ function finiteGroup(data){
     const sets = cosets(h.members,side);
     return {sets, of:elements.map(x => sets.findIndex(c => c.includes(x)))};
   }
-  // Right multiplication descends to the *right* cosets for every H.
-  function action(h) {
-    const {sets,of}=partition(h,'right');
-    const permutations=elements.map(g=>sets.map(c=>of[mul(c[0],g)]));
-    return {sets,of,permutations};
-  }
-  function orbitCount(h,gens) {
-    const {sets,permutations}=action(h), seen=new Set();
-    let count=0;
-    for(let i=0;i<sets.length;i++){
-      if(seen.has(i))continue;
-      count++;
-      for(const g of closure(gens))seen.add(permutations[g][i]);
+  // Reverse words in the standard generators whenever this is well-defined.
+  // This keeps the named generators fixed in permutation and polygon views.
+  // Inversion is always an anti-isomorphism, even for asymmetric presentations.
+  function reverseWords(){
+    const images=[0],queue=[0];
+    for(const x of queue)for(const g of gens){
+      const y=mul(x,g),value=mul(g,images[x]);
+      if(images[y]===undefined){images[y]=value;queue.push(y)}
+      else if(images[y]!==value)return elements.map(inverse);
     }
-    return count;
+    return images;
+  }
+  // A convention is a view of the same group. Keep the abstract product xy,
+  // matrix multiplication, subgroup IDs and all explicit coset choices fixed.
+  function withAction(side){
+    const left=side==='left',opposite=left?'right':'left';
+    const step=left?(x,g)=>mul(g,x):mul;
+    const sites=left?reverseWords():elements;
+    function action(h){
+      const {sets,of}=partition(h,side);
+      const permutations=elements.map(g=>sets.map(c=>of[step(c[0],g)]));
+      return {sets,of,permutations};
+    }
+    function orbitCount(h,generators){
+      const {sets,permutations}=action(h), seen=new Set(),group=closure(generators);
+      let count=0;
+      for(let i=0;i<sets.length;i++){
+        if(seen.has(i))continue;
+        count++;
+        for(const g of group)seen.add(permutations[g][i]);
+      }
+      return count;
+    }
+    // On the opposite cosets the image can depend on the representative.
+    function obstruction(h,generators){
+      if(h.normal)return null;
+      const {of}=partition(h,opposite);
+      for(const g of [...generators,...elements]){
+        const y=h.members.find(x=>of[step(x,g)]!==of[g]);
+        if(y!==undefined)return {g,y,end:step(y,g)};
+      }
+    }
+    const view={...group,side,opposite,step,sites,action,orbitCount,obstruction};
+    if(left){
+      for(const key of ['cycles','permutation','square']){
+        if(data[key])view[key]=x=>data[key](sites[x]);
+      }
+      if(data.notation?.perm)view.word=(x,t)=>data.word(t==='perm'?sites[x]:x,t);
+    }
+    // The affine matrices are column maps, so the right action uses inverses.
+    if(!left&&data.notation?.maps)view.word=(x,t)=>data.word(t==='maps'?inverse(x):x,t);
+    return view;
   }
   const elementClasses=[];
   for(const x of elements) {
@@ -227,13 +264,6 @@ function finiteGroup(data){
     const imageOrder=x=>order(x)/generated([x]).members.filter(y=>h.members.includes(y)).length;
     const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)]);
     return {sets,of,table,type:imageType(byId.G),imageType};
-  }
-  function obstruction(h, generators) {
-    if (h.normal) return null;
-    const {of} = partition(h);
-    const g = [...generators, ...elements].find(x => h.members.some(y => of[mul(y,x)] !== of[x]));
-    const y = h.members.find(y => of[mul(y,g)] !== of[g]);
-    return {g, y, end:mul(y,g)};
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
@@ -312,9 +342,10 @@ function finiteGroup(data){
     }
     productClasses.push(orbit);
   }
-  return {...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
-    find,generated,partition,action,orbitCount,elementClasses,shoeboxes,quotient,obstruction,center,centralizers,
+  const group={...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
+    find,generated,partition,withAction,elementClasses,shoeboxes,quotient,center,centralizers,
     automorphisms,derived,complements,productClasses};
+  return withAction('right');
 }
 const Algebra=dihedral(4);
 Algebra.finiteGroup=finiteGroup;

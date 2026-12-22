@@ -2,8 +2,16 @@
   'use strict';
   const {math:m,plain}=Diagrams;
   let A,D,n,size,G,bases;
-  const groupFor=key=>Catalogue.entries.some(e=>e.key===key)?Catalogue.create(key):
-    key==='Q8'?dicyclic(4):key==='Dic6'?dicyclic(6):dihedral(+String(key).replace(/^D/,''));
+  const [page,reading]=location.hash.slice(1).replace(/^lattice-/,'').split('/');
+  let side=reading==='rtl'?'left':'right';
+  const leftAction=()=>side==='left';
+  const sideName=()=>leftAction()?'Left':'Right';
+  const direction=()=>leftAction()?'Right to left':'Left to right';
+  const actionFormula=()=>leftAction()?'g · xH = gxH':'Hx · g = Hxg';
+  const productText=(x,g)=>leftAction()?g+' · '+x:x+' · '+g;
+  const linkTo=id=>'#'+id+(leftAction()?'/rtl':'');
+  const groupFor=key=>(Catalogue.entries.some(e=>e.key===key)?Catalogue.create(key):
+    key==='Q8'?dicyclic(4):key==='Dic6'?dicyclic(6):dihedral(+String(key).replace(/^D/,''))).withAction(side);
   function useGroup(key){
     A=groupFor(key);
     bases=Catalogue.bases(A);
@@ -37,7 +45,6 @@
   };
   const canZoom=()=>A.subgroups.length>=15||A.key==='D7';
   const popped=location.hash.startsWith('#lattice-');
-  const page=location.hash.slice(popped?9:1);
   const initialComparison=Object.hasOwn(comparisons,page)?page:null;
   useGroup(initialComparison?comparisons[page].keys?.[0]||'C20':
     ['D3','D4','D5','D6','Q8','Dic6',...Catalogue.entries.map(e=>e.key)].includes(page)?page:4);
@@ -51,13 +58,13 @@
   const H=()=>A.byId[s.selected];
   function presentation(){
     if(A.custom){
-      if(A.key==='AGL15'&&s.notation==='maps')return m('r(x) = x + 1, s(x) = 2x + 1');
+      if(A.key==='AGL15'&&s.notation==='maps')return m('r(x) = '+W(1)+', s(x) = '+W(5));
       if(A.key==='AGL15'&&s.notation==='ab')return m('⟨a,b | a^5 = b^4 = 1, ab = ba^3⟩');
       if(A.key==='Dic10'&&s.notation==='ab')return m('⟨a,b | a^5 = b^4 = 1, ab = ba^4⟩');
       if(A.key==='DQ8'&&s.notation==='pauli')return m('⟨X,Y,Z | X^2 = Y^2 = Z^2 = I, (XY)^2 = (YZ)^2 = (ZX)^2, (XY)^4 = I⟩');
       if(A.key==='DQ8'&&s.notation==='words')return m('⟨r,s,f | r^4 = f^2 = 1, r^2 = s^2, rsr = s, frf = r^3, fsf = s^3⟩');
       if(A.shape&&s.notation==='perm')return m('r = '+W(1)+',  f = '+W(n));
-      if(A.key==='A4'&&s.notation==='perm')return m('a = (123), x = (12)(34)');
+      if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
       if(A.key==='V4')return m(A.presentation);
       if(A.factors||A.key==='C2x4'||A.key==='C4xV4')return m(G+' ≅ '+A.alias);
@@ -105,6 +112,7 @@
   const btn=(id,body,cls='',extra='')=>`<button data-do="${id}" class="${cls}" ${extra}>${body}</button>`;
   const titled=(action,title,k)=>btn(action,icon(k),'icon-btn',`title="${title}" aria-label="${title}"`);
   const menu=(id,body,aria,cls='')=>btn('menu-'+id,body+icon('down',15),'choose '+cls,`aria-haspopup="true" aria-expanded="false" aria-label="${aria}"`);
+  const conventionMenu=()=>menu('convention',direction(),'Read products '+direction().toLowerCase(),'convention');
   const tab=(a,text,ic,active)=>btn(a,icon(ic)+text,'tab',`aria-pressed="${active}"`);
   const toggle=(id,title,active)=>btn(id,'<span class="track"></span>'+title,'switch',`role="switch" aria-checked="${active}"`);
   const badge=(txt,cls='')=>`<span class="badge ${cls}">${txt}</span>`;
@@ -133,13 +141,13 @@
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?(alternateView?'Here '+m('a = r')+' and '+m('w = s')+'.':'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'.')+' Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
-      'Compare the directions of the eight red triangles. Alternate red and blue from the identity to test the order of '+m('ab')+'.';
+      'Compare the directions of the eight red triangles. Alternate red and blue from the identity to test the order of '+m(leftAction()?'ba':'ab')+'.';
     const orders=byOrder?[...new Set(groups.flatMap(a=>lattice?a.subgroups.map(h=>h.members.length):a.elements.map(a.order)))].sort((a,b)=>a-b):[];
     // Share one scale across the cards, including orders missing in a group.
     const levels=orders.slice().reverse(),charts=[];
     const chartHeight=Math.max(245,60*(levels.length-1)+62);
     const controls=byOrder?(lattice?'Subgroup order ':'Element order ')+orders.map(x=>btn('trace-'+x,x,'pick')).join(''):
-      'Multiply on the right by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
+      'Multiply on the '+side+' by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
     comparison.innerHTML=`<div class="comparison-intro">
       <div><h2>${mTitle(config.title)}</h2><p>${help}</p></div>
       </div>
@@ -162,7 +170,7 @@
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
         const title=comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
         const detail=byOrder?(title===a.type?'':a.type):rings?(alternateView?'waw = '+label(a.mul(half,1)-half):'srs = '+label(a.mul(half,1)-half)):
-          grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):'|ab| = '+a.order(a.mul(...a.gens));
+          grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):(leftAction()?'|ba| = ':'|ab| = ')+a.order(a.step(...a.gens));
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
         return `<article class="sheet" data-example="${action.key}">
           <div class="example-title"><h3>${m(title)}</h3>${detail?m(detail):''}</div>
@@ -210,7 +218,7 @@
       const sites=comparisonId==='compare24'?diagramsFor(a).layout({}).sites:a.elements;
       const label=x=>comparisonId==='compare16'&&alternateView?bookLabels[x]:a.word(x,comparisonId==='compare24'&&alternateView?'perm':notation);
       const source=steps&&startVertex!==null?sites[startVertex]:null;
-      const result=source===null?null:a.mul(source,multiplier);
+      const result=source===null?null:a.step(source,multiplier);
       const centers=!steps&&!lattice&&compareCenter;
       const count=card.querySelectorAll(`[data-do="trace-${startVertex}"]`).length;
       for(const el of card.querySelectorAll('.vertex,.subnode')){
@@ -230,7 +238,7 @@
       }
       card.querySelector('.example-result').innerHTML=!steps?
         (startVertex===null?centers?m('|Z(G)| = '+a.center.members.length):lattice&&compareNormal?a.subgroups.filter(h=>h.normal).length+' normal subgroups':a.subgroups.length+' subgroups':count+(lattice?' subgroup':' element')+(count===1?'':'s')+' of order '+startVertex):
-        result!==null?m(label(source)+' · '+label(multiplier)+' = '+label(result)):
+        result!==null?m(productText(label(source),label(multiplier))+' = '+label(result)):
         a.k?m('≅ '+Catalogue.entries.find(e=>e.key===a.target).type):
         comparisonId==='compare24'?m('a^3 = b^2 = 1'):m('k = '+(a.mul(a.size/2,1)-a.size/2));
     }
@@ -239,14 +247,14 @@
     comparisonId=id;
     comparison.hidden=!id;
     for(const name of ['intro','workspace','explore','classes'])$(name).hidden=!!id;
-    history.replaceState(null,'','#'+(id||A.key));
+    history.replaceState(null,'',linkTo(id||A.key));
     if(id){
       const config=comparisons[id];
-      examples=id==='compare20'?[1,2,3,4].map(Catalogue.action20):config.keys.map(groupFor);
+      examples=id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
       compareView='graph';compareTypes=id==='order12';compareCenter=false;compareNormal=false;compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
-      $('tools').innerHTML=menu('comparisons','Compare','Choose a comparison')+btn('back','← Back to explorer','view-option');
+      $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+btn('back','← Back to explorer','view-option')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
       drawComparison();
     }else{
@@ -258,8 +266,8 @@
     window.scrollTo(0,0);
   }
   function groupBar(){
-    $('tools').innerHTML=btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
-      btn('classes',icon('boxes')+'Conjugacy classes','view-option','aria-pressed="false" aria-controls="classes"')+
+    $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
+      btn('classes',icon('boxes')+'Conjugacy classes','view-option','aria-pressed="false" aria-controls="classes"')+'</div>'+
       btn('reset',icon('reset',16)+'Reset','quiet')+btn('help',icon('help',17)+'Guide','quiet');
     $('intro').innerHTML=`<div class="identity">
       ${menu('group',m(displayType(A))+'<span>'+groupName()+'</span>','Choose a group example','group-title')}
@@ -313,17 +321,18 @@
     if(s.view==='graph' && s.mode==='quotient') {
       const count=A.orbitCount(h,s.gens);
       const status=s.collapsed && count>1 ? ' · '+count+' components':'';
-      return (h.normal?m(T(G)+'/N ≅ '+T(A.quotient(h).type)):m('H ∖ '+G))+status+
+      return (h.normal?m(T(G)+'/N ≅ '+T(A.quotient(h).type)):m(leftAction()?G+'/H':'H ∖ '+G))+status+
         (!h.normal && s.collapsed?toggle('loops','Hide loops',s.hideLoops):'')+
         btn('collapse',s.collapsed?'Show original graph':'Collapse cosets '+icon('arrow',15),'switch-view');
     }
-    if(s.view==='graph' && s.mode==='failure') return 'The same generator reaches two different left cosets.';
-    if(s.view==='graph' && gen.index>1) return `${icon('alert',16)} ${m(N(gen))} has order ${gen.members.length} · ${gen.index} components (left cosets)`;
+    if(s.view==='graph' && s.mode==='failure') return 'The same generator reaches two different '+A.opposite+' cosets.';
+    if(s.view==='graph' && gen.index>1) return `${icon('alert',16)} ${m(N(gen))} has order ${gen.members.length} · ${gen.index} components (${A.opposite} cosets)`;
     if(s.view==='square'&&s.notation==='perm'&&A.shape&&n>=7)return 'Select an axis to see its reflection subgroup.';
     if(s.view==='square')return s.notation==='rs'?m('s = f,  s^2 = 1'):s.notation==='st'?m('s = f,  t = fr,  st = r'):s.notation==='perm'?presentation():'Select a reflection axis or the red rotation.';
     if(s.view==='table') return s.sort && h ?
       `${h.normal?'Each block is one coset':'Some blocks mix cosets'} · ${s.sort==='left'?'Left':'Right'} cosets of ${m(N(h))}` :
-      additive()?'Row + column · Select a cell to see the sum':s.notation==='perm'&&n>3?'Row × column · Scroll or expand to see more':'Row × column · Select a cell to see the product';
+      additive()?'Row + column · Select a cell to see the sum':['perm','maps'].includes(s.notation)?
+        'Row × column · Apply the '+(leftAction()?'column':'row')+' first':'Row × column · Select a cell to see the product';
     if(s.mode==='normalizer'||s.mode==='compare') return 'Blue cosets are both left and right cosets.';
     if(s.matrices&&A.custom)return matrixNote();
     if(s.matrices)return 'Complex matrices · '+rootLegend();
@@ -344,17 +353,17 @@
         const moduli={C3x3:'3',C5xC5:'5',C9xC3:'9 and 3',C6xC3:'6 and 3',C6xV4:'6, 2 and 2',V4:'2',C3xC3:'3',C4xC4:'4',C4xV4:'4, 2 and 2'};
         return 'Add coordinates modulo '+(A.factors?.join(', ')||moduli[A.key]||size/2+' and 2');
       }
-      if(A.key==='AGL15'&&s.notation==='maps')return 'Composition modulo 5 · Apply the right map first';
+      if(A.key==='AGL15'&&s.notation==='maps')return leftAction()?'Column maps modulo 5 · Apply the right map first':'Inverse maps modulo 5 · Apply the left map first';
       if(A.key==='Dic10'&&s.notation==='ab')return m('a = r^2, b = s');
       if(A.key==='SL23'&&s.notation==='quat')return m('u = (−1−i−j−k)/2, u^3 = 1');
-      if(A.geometry==='truncated')return m('a = (243), x = (12)(34), y = (13)(24), z = xy, '+(A.key==='S4'?'c = (34), ':'')+'b = xc');
-      if(A.key==='A4'&&s.notation==='words')return m('x = (12)(34), y = (13)(24), z = (14)(23)');
-      return m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)+' · Right multiplication';
+      if(A.geometry==='truncated')return m('a = '+A.word(4,'perm')+', x = '+A.word(1,'perm')+', y = '+A.word(2,'perm')+', z = xy, '+(A.key==='S4'?'c = (34), ':'')+'b = xc');
+      if(A.key==='A4'&&s.notation==='words')return m(['x','y','z'].map((v,i)=>v+' = '+A.word(i+1,'perm')).join(', '));
+      return m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)+' · '+sideName()+' multiplication';
     }
     if(s.notation==='perm'&&n>3)return presentation();
     if(A.dic && A.same(s.gens,[1,n]))return A.quaternion?m('r = i, s = j, rs = k, i^2 = j^2 = k^2 = −1'):m('r = ζ_6, s = j, r^3 = s^2 = −1');
     if(A.same(s.gens,[1,n])) return `<span class="key">${legend(1,D.palette(s.gens))}${360/n}° rotation</span><span class="key">${legend(n,D.palette(s.gens))}Reflection</span>`;
-    return `${m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)} · Right multiplication`;
+    return `${m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)} · ${sideName()} multiplication`;
   }
   // Conjugate elements may generate the same subgroup or have the same centralizer.
   function classTargets(x){
@@ -482,7 +491,7 @@
     right.classList.toggle('overview',A.key==='C2x4'&&!s.zoom);
     s.portrait=right.classList.contains('full')&&portrait.matches;
     const popout=canZoom()&&!right.classList.contains('full')?
-      `<a class="outlink popout" href="#lattice-${A.key}" target="_blank" rel="noopener">Pop out ${icon('external',14)}</a>`:'';
+      `<a class="outlink popout" href="${linkTo('lattice-'+A.key)}" target="_blank" rel="noopener">Pop out ${icon('external',14)}</a>`:'';
     right.innerHTML=tabs('right')+toolbar('right')+`<div class="viewport">${D.lattice(s,h)}</div>
       <div class="caption lattice-foot"><span id="counts">${counts()}</span>${popout}
         ${A.subgroups.length>=100&&h&&h.id!=='G'&&h.id!=='e'?toggle('focus','Focus on subgroup',s.focus):s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div>`;
@@ -526,25 +535,27 @@
       </div>`;
     if(s.mode==='normalizer') return `<div class="explain">${m('N_G(H) = '+N(norm))} <span>·</span>
       ${norm.members.length/h.members.length} of ${h.index} cosets agree <span>·</span>
-      Degree of normality ${h.normal?'1':'1/'+h.conjugates.length}</div>`+cosetLine(h,'left');
+      Degree of normality ${h.normal?'1':'1/'+h.conjugates.length}</div>`+cosetLine(h,side);
     if(s.mode==='conjugates') return `<div class="explain">${h.normal?'All conjugates equal '+m('H')+'.':
       'Conjugates of '+m('H')+' '+h.conjugates.map(id=>pick(A.byId[id])).join(' ')+'.'}
       <span>·</span> ${m('['+G+' : N_G(H)] = '+h.conjugates.length)}</div>`;
-    if(s.mode==='quotient' && !h.normal) return `<div class="explain"><strong>Right coset action</strong> ${m('Hx · g = Hxg')}
-      <span>The right cosets form a transitive ${m(G)}-set. ${s.hideLoops&&s.collapsed?'Fixed-point loops are hidden.':'A loop means the generator fixes that coset.'}</span></div>`+cosetLine(h,'right');
+    if(s.mode==='quotient' && !h.normal) return `<div class="explain"><strong>${sideName()} coset action</strong> ${m(actionFormula())}
+      <span>The ${side} cosets form a transitive ${m(G)}-set. ${s.hideLoops&&s.collapsed?'Fixed-point loops are hidden.':'A loop means the generator fixes that coset.'}</span></div>`+cosetLine(h,side);
     if(s.mode==='quotient') return `<div class="explain">${base} <span>·</span> ${m(T(G)+'/N ≅ '+T(A.quotient(h).type))}
         <span>${s.collapsed?'The highlighted interval is the quotient lattice. Identity loops are omitted.':'Each color marks one coset of the kernel.'}</span></div>`;
     if(s.mode==='failure') {
       const {g,y,end}=A.obstruction(h,s.gens);
+      const coset=leftAction()?'H'+W(g):W(g)+'H';
       return `<div class="explain">${m(W(0)+', '+W(y)+' ∈ H')} <span>·</span>
-        ${m(W(0)+' · '+W(g)+' = '+W(g)+' ∈ '+W(g)+'H')} <span>·</span> ${m(W(y)+' · '+W(g)+' = '+W(end)+' ∉ '+W(g)+'H')}
+        ${m(productText(W(0),W(g))+' = '+W(g)+' ∈ '+coset)} <span>·</span> ${m(productText(W(y),W(g))+' = '+W(end)+' ∉ '+coset)}
         <span>The destination depends on the representative.</span></div>`;
     }
     if(s.mode==='product') {
       const k=A.byId[s.complement], sign=productSign(h,k);
       const [x,y]=k.members.flatMap(x=>h.members.map(y=>[x,y])).find(([x,y])=>A.mul(x,y)!==A.mul(y,x))||[];
+      const g=x&&(leftAction()?x:A.inverse(x));
       return `<div class="explain">${m(G+' ≅ '+h.type+sign+k.type)} <span>·</span> Normal factor ${m(N(h))} <span>·</span>
-        Complement ${m(N(k))}<span>·</span> ${x?m(W(x)+' · '+W(y)+' · '+W(A.inverse(x))+' = '+W(A.conjugate(x,y))):'The two factors commute.'}</div>`;
+        Complement ${m(N(k))}<span>·</span> ${g?m(W(g)+' · '+W(y)+' · '+W(A.inverse(g))+' = '+W(A.conjugate(g,y))):'The two factors commute.'}</div>`;
     }
     return '';
   }
@@ -568,10 +579,16 @@
       </div><div class="modes">${choices}</div>
       ${panel?`<div class="details">${panel}</div>`:''}`;
   }
-  const choice=(key,txt,on=false,hint='')=>btn(key,`<span>${txt}${hint?'<small>'+hint+'</small>':''}</span>${on?icon('check',16):''}`,'item'+(on?' chosen':''));
+  const choice=(key,txt,on=false,hint='')=>btn(key,`<span>${txt}${hint?'<small>'+hint+'</small>':''}</span>${on?icon('check',16):''}`,'item'+(on?' chosen':''),key.startsWith('convention-')?`aria-pressed="${on}"`:'');
   const options=(arr)=>arr.map(v=>choice(...v)).join('');
   let browseOrder=0;
   function popupBody(key) {
+    if(key==='convention')return `<h3>How to read products</h3>`+options([
+      ['convention-right','Left to right',!leftAction(),
+        'Right Cayley graph '+m('x ↦ xg')+'<br>Right action on cosets '+m('Hx ↦ Hxg')+'<br>'+m('(123)(23) = (13)')+' · Apply '+m('(123)')+' first.'],
+      ['convention-left','Right to left',leftAction(),
+        'Left Cayley graph '+m('x ↦ gx')+'<br>Left action on cosets '+m('xH ↦ gxH')+'<br>'+m('(123)(23) = (12)')+' · Apply '+m('(23)')+' first.']
+    ]);
     if(key==='comparisons')return compareList();
     if(key==='group'){
       const entries=[
@@ -602,9 +619,9 @@
         ['labels-quat',m(A.quaternion?'±1, ±i, ±j, ±k':'ζ, j')+' · Quaternions',selected('quat'),A.quaternion?'r = i,  s = j,  rs = k':'r = ζ₆,  s = j'],
         ['labels-rs',m('r^i s^j')+' · Generator words',selected('rs')]
       ]:[
-        ['labels-rf',m('r^i f^j')+' · Rotation first',selected('rf')],
+        ['labels-rf',m('r^i f^j')+' · Rotation on the left',selected('rf')],
         ['labels-rs',m('r^i s^j')+' · '+m('s = f'),selected('rs')],
-        ['labels-fr',m('f^j r^i')+' · Flip first',selected('fr')],
+        ['labels-fr',m('f^j r^i')+' · Flip on the left',selected('fr')],
         ['labels-st',m('s, t')+' · Two reflections',selected('st'),'s = f,  t = fr,  st = r'],
         ['labels-perm','Permutations · '+m('S_'+n),selected('perm'),'r = '+A.cycles(1)+',  f = '+A.cycles(n)]
       ];
@@ -747,10 +764,16 @@
           ${pairs.length===1?'<small>1 pair</small>':`<details><summary>${pairs.length} pairs</summary>${pairs.slice(1).map(pairButton).join('')}</details>`}</div>`;
       }).join('')}</div>`;
   }
-  function guide() {
+  function guide(){
+    return `<div class="guide"><h3>Read products ${direction().toLowerCase()}</h3>
+      <p>Follow a generator ${m('g')} from ${m('x')} to ${m(leftAction()?'gx':'xg')}. If your generators span a proper subgroup, its ${A.opposite} cosets are the connected components. Collapsing ${side} cosets gives the action ${m(actionFormula())}. In the table the entry in row ${m('x')} and column ${m('y')} is always ${m('xy')}.</p></div>`+groupGuide();
+  }
+  function groupGuide(){
     if(A.custom)return `<div class="guide">
-      <h3>Explore ${m(G)}</h3><p>${A.tip}</p>
-      ${compareKeys.includes(A.key)?'<h3>Compare the four actions</h3><p>Choose Compare four graphs and start at '+m('s')+'. Follow the red arrow to see how the exponent in '+m('sr = r^ks')+' changes. Try the same step on the outer ring.</p>':''}
+      <h3>Explore ${m(G)}</h3><p>${A.key==='AGL15'?
+        'Choose Affine maps in Labels. '+(leftAction()?'The matrices act on columns.':'The right action uses the inverse of each matrix’s column map.')+
+        ' Modulo five, '+m('r(x) = '+A.word(1,'maps'))+' and '+m('s(x) = '+A.word(5,'maps'))+'. ':''}${mTitle(A.tip)}</p>
+      ${compareKeys.includes(A.key)?'<h3>Compare the four actions</h3><p>Choose Compare four graphs and start at '+m('s')+'. Follow the red arrow to see how the exponent in '+m(leftAction()?'rs = sr^k':'sr = r^ks')+' changes. Try the same step on the outer ring.</p>':''}
       ${A.key==='C2x4'?'<h3>See all 67 subgroups</h3><p>Expand the lattice or choose Pop out to open a separate view. Hover over a subgroup or tap it to see its elements and trace the lines to its neighbors. The magnifying glass switches between detail and overview.</p>':canZoom()?'<h3>Read a wide lattice</h3><p>Choose Pop out to open the lattice in a separate tab. Use the magnifying glass to zoom or fit the entire lattice. Scroll sideways when zoomed in. Hover over a subgroup to trace its immediate connections.</p>':''}
       ${A.key==='SL23'?'<h3>Use the Section 4.5 generators</h3><p>The default pair is '+m('a, b')+'. Under Labels, choose matrices with entries 0, 1, 2 or 0, 1, −1. Both choices give the same matrices modulo three.</p>':''}
       <h3>Compare the views</h3><p>Choose Three views. Select a subgroup in the lattice to highlight its elements in both graphs. Each cycle represents a maximal cyclic subgroup.</p>
@@ -769,18 +792,18 @@
       <h3>Try a quotient</h3>
       <p>Select the center and choose Quotient group to see ${m(A.quaternion?'V_4':'D_3')}. ${A.quaternion?'Compare the result with the quotient of the square group by its center.':'Now select '+m(N(A.derived))+' to see a cyclic group of order four.'}</p></div>`;
     if(n!==4)return `<div class="guide">
-      <h3>Explore the ${A.shape.toLowerCase()}</h3><p>The red generator ${m('r')} rotates counterclockwise through ${360/n}°. The blue generator ${m('f')} reflects across the vertical axis. Read products from left to right.</p>
-      <h3>Choose a notation</h3><p>In Labels, switch between rotation first, flip first, and the adjacent reflections ${m('s = f')} and ${m('t = fr')}. Choose Two reflections under Generators to change the edges too. Permutations show how the numbered corners move. For the larger polygons, subgroup and coset names keep their shorter rotation and reflection words.</p>
-      ${n===3?'<h3>See the permutations</h3><p>Choose Permutations in Labels, then Triangle. The vertices run counterclockwise from 1 at the top. The product '+m('(123)(23) = (13)')+' applies the rotation first.</p>':''}
+      <h3>Explore the ${A.shape.toLowerCase()}</h3><p>The red generator ${m('r')} rotates counterclockwise through ${360/n}°. The blue generator ${m('f')} reflects across the vertical axis. Read products from ${direction().toLowerCase()}.</p>
+      <h3>Choose a notation</h3><p>In Labels, switch between the words ${m('r^if^j')}, ${m('f^jr^i')}, and the adjacent reflections ${m('s = f')} and ${m('t = fr')}. Choose Two reflections under Generators to change the edges too. Permutations show how the numbered corners move. For the larger polygons, subgroup and coset names keep their shorter rotation and reflection words.</p>
+      ${n===3?'<h3>See the permutations</h3><p>Choose Permutations in Labels, then Triangle. The vertices run counterclockwise from 1 at the top. The product '+m(leftAction()?'(123)(23) = (12)':'(123)(23) = (13)')+' applies the '+(leftAction()?'reflection':'rotation')+' first.</p>':''}
       <h3>Compare classes</h3><p>Open Three views and select a box in Conjugacy classes. Turn on Subgroup conjugacy classes to group conjugate subgroups in dashed outlines.</p>
-      <h3>Follow a subgroup</h3><p>Choose a vertex to find its centralizer, or select a subgroup to compare cosets, see its normalizer or collapse its right cosets. For normal subgroups this gives a quotient group.</p>
+      <h3>Follow a subgroup</h3><p>Choose a vertex to find its centralizer, or select a subgroup to compare cosets, see its normalizer or collapse its ${side} cosets. For normal subgroups this gives a quotient group.</p>
       <h3>Try an example</h3><p>${n===6?'Choose the center '+m('⟨r^3⟩')+' and take the quotient to see '+m('D_3')+'.':'Select a reflection subgroup. Compare its left and right cosets, then see the action on '+n+' points.'}</p></div>`;
     return `<div class="guide">
-      <h3>Read the Cayley graph</h3><p>Start at ${m('1')} on the right. A red arrow multiplies on the right by ${m('r')}, a counterclockwise quarter-turn. A blue edge multiplies by ${m('f')}, a horizontal flip. Follow words from left to right.</p>
+      <h3>Read the Cayley graph</h3><p>Start at ${m('1')} on the right. A red arrow multiplies on the ${side} by ${m('r')}, a counterclockwise quarter-turn. A blue edge multiplies by ${m('f')}, a horizontal flip. Follow words from ${direction().toLowerCase()}.</p>
       <h3>Watch the square move</h3><p>Choose Square configurations under Labels. Start with 1 and 2 on top. A horizontal flip swaps the left and right columns. Hover over a square to read its group element.</p>
-      <h3>Generate the group with two reflections</h3><p>In Generators, choose Two reflections. The octagon has alternating blue and green edges. Open Square and find the axes of ${m('s = f')} and ${m('t = fr')}. Reflecting first across ${m('s')} and then across ${m('t')} gives the red quarter-turn ${m('st = r')}. Use Labels to change words without changing the edges.</p>
+      <h3>Generate the group with two reflections</h3><p>In Generators, choose Two reflections. The octagon has alternating blue and green edges. Open Square and find the axes of ${m('s = f')} and ${m('t = fr')}. Reflecting first across ${m(leftAction()?'t':'s')} and then across ${m(leftAction()?'s':'t')} gives the red quarter-turn ${m('st = r')}. Use Labels to change words without changing the edges.</p>
       <h3>Find commuting elements</h3><p>Hover over a vertex to see its centralizer. Click it, then select the subgroup in the Centralizer row to highlight every element that commutes with it. Try a quarter-turn, a half-turn and a reflection.</p>
-      <h3>Try removing a generator</h3><p>Open Generators and turn off ${m('f')}. The two components are the left cosets of ${m('⟨r⟩')}. Two reflections give a different picture of the same group.</p>
+      <h3>Try removing a generator</h3><p>Open Generators and turn off ${m('f')}. The two components are the ${A.opposite} cosets of ${m('⟨r⟩')}. Two reflections give a different picture of the same group.</p>
       <h3>Link the three views</h3><p>Choose Three views, then select a subgroup in the lattice to see its elements in both graphs. Click a vertex to generate its cyclic subgroup. Click a selected lattice node again to clear it. The settings beside Normal subgroups control the index and order scales.</p>
       <h3>Compare conjugacy classes</h3><p>The Conjugacy classes panel shows the partition of ${m(G)}. Turn on Color vertices by conjugacy class to color the graphs. Purple boxes mark central elements. Choose a class to highlight the cyclic subgroups its elements generate in green and their centralizers in purple. Use Individual element to follow one element. Show normalizers underlines the normalizer of each cyclic subgroup in blue. The Subgroup conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
       <h3>Read the shoeboxes</h3><p>Select ${m('⟨f⟩')} and choose Compare cosets. Blue boxes are cosets in the normalizer. In the red region the left cosets run vertically and the right cosets run horizontally. Each element keeps its position, even when its word changes. Select a box to find its members on the graphs.</p>
@@ -788,7 +811,7 @@
       <h3>Read the subgroup diagram</h3><p>One node represents a conjugacy class. A left subscript gives its size. Selecting a class shows a representative. Choose Conjugates to see all its members, or use the subgroup picker to switch representatives.</p>
       <h3>Compare products</h3><p>The table entry in row ${m('x')} and column ${m('y')} is ${m('xy')}. Sort both axes by cosets, then compare ${m('⟨r^2⟩')} with ${m('⟨f⟩')}. Hover or select a cell to read its product.</p>
       <h3>Take a quotient</h3><p>Select ${m('⟨r^2⟩')} and choose Quotient to see the Cayley graph of ${m('V_4')}. The highlighted interval gives its subgroup lattice. Choose Show original graph to see the cosets before they collapse.</p>
-      <h3>Act on right cosets</h3><p>Select ${m('H = ⟨f⟩')} and choose Quotient ${m('G')}-set to see the action ${m('Hx · g = Hxg')}. The blue loops mark the two cosets that ${m('f')} fixes. Hide loops leaves the fixed points in place. Try Why no quotient group? to see why right multiplication can fail on left cosets.</p>
+      <h3>Act on ${side} cosets</h3><p>Select ${m('H = ⟨f⟩')} and choose Quotient ${m('G')}-set to see the action ${m(actionFormula())}. The blue loops mark the two cosets that ${m('f')} fixes. Hide loops leaves the fixed points in place. Try Why no quotient group? to see why ${side} multiplication can fail on ${A.opposite} cosets.</p>
       <h3>Explore decompositions</h3><p>Drag Group properties by its title bar or focus the title and use the arrow keys. Each semidirect product row represents a class of factor pairs. Expand the row to see the conjugate choice.</p>
       <p>Press Escape to close a menu, leave an expanded panel, or clear a selection.</p></div>`;
   }
@@ -833,7 +856,7 @@
     if(!was)$(side).classList.add('full');
     if(side==='right'&&canZoom()){
       if(!was){s.previousZoom=s.zoom;s.zoom=A.subgroups.length>=100}
-      else{s.zoom=s.previousZoom??fresh().zoom;history.replaceState(null,'','#'+A.key)}
+      else{s.zoom=s.previousZoom??fresh().zoom;history.replaceState(null,'',linkTo(A.key))}
     }
   }
   // Move the original vertices to their actual image cosets, keeping
@@ -917,7 +940,7 @@
     const oldMenu=popKey, inMenu=isOpen();
     if(action==='menu'){
       if(v==='group'&&browseOrder)browseOrder=size;
-      return openMenu(v);
+      return openMenu(v,keyboard&&v==='convention'?'convention-'+side:null);
     }
     if(action==='browse'||action==='order'){
       browseOrder=action==='order'?+v:v==='order'?size:0;
@@ -926,6 +949,27 @@
       return;
     }
     if(!keep) closePop();
+    if(action==='convention'){
+      if(side!==v){
+        side=v;
+        A=A.withAction(side);
+        D=diagramsFor(A);
+        findAction('menu-convention').outerHTML=conventionMenu();
+        if(comparison.hidden)draw();
+        else{
+          examples=examples.map(a=>{
+            const next=a.withAction(side);
+            if(a.example)next.example=a.example.withAction(side);
+            return next;
+          });
+          drawComparison();
+        }
+        history.replaceState(null,'',linkTo(comparisonId||A.key));
+        $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
+      }
+      if(keyboard)findAction('menu-convention').focus({preventScroll:true});
+      return;
+    }
     if(action==='back')return compare(null);
     if(Object.hasOwn(comparisons,action))return compare(action);
     if(action==='trace'||action==='untrace'||action==='multiplier'){
@@ -1008,7 +1052,7 @@
       if((!A.shape||A.dic) && s.view==='square')s.view='graph';
       if(twoReflections && !A.dic&&!A.custom)s.gens=[n,size-1];
       if($('right').classList.contains('full')&&canZoom())s.zoom=A.subgroups.length>=100;
-      history.replaceState(null,'','#'+A.key);
+      history.replaceState(null,'',linkTo(A.key));
       groupBar();
     }
     if(action==='reset'||action==='preset') {

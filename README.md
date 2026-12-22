@@ -6,6 +6,17 @@ An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.m
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 
+## Reading products
+
+Open **Left to right** in the header to see both conventions and switch between them. The choice stays in effect when you change groups, open a comparison or reset a diagram. Links ending in `/rtl` open in right-to-left mode, as in [D₃ with left actions](https://visual-algebra.github.io/small-groups/#D3/rtl).
+
+| Reading order | Cayley step by g | Quotient G-set | Components when the generators span H |
+| --- | --- | --- | --- |
+| Left to right (default) | x ↦ xg | Hx ↦ Hxg | Left cosets xH |
+| Right to left | x ↦ gx | xH ↦ gxH | Right cosets Hx |
+
+Try **Permutations** in the triangle group and open **Cayley table**. In row (123) and column (23), the product (123)(23) gives (13) when you apply (123) first and (12) when you apply (23) first. The table uses row times column in both conventions. Switching conventions keeps the abstract group, its generators and the selected subgroup fixed.
+
 ## Compare groups
 
 Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Switch between **Cayley graphs**, **Cycle graphs** and **Subgroup lattices**. Select a subgroup or an order to highlight and count the subgroups of that order in every lattice. **Isomorphism types** toggles between names and generators. **Subgroup conjugacy classes** draws a dashed boundary around each class, including singletons. **Normal subgroups** adds green shading to singletons. Each **Explore** link opens the group in the current view.
@@ -149,15 +160,17 @@ The default labels for V₄ are the rectangle symmetries e, h, v and hv. Switch 
 
 Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₃ ⋊ D₃, C₃ ⋊ D₄ and D₃ × C₂² use 4 × 4 block matrices. C₇ ⋊ C₃, Heis(ℤ₃), C₃³, D₅ × C₃, D₃ × C₅, C₆ × C₂², Dic₆ × C₂, D₄ × C₃, Q₈ × C₃, D₃ × C₄, S₄, A₄ × C₂, D₃ × C₃, C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices, including the affine model of C₉ ⋊ C₃ over ℤ₉. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
 
-For AGL₁(ℤ₅), the generators are r(x) = x + 1 and s(x) = 2x + 1 modulo five. In Chapter 2 notation a = r and b = s, so ab = ba³. For Dic₁₀ switch to the alternate generators a = r² and b = s to see ab = ba⁴. Both actions give semidirect products of C₅ by C₄. The book’s Dic₁₀ has order 20, which [GroupNames calls Dic₅](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/Dic5.html). The [affine group](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/F5.html) also appears as F₅.
+For AGL₁(ℤ₅), the generator matrices act on columns by r(x) = x + 1 and s(x) = 2x + 1 modulo five. **Affine maps** shows these maps for the left action. The right action uses the inverse maps x + 4 and 3x + 2. In Chapter 2 notation a = r and b = s, so ab = ba³. For Dic₁₀ switch to the alternate generators a = r² and b = s to see ab = ba⁴. Both actions give semidirect products of C₅ by C₄. The book’s Dic₁₀ has order 20, which [GroupNames calls Dic₅](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/Dic5.html). The [affine group](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/F5.html) also appears as F₅.
 
 For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The default generators are a = −u and b = ku as in Section 4.5. **Labels** and **Group properties** let you write matrix entries modulo three using either 0, 1, 2 or 0, 1, −1. The alternate generator preset uses the Chapter 2 pair −u and i. In DQ₈ the presentation follows the selected labels. The Pauli generators are involutions whose pairwise products have the same square, −I. The matrix caption gives XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
 
 For Q₈ use ±1, ±i, ±j, ±k or generator words with r = i and s = j. For Dic₆ use words or quaternion labels with r = ζ₆ and s = j. Choose **Cycles of s** in the generator layout menu to arrange the elements in concentric 4-cycles. In both examples s² = −1. In the dihedral examples the optional rⁱsʲ notation uses s = f, so s² = 1.
 
-For polygons, choose rotation-first or reflection-first words, the adjacent reflections s and t, or the action on the corners in cycle notation. Products of permutations are read from left to right. For the triangle all subgroup labels can use permutations. For the other polygons subgroup and quotient names retain their shorter r, f words. The large permutation tables scroll with fixed row and column headings.
+For polygons, choose words with the rotation or reflection on the left, the adjacent reflections s and t, or the action on the corners in cycle notation. Changing the reading order preserves the counterclockwise rotation r and the vertical reflection f. In the square, rf and fr exchange diagonal axes. For the triangle all subgroup labels can use permutations. For the other polygons subgroup and quotient names retain their shorter r, f words. The large permutation tables scroll with fixed row and column headings.
 
 ## Things to try with the square
+
+These examples start in the default left-to-right convention.
 
 - Choose **Three views**. Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. The views stack on smaller screens.
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
@@ -175,9 +188,9 @@ For polygons, choose rotation-first or reflection-first words, the adjacent refl
 
 ## Conventions and implementation
 
-Products are read left to right. Arrows multiply on the right. For dihedral groups the rotation is counterclockwise by 360°/n and the flip reflects across the vertical axis. In the original dihedral and dicyclic models, element i + nj means r to the power i followed by f (or s in the dicyclic groups) to the power j. The right graph of a partial generating set connects left cosets of the subgroup generated by that set.
+The dihedral and dicyclic models use i + nj for the word rⁱfʲ or rⁱsʲ. The abstract product and the matrices stay fixed. The selected convention determines which side a generator acts on and how to compose the displayed permutations.
 
-- **algebra.js** implements dihedral and dicyclic groups, matrix representations, closure, cosets, conjugation, normalizers, quotient multiplication, right coset actions and complements. The preferred generating lists and ordering of the subgroups follow Chapter 3.
+- **algebra.js** implements dihedral and dicyclic groups, matrix representations, closure, cosets, conjugation, normalizers, quotient multiplication, left and right actions and complements. The preferred generating lists and ordering of the subgroups follow Chapter 3.
 - **groups.js** defines the cyclic groups and the other catalogue examples, their matrices and label conventions. **geometry.js** contains the corresponding Cayley, cycle and lattice layouts.
 - **diagrams.js** draws native SVG graphs and lattices, shoebox partitions and an HTML multiplication table. It keeps labels independent of the underlying elements.
 - **app.js** coordinates selections, controls and transitions. Group selection updates the URL so a link can open directly on a particular group.

@@ -88,8 +88,8 @@ function groupGeometry(A,polar){
       let x=0;
       for(let i=0;i<16;i++){
         pts[x]=polar(i,16,345);
-        pts[mul(x,24)]=polar(i,16,215);
-        x=mul(x,i%2?23:16);
+        pts[A.step(x,24)]=polar(i,16,215);
+        x=A.step(x,i%2?23:16);
       }
       return {pts};
     }

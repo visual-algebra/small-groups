@@ -175,10 +175,10 @@ const Catalogue=(()=>{
       }
       return range(9).map(p=>(p%3)===(Math.floor(p/3)+j)%3?root(n,i*k**Math.floor(p/3)):'0');
     };
-    return {gens:[1,n],alternate:[1,(m-1)*n],geometry:'metacyclic',kernel:n,notation:{products:a+' first',reverse:b+' first'},
+    return {gens:[1,n],alternate:[1,(m-1)*n],geometry:'metacyclic',kernel:n,notation:{products:a+' on the left',reverse:b+' on the left'},
       mul,word,matrix,matrixNames:[a.toUpperCase(),b.toUpperCase()],modulus:key==='C9rtC3'?9:undefined,root:m===8?24:n,alias,aut,outer,
       presentation:`⟨${a},${b} | ${pow(a,n)} = ${pow(b,m)} = 1, ${a}${b} = ${b}${pow(a,k**(m-1)%n)}⟩`,
-      tip:`Follow a red arrow from ${b}. Multiplication on the right by ${a} advances ${k} positions on this copy of the cyclic kernel.`};
+      tip:`Compare a red arrow from the identity with one from {${b}}. Use the relation {${b}${a} = ${a}^${k}${b}} to explain the different steps.`};
   }
   function threeBySquare(){
     // r inverts a and f fixes it. The kernel of the action of D₄ is ⟨r²,f⟩.
@@ -286,8 +286,8 @@ const Catalogue=(()=>{
     const n=({Q32:16,SA16:16,SD16:16,C16xC2:16,Dic14:14,C14xC2:14,C12xC2:12,C4xC2:4,C6xC2:6,C10xC2:10,Dic10:10,Dic12:12})[key]||(d?+key.slice(1):four?4:8), m=four?4:2;
     const action=direct?1:key.startsWith('SD')?n/2-1:key.startsWith('SA')?n/2+1:n-1;
     const a=four?'a':'r',b=four?'b':d?'f':'s';
-    const notation={[four?'ab':d?'rf':'rs']:a+' first',reverse:b+' first'};
-    if(d)Object.assign(notation,{rs:'r first · s = f',st:'Two reflections',perm:'Permutations'});
+    const notation={[four?'ab':d?'rf':'rs']:a+' on the left',reverse:b+' on the left'};
+    if(d)Object.assign(notation,{rs:'r on the left · s = f',st:'Two reflections',perm:'Permutations'});
     if(direct)notation.coords='Coordinates';
     if(q)notation.quat='Quaternions';
     if(key==='Dic10')notation.ab='Semidirect product · a, b';
@@ -427,7 +427,7 @@ const Catalogue=(()=>{
       mul:(x,y)=>(x%5+(1<<(x/5|0))*(y%5))%5+5*(((x/5|0)+(y/5|0))%4),
       matrix,matrixNames:['r','s'],alias:'Fr_20 · F_5 · C_5 ⋊ C_4',
       aut:'Fr_20',outer:'C_1',presentation:'⟨r,s | r^5 = s^4 = 1, rs = sr^3⟩',
-      tip:'Switch to affine maps. The red generator translates by one, and the blue generator sends x to 2x + 1 modulo five. The five subgroups of order four are the five point stabilizers.'};
+      tip:'The five subgroups of order four are the five point stabilizers.'};
   }
   function elementaryProduct(key){
     const binary=key==='C2x4',gens=binary?[1,2,4,8]:[1,4,8];
@@ -467,7 +467,7 @@ const Catalogue=(()=>{
     // The order-four generator c acts on V4 by swapping a and b.
     const swap=[0,2,1,3];
     return {gens:[4,1],alternate:[4,2],geometry:'swap',alias:'V_4 ⋊ C_4',
-      notation:{letters:'Products',reverse:'c first'},aut:'V_4 ≀ C_2',outer:'D_4',
+      notation:{letters:'Products',reverse:'c on the left'},aut:'V_4 ≀ C_2',outer:'D_4',
       word:(x,t)=>{
         const c=pow('c',x>>2),v=['','a','b','ab'];
         return (t==='reverse'?c+v[x&4?swap[x%4]:x%4]:v[x%4]+c)||'1';

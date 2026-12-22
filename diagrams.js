@@ -106,6 +106,24 @@ function diagramsFor(A) {
   const polar = (i,n,r) => [270+r*Math.cos(i*2*Math.PI/n),196-r*Math.sin(i*2*Math.PI/n)];
   const geo=A.custom?(typeof module==='undefined'?groupGeometry:require('./geometry'))(A,polar):null;
   function layout(s) {
+    const automatic=!s.layout||s.layout==='auto';
+    if(A.side==='right'||A.center.id==='G'||(A.geometry==='diquaternion'&&automatic))return bookLayout(s);
+    // Transfer the book's layout through word reversal. This keeps the
+    // triangles, radial edges and alternating walks intact on the left.
+    let sites=A.sites;
+    if(automatic&&['metacyclic','affine','action20'].includes(A.geometry)){
+      // Order each layer by bʲaⁱ so multiplication by b stays radial.
+      const n=A.kernel||5;
+      sites=elements.map(x=>{
+        const b=x-x%n;
+        return b+mul(A.inverse(b),x);
+      });
+      if(s.relabel)return bookLayout({...s,relabel:false});
+    }
+    const plan=bookLayout({...s,gens:s.gens?.map(x=>sites[x])});
+    return {...plan,pts:sites.map(x=>plan.pts[x]),...(plan.sites?{sites:plan.sites.map(x=>sites[x])}:{})};
+  }
+  function bookLayout(s) {
     if(A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)){
       if(s.layout==='octagon'){
         // Chapter 2 places the four elements of each coset of ⟨s⟩
@@ -166,7 +184,7 @@ function diagramsFor(A) {
     const colors = [], focus = [], dim = [], secondary = [];
     let sets;
     if (h && ['left','right','quotient'].includes(s.mode)) {
-      sets = A.cosets(chosen, s.mode === 'right' || s.mode==='quotient' ? 'right' : 'left');
+      sets = A.cosets(chosen,s.mode==='quotient'?A.side:s.mode);
       sets.forEach((coset,i) => coset.forEach(v => colors[v]=fills[i]));
     } else if (h && ['normalizer','compare'].includes(s.mode)) {
       elements.forEach(v => colors[v]=byId[h.normalizer].members.includes(v)?'#bfbfff':'#ffbfbf');
@@ -242,7 +260,7 @@ function diagramsFor(A) {
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
     let lines='';
     for (const g of gens) for (const x of elements) {
-      const y=mul(x,g), arrow=A.order(g)>2;
+      const y=A.step(x,g), arrow=A.order(g)>2;
       if (x===y||(!arrow && x>y)) continue;
       const a=pts[x], b=pts[y], reverse=gens.includes(A.inverse(g)) && arrow;
       let bend=reverse?34:0;
@@ -356,8 +374,7 @@ function diagramsFor(A) {
       elements.map(x=>vertex(x,pts[x],s,look,true)).join(''),'Cycle graph of '+plain(A.type));
   }
 
-  // Reflection axes of the square. In the book, group actions are read
-  // left to right, so rf fixes the rising diagonal and fr the falling one.
+  // Reversing composition interchanges the axes for rf and fr.
   function axes(s,h) {
     const look=appearance(s,h);
     const axis=(i,d)=>polar(n/2-i,2*n,d);
@@ -375,7 +392,8 @@ function diagramsFor(A) {
         ${body}<rect x="${a-pad}" y="${b-17}" width="${2*pad}" height="34" rx="13" fill="${look.colors[x]||'white'}"/>
         ${elementLabel(a,b,w,w.length>=5?17:w.length>=4?20:26)}</g>`;
     }
-    const drawn=lines.map(([x,x1,y1,x2,y2,a,b])=>{
+    const drawn=lines.map(([site,x1,y1,x2,y2,a,b])=>{
+      const x=A.sites[site];
       const d=`M${x1} ${y1}L${x2} ${y2}`;
       return choice(x,`<path d="${d}" stroke="transparent" stroke-width="18"/>
         <path d="${d}" class="axis-mark" stroke-dasharray="8 6"/>`,a,b,n===3?[colors[3],purple,colors[5]][x-n]:n===5?purple:x%2?green:blue);
@@ -632,14 +650,14 @@ function diagramsFor(A) {
       const q=A.quotient(h),points=[];
       if(q?.type==='A_4'){
         // u and i descend to the generators of the tetrahedral group.
-        return geo.tetra((x,y)=>q.table[x][y],q.of[8],q.of[1],0);
+        return geo.tetra((x,y)=>A.side==='left'?q.table[y][x]:q.table[x][y],q.of[8],q.of[1],0);
       }
       if(q?.type==='D_4'||q?.type==='Q_8'||q?.type==='C_4 × C_2'){
         const a=A.elements.find(x=>A.generated([...h.gens,x]).index===2);
         const b=A.elements.find(x=>!A.generated([...h.gens,a]).members.includes(x));
         for(let i=0,x=0;i<4;i++,x=mul(x,a)){
           points[q.of[x]]=polar(i,4,158);
-          points[q.of[mul(x,b)]]=polar(i,4,74);
+          points[q.of[A.step(x,b)]]=polar(i,4,74);
         }
         return points;
       }
@@ -648,7 +666,7 @@ function diagramsFor(A) {
         const f=A.elements.find(x=>!A.generated([...h.gens,r]).members.includes(x));
         for(let i=0,x=0;i<5;i++,x=mul(x,r)){
           points[q.of[x]]=polar(i,5,168);
-          points[q.of[mul(x,f)]]=polar(i,5,84);
+          points[q.of[A.step(x,f)]]=polar(i,5,84);
         }
         return points;
       }
@@ -661,7 +679,7 @@ function diagramsFor(A) {
     }
     if(!h.normal)return elements.slice(0,h.index).map(i=>polar(i,h.index,121));
     if(A.dic && !A.quaternion && h.index===4)return [0,2,1,3].map(i=>polar(i,4,125));
-    if(h.index===6)return [0,1,2,3,4,5].map(i=>polar(i%3,3,i<3?157:76));
+    if(h.index===6)return [0,1,2,3,4,5].map(i=>polar(A.side==='left'&&i>=3?-i:i,3,i<3?157:76));
     return h.index===4 ? [[158,91],[382,91],[158,301],[382,301]]:
       h.index===2 ? [[145,196],[395,196]]:[[270,196]];
   }
@@ -696,16 +714,17 @@ function diagramsFor(A) {
       lines.push(`<g class="action-edge" data-from="${i}" data-to="${j}" data-gen="${g}">${body}</g>`);
     });
     const nodes=sets.map((c,i)=>{
-      const v=word(c[0],s.notation),txt=h.normal?(i?v+(additive(s.notation)?'+N':'N'):'N'):(i?'H'+v:'H');
+      const v=word(c[0],s.notation),sub=h.normal?'N':'H',op=additive(s.notation)?'+':'';
+      const txt=!i?sub:A.side==='left'?v+op+sub:sub+op+v;
       const font=radius*Math.min(.76,2.75/txt.replace(/[_^]/g,'').length);
       const list=set(c,s);
       return `<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0"
-        aria-label="Right coset ${plain(list)}. Drag or use arrow keys to move.">
+        aria-label="${A.side==='left'?'Left':'Right'} coset ${plain(list)}. Drag or use arrow keys to move.">
         <circle r="${radius}" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>
         ${label(0,0,txt,font)}
         ${members?label(0,(pts[i][1]<196?-1:1)*(radius+21),list,Math.min(16,170/list.length)*Math.min(1,s.cosetScale||1)):''}</g>`;
     });
-    const title=h.normal?'Quotient graph of '+plain(typeLabel(A.quotient(h).type,s)):'Action graph on the right cosets of '+plain(name(h,s));
+    const title=h.normal?'Quotient graph of '+plain(typeLabel(A.quotient(h).type,s)):'Action graph on the '+A.side+' cosets of '+plain(name(h,s));
     return frame(lines.join('')+nodes.join(''),title,'coset-graph',[270-w,196-height,w*2,height*2].join(' '));
   }
   // Calculate box spans from element positions, independent of how words are printed.
