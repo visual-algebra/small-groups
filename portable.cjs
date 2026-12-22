@@ -4,6 +4,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const scripts = [];
 const page = read('index.html')
+  .replace(/^.* data-goatcounter="[^"]+"[^\n]*\n/gm, '')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_,file) => {
     const css = read(file).replace(/url\("(fonts\/[^"]+\.woff2)"\)/g, (_,font) =>
       'url("data:font/woff2;base64,'+fs.readFileSync(path.join(__dirname,font)).toString('base64')+'")');

@@ -974,6 +974,17 @@
     if(dialog.open)dialog.close();
     if(id==='close')return;
     if(action==='group'){
+      const tracker=document.querySelector('script[data-goatcounter]');
+      if(tracker){
+        const selected=v;
+        const count=()=>window.goatcounter?.count?.({
+          event:true,
+          path:'small-groups/select/'+selected,
+          title:'Small group selection · '+selected
+        });
+        if(window.goatcounter?.count)count();
+        else tracker.addEventListener('load',count,{once:true});
+      }
       if(!comparison.hidden){
         useGroup(v);s=fresh();
         if(comparisonId==='compare16'||comparisonId==='compare32')s.notation='rs';
