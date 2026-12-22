@@ -66,9 +66,8 @@ function cyclicExtension(n,dic) {
   return finiteGroup({n,size,type,gap,shape,key,dic,quaternion,matrix,permutation,cycles,elements,mul,inverse,square,levels,gens:[1,n]});
 }
 
-// The proper subgroups and nontrivial quotients in this catalogue have order
-// at most 15. Element orders distinguish the types that actually arise.
-function smallType(xs,order){
+// Distinguish the subgroup and quotient types arising in this catalogue.
+function smallType(xs,order,commute){
   const m=xs.length, orders=xs.map(order);
   if(orders.includes(m))return 'C_'+m;
   if(m===4)return 'V_4';
@@ -77,6 +76,15 @@ function smallType(xs,order){
   if(m===10)return 'D_5';
   if(m===14)return 'D_7';
   if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
+  if(m===16){
+    const involutions=xs.filter(x=>order(x)===2).length;
+    const center=xs.filter(x=>xs.every(y=>commute(x,y)));
+    if(center.length===16)return orders.includes(8)?'C_8 × C_2':
+      ({3:'C_4^2',7:'C_4 × C_2^2',15:'C_2^4'})[involutions];
+    if(orders.includes(8))return ({1:'Q_16',3:'SA_8',5:'SD_8',9:'D_8'})[involutions];
+    if(involutions===11)return 'D_4 × C_2';
+    if(involutions===7)return center.some(x=>order(x)===4)?'DQ_8':'C_2^2 ⋊ C_4';
+  }
   if(m===12){
     if(!orders.includes(6))return 'A_4';
     if(orders.includes(4))return 'Dic_6';
@@ -119,12 +127,13 @@ function finiteGroup(data){
     return [...sets.values()].sort((a,b)=>b.members.length-a.members.length).map(({members,gens:gs},i)=>{
       if(members.length===size)return ['G',gens,type];
       const id=!gs.length?'e':same(members,z)?'center':same(members,closure([gens[0]]))?'rot':'h'+i;
-      return [id,gs,smallType(members,order)];
+      return [id,gs,smallType(members,order,(x,y)=>mul(x,y)===mul(y,x))];
     });
   }
   const subgroups=(data.levels||enumerate()).map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
   const byId = Object.fromEntries(subgroups.map(h => [h.id, h]));
-  const find = set => subgroups.find(h => same(h.members, set));
+  const indexed=new Map(subgroups.map(h=>[h.members.join(),h]));
+  const find=set=>indexed.get([...new Set(set)].sort((a,b)=>a-b).join());
   const generated = gens => find(closure(gens));
   for (const h of subgroups) {
     const conjugates = elements.map(g => find(h.members.map(x => conjugate(g,x))));
@@ -216,7 +225,7 @@ function finiteGroup(data){
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
     const imageOrder=x=>order(x)/generated([x]).members.filter(y=>h.members.includes(y)).length;
-    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder);
+    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)]);
     return {sets,of,table,type:imageType(byId.G),imageType};
   }
   function obstruction(h, generators) {
@@ -230,7 +239,7 @@ function finiteGroup(data){
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
   // A generator assignment extends to an automorphism exactly when it
   // respects every labeled edge in the Cayley graph and reaches all vertices.
-  const automorphisms=[];
+  let automorphisms=[];
   function extend(targets){
     const i=targets.length;
     if(i<gens.length){
@@ -247,7 +256,46 @@ function finiteGroup(data){
     const inner=elements.some(g=>elements.every(x=>conjugate(g,x)===images[x]));
     automorphisms.push({images,inner});
   }
-  extend([]);
+  // In a product of cyclic 2-groups an endomorphism is injective iff
+  // it is injective on the involutions. In descending order of factors
+  // each previous involution lies in the next factor's image under
+  // multiplication by half its order. Thus each depth has a fixed radix.
+  function basisPages(){
+    const half=elements.map(x=>{
+      let v=x;
+      while(order(v)>2)v=mul(v,v);
+      return v;
+    });
+    const choices=gens.map(g=>[g,...elements.filter(x=>x!==g&&order(x)===order(g))]);
+    const radix=choices.map((xs,i)=>{
+      const rank=data.factors.filter(n=>n>=data.factors[i]).length;
+      const lifts=xs.length/(2**rank-1);
+      return lifts*(2**rank-2**i);
+    });
+    const length=radix.reduce((a,b)=>a*b,1);
+    // Mixed-radix digits choose the generator images for just this row.
+    const lastDigit=elements.map(x=>gens.findLastIndex(g=>g<=x));
+    function at(index){
+      let span=[0],block=length;
+      const targets=choices.map((xs,i)=>{
+        block/=radix[i];
+        const x=xs.filter(v=>!span.includes(half[v]))[Math.floor(index/block)%radix[i]];
+        span=span.concat(span.map(y=>mul(y,half[x])));
+        return x;
+      });
+      const images=[0];
+      for(const x of elements.slice(1)){
+        const i=lastDigit[x];
+        images[x]=mul(images[x-gens[i]],targets[i]);
+      }
+      return {images,inner:index===0};
+    }
+    return {length,slice(start=0,end=start+200){
+      return Array.from({length:Math.min(end,length)-start},(_,i)=>at(start+i));
+    }};
+  }
+  if(data.factors&&data.factors.length>=4)automorphisms=basisPages();
+  else extend([]);
   const derived = generated(elements.flatMap(x => elements.map(y => mul(conjugate(x,y),inverse(y)))));
   const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < size)
     .flatMap(n => subgroups.filter(k => k.members.length === n.index &&
@@ -255,6 +303,7 @@ function finiteGroup(data){
   const productClasses=[];
   const conjugateSub=(g,h)=>find(h.members.map(x=>conjugate(g,x)));
   for(const [n,k] of complements) {
+    if(center.id==='G'){productClasses.push([[n,k]]);continue}
     if(productClasses.some(pairs=>pairs.some(([a,b])=>a===n && b===k)))continue;
     const orbit=[];
     for (const g of elements) {

@@ -8,6 +8,18 @@ const Catalogue=(()=>{
       const gap=n===30?4:[6,10,12,14,18,20,21,22,24,26,28].includes(n)?2:1;
       return ['C'+n,'C_'+n,n,gap,n===1?'Trivial group':'Cyclic group','Cyclic'];
     }),
+    ['C32','C_32',32,1,'Cyclic group','Cyclic'],
+    ['C16xC2','C_16 × C_2',32,16,'Direct product','Abelian'],
+    ['C8xC4','C_8 × C_4',32,3,'Direct product','Abelian'],
+    ['C8xV4','C_8 × C_2^2',32,36,'Direct product','Abelian'],
+    ['C4xC4xC2','C_4^2 × C_2',32,21,'Direct product','Abelian'],
+    ['C4xC2x3','C_4 × C_2^3',32,45,'Direct product','Abelian'],
+    ['C2x5','C_2^5',32,51,'Elementary abelian group','Abelian'],
+    ['D16','D_16',32,18,'Dihedral group','Dihedral groups'],
+    ['SD16','SD_16',32,19,'Semidihedral group','Other named groups'],
+    ['SA16','SA_16',32,17,'Semiabelian group','Other named groups'],
+    ['DQ16','DQ_16',32,42,'Generalized diquaternion group','Other named groups'],
+    ['Q32','Q_32',32,20,'Generalized quaternion group','Dicyclic groups'],
     ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
     ['C2x3','C_2^3',8,5,'Elementary abelian group','Abelian'],
@@ -82,7 +94,7 @@ const Catalogue=(()=>{
   function cyclic(n){
     const gcd=(a,b)=>b?gcd(b,a%b):a;
     const phi=range(n).filter(x=>gcd(x,n)===1).length;
-    const aut=({8:'V_4',12:'V_4',15:'C_4 × C_2',16:'C_4 × C_2',20:'C_4 × C_2',24:'C_2^3',28:'C_6 × C_2',30:'C_4 × C_2'})[n]||'C_'+phi;
+    const aut=({32:'C_8 × C_2',8:'V_4',12:'V_4',15:'C_4 × C_2',16:'C_4 × C_2',20:'C_4 × C_2',24:'C_2^3',28:'C_6 × C_2',30:'C_4 × C_2'})[n]||'C_'+phi;
     const alternate=n===1?[]:n<5?[n-1]:[2,3];
     return {gens:[1%n],alternate,notation:{power:'Powers',add:'Residues',root:'Roots of unity'},
       word:(x,t)=>t==='add'?String(x):t==='root'?root(n,x):pow('r',x)||'1',
@@ -229,12 +241,52 @@ const Catalogue=(()=>{
       presentation:`⟨r,${b},c${v?',d':''} | r^${n} = c^${m} = ${v?'d^2 = ':''}1, ${rel}, c${v?',d':''} central⟩`,
       tip:coprime?'The element rc has order fifteen. Switch to three generators and remove c to see copies of the dihedral factor.':`Remove the ${v?'c and d generators':'generator c'} to see ${v?4:m} copies of the first factor. Compare this with the quotient by the second factor.`};
   }
+  function twoPowerProduct({key,type}){
+    const factors=({C8xC4:[8,4],C8xV4:[8,2,2],C4xC4xC2:[4,4,2],
+      C4xC2x3:[4,2,2,2],C2x5:[2,2,2,2,2]})[key];
+    const d=factors.length, letters='abcde'.slice(0,d).split('');
+    const gens=factors.map((_,i)=>factors.slice(0,i).reduce((a,b)=>a*b,1));
+    const digits=range(32).map(x=>gens.map((g,i)=>Math.floor(x/g)%factors[i]));
+    const mul=(x,y)=>gens.reduce((s,g,i)=>s+g*((digits[x][i]+digits[y][i])%factors[i]),0);
+    const binary=d===5,alias=type.replaceAll('C_','ℤ_');
+    return {gens,factors,alternate:gens.map((x,i)=>mul(x,gens[i+1]||0)),
+      geometry:'product32',mul,alias,aut:binary?'GL_5(𝔽_2)':key==='C8xC4'?'C_2^4 ⋊ D_4':undefined,
+      notation:{letters:'Products',[binary?'binary':'coords']:binary?'Binary coordinates':'Coordinates'},
+      word:(x,t)=>t==='coords'?'('+digits[x].join()+')':t==='binary'?digits[x].join(''):
+        letters.map((v,i)=>pow(v,digits[x][i])).join('')||'1',
+      matrixNames:letters.map(v=>v.toUpperCase()),root:factors[0],
+      matrix:x=>range(d*d).map(j=>j%(d+1)?'0':root(factors[j%d],digits[x][j%d])),
+      presentation:'⟨'+letters.join()+' | '+letters.map((v,i)=>pow(v,factors[i])).join(' = ')+' = 1, [x,y] = 1 (x,y ∈ {'+letters.join()+'})⟩',
+      tip:binary?'Each edge changes one bit. The 31 nonzero vectors generate 31 lines. Select a plane to see its three lines.':
+        'Switch to coordinates and follow a single edge color. Each generator advances one coordinate by one.'};
+  }
+  // Chapter 2: R₈, S and F. Carry S² = R₈⁴ when collecting the word,
+  // including the sign from FS = R₈⁴ SF.
+  function diquaternion(){
+    const mul=(x,y)=>{
+      const j=x>>3&1,k=x>>4,m=y>>3&1;
+      return ((x+(j===k?y:-y)+4*m*(j+k))&7)|((x^y)&24);
+    };
+    return {gens:[1,8,16],alternate:[23,16,24],geometry:'diquaternion',mul,
+      notation:{words:'r, s, f',quat:'Quaternions and f'},
+      word:(x,t)=>{
+        const i=x%8,s=x&8,f=x&16;
+        if(t==='quat')return (i>=4?'−':'')+((['','ζ','i','ζ^3'][i%4]+(s?'j':'')+(f?'f':''))||'1');
+        return pow('r',i)+(s?'s':'')+(f?'f':'')||'1';
+      },
+      matrixNames:['R_8','S','F'],root:8,matrix:x=>{
+        const a=root(8,x%8),b=root(8,(x&8?4:0)-x%8);
+        return (x>>3&1)===(x>>4)?[a,'0','0',b]:['0',a,b,'0'];
+      },
+      aut:'C_2 × (C_8 ⋊ C_2^2)',outer:'C_2^3',alias:'C_4 ∘ D_8',presentation:'⟨r,s,f | r^8 = f^2 = 1, r^4 = s^2, rsr = s, frf = r^7, fsf = s^3⟩',
+      tip:'Select ⟨r,s⟩ to see Q₁₆. Try the three involutions Y₈ = r⁷f, X = f and Z = sf to trace the two rings from Chapter 2.'};
+  }
   function split(key){
-    const polygon={D7:'Heptagon',D8:'Octagon',D9:'Nonagon',D10:'Decagon',D11:'Hendecagon',D12:'Dodecagon',D13:'Tridecagon',D14:'Tetradecagon',D15:'Pentadecagon'}[key];
-    const q=['Q16','Dic10','Dic12','Dic14'].includes(key), d=!!polygon;
-    const direct=['C4xC2','C6xC2','C8xC2','C10xC2','C12xC2','C14xC2','C4xC4'].includes(key), four=key==='C4rtC4'||key==='C4xC4';
-    const n=({Dic14:14,C14xC2:14,C12xC2:12,C4xC2:4,C6xC2:6,C10xC2:10,Dic10:10,Dic12:12})[key]||(d?+key.slice(1):four?4:8), m=four?4:2;
-    const action=direct?1:key==='SD8'?3:key==='SA8'?5:n-1;
+    const polygon={D16:'Hexadecagon',D7:'Heptagon',D8:'Octagon',D9:'Nonagon',D10:'Decagon',D11:'Hendecagon',D12:'Dodecagon',D13:'Tridecagon',D14:'Tetradecagon',D15:'Pentadecagon'}[key];
+    const q=['Q16','Q32','Dic10','Dic12','Dic14'].includes(key), d=!!polygon;
+    const direct=['C16xC2','C4xC2','C6xC2','C8xC2','C10xC2','C12xC2','C14xC2','C4xC4'].includes(key), four=key==='C4rtC4'||key==='C4xC4';
+    const n=({Q32:16,SA16:16,SD16:16,C16xC2:16,Dic14:14,C14xC2:14,C12xC2:12,C4xC2:4,C6xC2:6,C10xC2:10,Dic10:10,Dic12:12})[key]||(d?+key.slice(1):four?4:8), m=four?4:2;
+    const action=direct?1:key.startsWith('SD')?n/2-1:key.startsWith('SA')?n/2+1:n-1;
     const a=four?'a':'r',b=four?'b':d?'f':'s';
     const notation={[four?'ab':d?'rf':'rs']:a+' first',reverse:b+' first'};
     if(d)Object.assign(notation,{rs:'r first · s = f',st:'Two reflections',perm:'Permutations'});
@@ -262,8 +314,8 @@ const Catalogue=(()=>{
     };
     const relation=four?(direct?'ab = ba':'ab = ba^3'):direct?'rs = sr':q?pow('r',n/2)+' = s^2, rsr = s':b+'r'+b+' = '+pow('r',action);
     const presentation='⟨'+a+','+b+' | '+pow(a,n)+' = '+(q?'':pow(b,m)+' = ')+'1, '+relation+'⟩';
-    const alias={D13:'Tridecagon symmetries',D14:'C_2 × D_7',D15:'Pentadecagon symmetries',Dic14:'C_7 ⋊ C_4',C14xC2:'ℤ_14 × ℤ_2',D11:'Hendecagon symmetries',D12:'Dodecagon symmetries',C12xC2:'ℤ_12 × ℤ_2',D7:'Heptagon symmetries',D9:'Nonagon symmetries',D10:'Decagon symmetries',Dic12:'C_3 ⋊ Q_8',C10xC2:'ℤ_10 × ℤ_2',C6xC2:'ℤ_6 × ℤ_2',Dic10:'C_5 ⋊ C_4',C8xC2:'ℤ_8 × ℤ_2',C4xC4:'ℤ_4^2',D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
-    const tip=key==='Dic12'?'The six cyclic subgroups generated by elements outside the rotation subgroup share its central involution. Quotient by the center to see the hexagon group.':
+    const alias={D16:'Hexadecagon symmetries',C16xC2:'ℤ_16 × ℤ_2',SA16:'Modular group of order 32',SD16:'Quasidihedral group',Q32:'Dic_16',D13:'Tridecagon symmetries',D14:'C_2 × D_7',D15:'Pentadecagon symmetries',Dic14:'C_7 ⋊ C_4',C14xC2:'ℤ_14 × ℤ_2',D11:'Hendecagon symmetries',D12:'Dodecagon symmetries',C12xC2:'ℤ_12 × ℤ_2',D7:'Heptagon symmetries',D9:'Nonagon symmetries',D10:'Decagon symmetries',Dic12:'C_3 ⋊ Q_8',C10xC2:'ℤ_10 × ℤ_2',C6xC2:'ℤ_6 × ℤ_2',Dic10:'C_5 ⋊ C_4',C8xC2:'ℤ_8 × ℤ_2',C4xC4:'ℤ_4^2',D8:'Octagon symmetries',SD8:'Quasidihedral group',SA8:'Modular group of order 16',Q16:'Dic_8',C4xC2:'ℤ_4 × ℤ_2',C4rtC4:'Nontrivial action by inversion'}[key];
+    const tip=key==='Q32'?'The sixteen elements outside ⟨r⟩ have square r⁸. Collapse the center to see D₈.':key==='Dic12'?'The six cyclic subgroups generated by elements outside the rotation subgroup share its central involution. Quotient by the center to see the hexagon group.':
       key==='C10xC2'?'The three cyclic subgroups of order ten share the same subgroup of order five. Look for its five elements in the cycle graph.':
       key==='Dic10'?'The five cyclic subgroups of order four share the same involution. Quotient by that involution to see the pentagon group.':
       key==='C6xC2'?'Each of the three cyclic subgroups of order six contains the same subgroup of order three. Find it on the cycle graph.':direct&&four?'Compare the six cyclic subgroups of order four. Each order-two subgroup lies in two of them.':four?'The relation ab = ba³ reverses the red arrows in successive rows. Compare the quotients by ⟨b²⟩, ⟨a²b²⟩ and ⟨a²⟩ as in Section 4.3.2.':
@@ -282,7 +334,7 @@ const Catalogue=(()=>{
     }:{};
     return {gens:[1,n],alternate:d?[n,2*n-1]:key==='Dic10'?[2,10]:[1,n+1],notation,word,mul,matrix,alias,tip,presentation,
       matrixNames:[a.toUpperCase(),b.toUpperCase()],root:n,geometry:four?'grid':'rings',...polygonView,
-      aut:({D13:'AGL_1(ℤ_13)',D14:'C_2 × Fr_42',Dic14:'C_2 × Fr_42',D15:'S_3 × Fr_20',C14xC2:'C_6 × S_3',D11:'AGL_1(ℤ_11)',D12:'S_3 × D_4',C12xC2:'C_2 × D_4',D7:'AGL_1(ℤ_7)',D9:'C_9 ⋊ C_6',D10:'C_2 × Fr_20',C10xC2:'C_4 × S_3',Dic12:'S_3 × D_4',Dic10:'C_2 × Fr_20',C6xC2:'C_2 × S_3',C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:key==='D15'?'C_4':['D13','D14','Dic14'].includes(key)?'C_6':key==='D11'?'C_5':d&&n%2?'C_3':q||d?'V_4':undefined};
+      aut:({SD16:'D_8 ⋊ C_4',SA16:'C_2 × DQ_8',C16xC2:'C_2 × DQ_8',D16:'C_16 ⋊ (C_4 × C_2)',Q32:'C_16 ⋊ (C_4 × C_2)',D13:'AGL_1(ℤ_13)',D14:'C_2 × Fr_42',Dic14:'C_2 × Fr_42',D15:'S_3 × Fr_20',C14xC2:'C_6 × S_3',D11:'AGL_1(ℤ_11)',D12:'S_3 × D_4',C12xC2:'C_2 × D_4',D7:'AGL_1(ℤ_7)',D9:'C_9 ⋊ C_6',D10:'C_2 × Fr_20',C10xC2:'C_4 × S_3',Dic12:'S_3 × D_4',Dic10:'C_2 × Fr_20',C6xC2:'C_2 × S_3',C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:n===16&&!direct?({D16:'C_4 × C_2',Q32:'C_4 × C_2',SD16:'C_4',SA16:'C_2^3'})[key]:key==='D15'?'C_4':['D13','D14','Dic14'].includes(key)?'C_6':key==='D11'?'C_5':d&&n%2?'C_3':q||d?'V_4':undefined};
   }
   // Three actions of an involution on the two coordinates of 𝔽₃².
   function planeExtension(key){
@@ -500,7 +552,7 @@ const Catalogue=(()=>{
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
+    const model=key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
       ['C7rtC3','C9rtC3','C3rtC8'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
@@ -526,6 +578,7 @@ const Catalogue=(()=>{
   // existing product trivially. Keep one basis for each list of orders.
   function bases(a){
     if(a.center.id!=='G'||a.size===1)return [];
+    if(a.size===32)return [{gens:a.gens,orders:a.gens.map(a.order)}];
     const types=new Map(),seen=new Set();
     const candidates=[...new Set([...a.gens,...a.elements])].filter(x=>x);
     function extend(h,gs,orders){

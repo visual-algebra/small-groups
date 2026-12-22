@@ -20,15 +20,17 @@ const {pathToFileURL}=require('node:url');
     };
     await p.goto(url);
     await click('menu-group');
-    assert.equal(await count('#popup [data-do^="group-"]'),92);
-    assert.equal(await count('#popup :last-child.comparison-list button'),12);
+    assert.equal(await count('#popup [data-do^="group-"]'),104);
+    assert.equal(await count('#popup :last-child.comparison-list button'),15);
     await click('browse-order');
     await click('order-16');
     assert.equal(await count('[data-order="16"] .item'),14);
+    await click('order-32');
+    assert.equal(await count('[data-order="32"] .item'),12);
     await click('order-27');
     assert.equal(await count('[data-order="27"] .item'),5);
     await click('browse-family');
-    assert.equal(await count('#popup [data-do^="group-"]'),92);
+    assert.equal(await count('#popup [data-do^="group-"]'),104);
     await click('order27');
     const rowCounts=selector=>p.locator('#comparison article').evaluateAll((cards,sel)=>cards.map(card=>card.querySelectorAll(sel).length),selector);
     assert.deepEqual(await rowCounts('.vertex'),[27,27,27,27,27]);
@@ -66,7 +68,7 @@ const {pathToFileURL}=require('node:url');
     await checkWidth();
     for(const [id,total,counts] of [
       ['order8',40,[1,3,7,5,1]],['order12',60,[1,3,7,1,3]],['order18',90,[1,1,9,3,9]],
-      ['order20',100,[1,3,11,1,5]],['dicyclic',108,[1,1,1,1,1,1]]
+      ['order20',100,[1,3,11,1,5]],['dicyclic',140,[1,1,1,1,1,1,1]],['abelian32',224,[1,3,3,7,7,15,31]]
     ]){
       await click('menu-comparisons');await click(id);
       assert.equal(await count('#comparison .vertex'),total);
@@ -83,6 +85,11 @@ const {pathToFileURL}=require('node:url');
       assert.deepEqual(await highlighted(),counts);
       await checkWidth();
     }
+    await click('menu-comparisons');await click('compare32');
+    await click('trace-16');
+    assert.deepEqual(await destinations(),['trace-17','trace-31','trace-23','trace-25']);
+    await click('menu-comparisons');await click('order32');
+    assert.equal(await count('#comparison .vertex'),12*32);
     await click('menu-comparisons');await click('order24');
     assert.equal(await count('#comparison .vertex'),15*24);
     await click('compareview-lattice');
@@ -138,7 +145,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await p.locator('#layout').inputValue(),'factor');
     await click('done');
     assert.equal(await count('#left .vertex'),24);
-    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14']){
+    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']){
       await group(key);
       await click('menu-gens');
       const positions=()=>p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
@@ -190,6 +197,8 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('#left .quotient-node'),8);
     const coset=p.locator('#left [data-coset="0"]'),radius=()=>coset.locator('circle').getAttribute('r');
     const point=()=>coset.evaluate(el=>{const m=el.transform.baseVal[0].matrix;return [m.e,m.f]});
+    const undo=p.locator('[data-do="undo"]');
+    assert.ok(await undo.isDisabled());
     const start=await point();
     assert.equal(await radius(),'22');
     await p.locator('#coset-size').press('Home');
@@ -203,11 +212,30 @@ const {pathToFileURL}=require('node:url');
     assert.ok(moved[0]<start[0]-15 && moved[1]>start[1]+10);
     await coset.press('ArrowRight');
     assert.equal((await point())[0],moved[0]+5);
+    await click('undo');
+    assert.deepEqual(await point(),moved);
+    await click('undo');
+    assert.deepEqual(await point(),start);
+    assert.equal(await radius(),'11');
+    assert.ok(await undo.isDisabled());
+    await coset.press('ArrowRight');
+    assert.ok(await undo.isEnabled());
     await click('recenter');
+    assert.ok(await undo.isDisabled());
     assert.deepEqual(await point(),start);
     assert.equal(await radius(),'22');
+    await coset.press('ArrowRight');
+    await click('clear');
+    await p.locator('#right [data-sub="center"]').click();
+    await click('mode-quotient');
+    assert.ok(await undo.isDisabled());
+    const normalStart=await point();
+    await coset.press('ArrowDown');
+    assert.notDeepEqual(await point(),normalStart);
+    await click('undo');
+    assert.deepEqual(await point(),normalStart);
     await checkWidth();
     assert.deepEqual(errors,[]);
-    console.log('Comparisons, alternate layouts, additive labels, lattice pop-out, coset dragging and resizing passed on',url);
+    console.log('Comparisons, alternate layouts, additive labels, lattice pop-out, coset dragging, undo and resizing passed on',url);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

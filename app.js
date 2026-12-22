@@ -20,6 +20,7 @@
   const compareKeys=['C8xC2','D8','SD8','SA8'];
   const comparisons={
     compare16:{title:'Four actions on {C_8} · {C_8 ⋊ C_2}',keys:compareKeys,steps:[1,8],notation:'rs'},
+    compare32:{title:'Four actions on {C_16} · {C_16 ⋊ C_2}',keys:['C16xC2','D16','SD16','SA16'],steps:[1,16],notation:'rs'},
     compare20:{title:'Four actions on {C_5} · {C_5 ⋊ C_4}',steps:[1,5],notation:'ab'},
     order8:{title:'All five groups of order 8',keys:['C8','C4xC2','C2x3','D4','Q8']},
     order12:{title:'All five groups of order 12',keys:['C12','C6xC2','D6','Dic6','A4']},
@@ -28,7 +29,9 @@
     order20:{title:'All five groups of order 20',keys:['C20','C10xC2','D10','Dic10','AGL15']},
     order24:{title:'All fifteen groups of order 24',keys:Catalogue.entries.filter(e=>e.size===24).sort((a,b)=>a.gap-b.gap).map(e=>e.key)},
     order27:{title:'All five groups of order 27',keys:['C27','C9xC3','C3x3','C9rtC3','Heis3']},
-    dicyclic:{title:'Six dicyclic groups',keys:['Q8','Dic6','Q16','Dic10','Dic12','Dic14']},
+    order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key)},
+    abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key)},
+    dicyclic:{title:'Seven dicyclic groups',keys:['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']},
     polyhedra:{title:'Polyhedral Cayley graphs',keys:['A4','S4','A4xC2']},
     compare24:{title:'Two flattened cubes · {S_4} and {A_4 × C_2}',keys:['S4','A4xC2'],steps:[4,13],notation:'words'}
   };
@@ -39,9 +42,9 @@
   useGroup(initialComparison?comparisons[page].keys?.[0]||'C20':
     ['D3','D4','D5','D6','Q8','Dic6',...Catalogue.entries.map(e=>e.key)].includes(page)?page:4);
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph', gens:[...A.gens], layout:'auto', notation:A.custom?Object.keys(A.notation)[0]:A.quaternion?'quat':A.dic?'rs':'rf', matrices:false, bare:false, squares:false, diagram:false,
-    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:['C2x4','D3xV4'].includes(A.key), signed:false,
-    cycleColor:false, cosetPoints:null, cosetScale:1, selected:null, element:null, classMember:null, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
+  const fresh=()=>({view:'graph', gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.custom?Object.keys(A.notation)[0]:A.quaternion?'quat':A.dic?'rs':'rf', matrices:false, bare:false, squares:false, diagram:false,
+    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size===32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s=fresh();
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
   const additive=()=>['add','binary','coords'].includes(s.notation);
@@ -57,7 +60,7 @@
       if(A.key==='A4'&&s.notation==='perm')return m('a = (123), x = (12)(34)');
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
       if(A.key==='V4')return m(A.presentation);
-      if(A.key==='C2x4'||A.key==='C4xV4')return m(G+' ≅ '+A.alias);
+      if(A.factors||A.key==='C2x4'||A.key==='C4xV4')return m(G+' ≅ '+A.alias);
       if(s.notation==='add')return m(G+' ≅ ℤ_'+size);
       if(A.shape&&s.notation==='st')return m('⟨s,t | s^2 = t^2 = (st)^'+n+' = 1⟩');
       if(A.shape&&s.notation==='rs')return m('⟨r,s | r^'+n+' = s^2 = 1, srs = r^'+(n-1)+'⟩');
@@ -121,12 +124,12 @@
   function drawComparison(){
     const config=comparisons[comparisonId],byOrder=byOrderView();
     const lattice=compareView==='lattice',groups=comparedGroups();
-    const rings=comparisonId==='compare16',grid=comparisonId==='compare20';
-    const altLabels=rings&&alternateView?bookLabels:null;
+    const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
+    const altLabels=comparisonId==='compare16'&&alternateView?bookLabels:null;
     const label=x=>altLabels?.[x]||examples[0].word(x,config.notation);
     const help=lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
-      rings?(alternateView?'Here '+m('a = r')+' and '+m('w = s')+'.':'Each group has '+m('r^8 = s^2 = 1')+' and '+m('srs = r^k')+'.')+' Compare the red arrows on the inner ring.':
+      rings?(alternateView?'Here '+m('a = r')+' and '+m('w = s')+'.':'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'.')+' Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
       'Compare the directions of the eight red triangles. Alternate red and blue from the identity to test the order of '+m('ab')+'.';
     const orders=byOrder?[...new Set(groups.flatMap(a=>lattice?a.subgroups.map(h=>h.members.length):a.elements.map(a.order)))].sort((a,b)=>a-b):[];
@@ -139,16 +142,16 @@
         ${comparisonViews.map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
       </div>
       <div class="view-picker">${lattice?toggle('comparetypes','Isomorphism types',compareTypes)+toggle('comparenormal','Normal subgroups',compareNormal):
-        byOrder?toggle('comparecenter','Highlight centers',compareCenter):toggle('abstract',rings?'Chapter 2 labels':grid?'Relabel the vertices':'Permutations',alternateView)}</div>
+        byOrder?toggle('comparecenter','Highlight centers',compareCenter):comparisonId==='compare32'?'':toggle('abstract',rings?'Chapter 2 labels':grid?'Relabel the vertices':'Permutations',alternateView)}</div>
       </div><div class="four-graphs ${lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" style="--cards:${groups.length}">${groups.map((a,i)=>{
         const action=examples[i];
         const d=diagramsFor(a),notation=!byOrder&&config.notation?(comparisonId==='compare24'&&alternateView?'perm':config.notation):
           a.custom?Object.keys(a.notation)[0]:a.quaternion?'quat':a.dic?'rs':'rf';
-        const state={gens:a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,bookLabels:byOrder?null:altLabels,relabel:grid&&alternateView};
+        const state={gens:a.key==='DQ16'?a.alternate:a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,bookLabels:byOrder?null:altLabels,relabel:grid&&alternateView};
         const sites=comparisonId==='compare24'?d.layout(state).sites:a.elements;
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
         const title=comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
-        const detail=byOrder?(title===a.type?'':a.type):rings?(alternateView?'waw = '+label(a.mul(8,1)-8):'srs = '+label(a.mul(8,1)-8)):
+        const detail=byOrder?(title===a.type?'':a.type):rings?(alternateView?'waw = '+label(a.mul(half,1)-half):'srs = '+label(a.mul(half,1)-half)):
           grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):'|ab| = '+a.order(a.mul(...a.gens));
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
         return `<article class="sheet" data-example="${action.key}">
@@ -160,7 +163,7 @@
       }).join('')}</div>
       <div class="trace-bar sheet"><div>${controls}</div>
         ${byOrder?'':`<p>Choose a starting vertex in any graph.</p>`+
-          btn('trace-'+(rings?8:grid?5:0),'Start at '+m(label(rings?8:grid?5:0)),'pick')}
+          btn('trace-'+(rings?half:grid?5:0),'Start at '+m(label(rings?half:grid?5:0)),'pick')}
         ${btn('untrace','Clear','quiet')}</div>`;
     trace();
   }
@@ -198,7 +201,7 @@
         (startVertex===null?centers?m('|Z(G)| = '+a.center.members.length):lattice&&compareNormal?a.subgroups.filter(h=>h.normal).length+' normal subgroups':a.subgroups.length+' subgroups':count+(lattice?' subgroup':' element')+(count===1?'':'s')+' of order '+startVertex):
         result!==null?m(label(source)+' · '+label(multiplier)+' = '+label(result)):
         a.k?m('≅ '+Catalogue.entries.find(e=>e.key===a.target).type):
-        comparisonId==='compare24'?m('a^3 = b^2 = 1'):m('k = '+(a.mul(8,1)-8));
+        comparisonId==='compare24'?m('a^3 = b^2 = 1'):m('k = '+(a.mul(a.size/2,1)-a.size/2));
     }
   }
   function compare(id){
@@ -235,7 +238,7 @@
     <path d="M1 6.5H23" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>${A.order(g)>2?'<path d="M25 6.5 14 2l2 4.5-2 4.5Z" fill="currentColor"/>':''}</svg>${m(W(g))}</span>`;
   function generators(){
     const cs=D.palette(s.gens);
-    const limit=s.notation==='perm'&&n>3&&A.geometry!=='truncated'?1:A.custom&&s.gens.some(x=>W(x).length>3)?2:A.key==='C2x4'?4:3;
+    const limit=s.notation==='perm'&&n>3&&A.geometry!=='truncated'?1:A.custom&&A.key!=='DQ16'&&s.gens.some(x=>W(x).length>3)?2:A.key==='C2x4'?4:3;
     const text = s.gens.length ? s.gens.slice(0,limit).map(g=>legend(g,cs)).join('')+(s.gens.length>limit?'+'+(s.gens.length-limit):''):'None';
     return menu('gens',text,'Change generators','gen-select');
   }
@@ -266,7 +269,7 @@
     const zoom=side==='right'&&canZoom()?titled('zoom',s.zoom?'Fit lattice':'Zoom in on lattice',s.zoom?'fit':'zoom'):'';
     return `<div class="tabs">${items}${zoom}${titled('expand-'+side,big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div>`;
   }
-  const matrixNote=()=>A.modulus?m('ℤ_'+A.modulus)+' · Entries modulo '+A.modulus:A.root&&A.matrix(0).length>4?m('ζ = ζ_'+A.root):A.geometry==='plane'&&A.key!=='C6xC3'?m('GL_'+Math.sqrt(A.matrix(0).length)+'(ℂ), ζ = ζ_3'):A.key==='AGL15'?'Affine matrices · Entries modulo 5':A.key==='SL23'?m('SL_2(ℤ_3)')+' · Entries modulo 3':A.matrix(0).length===16?'4 × 4 matrices':A.matrix(0).length===9?
+  const matrixNote=()=>A.key==='C2x5'?'5 × 5 real diagonal matrices':A.modulus?m('ℤ_'+A.modulus)+' · Entries modulo '+A.modulus:A.root&&A.matrix(0).length>4?m('ζ = ζ_'+A.root):A.geometry==='plane'&&A.key!=='C6xC3'?m('GL_'+Math.sqrt(A.matrix(0).length)+'(ℂ), ζ = ζ_3'):A.key==='AGL15'?'Affine matrices · Entries modulo 5':A.key==='SL23'?m('SL_2(ℤ_3)')+' · Entries modulo 3':A.matrix(0).length===16?'4 × 4 matrices':A.matrix(0).length===9?
     '3 × 3 matrices':A.key==='V4'||size<=2?'Real matrices':A.key==='DQ8'?m('XY = iZ, YZ = iX, ZX = iY'):A.root&&A.root!==4?'<span>'+m('ζ = ζ_'+A.root+' = e')+'<sup>2π'+m('i')+'/'+A.root+'</sup></span>':m('i^2 = −1');
   const rootLegend=()=>n===4?m('i^2 = −1'):'<span>'+m('ζ = ζ_'+n+' = e')+'<sup>2π'+m('i')+'/'+n+'</sup></span>';
   const cycleSummary=()=>size===1?'The identity is the only element':A.custom?[...new Set(A.maximalCycles.map(h=>h.members.length))].map(k=>{
@@ -295,6 +298,8 @@
     if(s.view==='cycle' && !h) return cycleSummary();
     if(s.view==='cycle') return 'Select a vertex to see its cyclic subgroup.';
     if(A.custom){
+      if(A.key==='DQ16'&&!h&&A.same(s.gens,A.alternate))return m('X = f, Y_8 = r^7f, Z = sf')+btn('pick-'+A.generated([1,8]).id,'Highlight '+m('Q_16'),'switch-view');
+      if(comparisons.compare32.keys.includes(A.key)&&!h&&!additive())return m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)+btn('compare32','Compare four graphs '+icon('arrow',15),'switch-view');
       if(compareKeys.includes(A.key)&&!h&&!additive())return m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G)+btn('compare16','Compare four graphs '+icon('arrow',15),'switch-view');
       if(s.layout==='factor'){
         const b=bases.find(b=>A.same(s.gens,b.gens));
@@ -305,7 +310,7 @@
       if(s.notation==='binary')return 'Add each coordinate modulo 2';
       if(s.notation==='coords'){
         const moduli={C3x3:'3',C5xC5:'5',C9xC3:'9 and 3',C6xC3:'6 and 3',C6xV4:'6, 2 and 2',V4:'2',C3xC3:'3',C4xC4:'4',C4xV4:'4, 2 and 2'};
-        return 'Add coordinates modulo '+(moduli[A.key]||size/2+' and 2');
+        return 'Add coordinates modulo '+(A.factors?.join(', ')||moduli[A.key]||size/2+' and 2');
       }
       if(A.key==='AGL15'&&s.notation==='maps')return 'Composition modulo 5 · Apply the right map first';
       if(A.key==='Dic10'&&s.notation==='ab')return m('a = r^2, b = s');
@@ -336,6 +341,7 @@
       return `<span class="class-key cyclic-key">${sub}</span>
         <span class="class-key commute-key">${comm}</span>${same?(cyclic.length===1?' · Same subgroup':' · Same subgroups'):''}`;
     }
+    if(s.focus&&h)return 'Subgroups contained in or containing '+m(N(h));
     if(h&&canZoom()&&$('right').classList.contains('full'))return m(N(h))+' = '+setsText(h.members);
     if(s.mode==='quotient' && h.normal) {
       if(s.collapsed) {
@@ -395,8 +401,8 @@
       if(axis.querySelector('text').textContent==='Index')box.prepend(rail);
       else box.append(rail);
     }
-    svg.style.width=svg.viewBox.baseVal.width*.73+'px';
-    svg.style.minHeight=svg.viewBox.baseVal.height*.65+'px';
+    svg.style.width=s.focus&&svg.viewBox.baseVal.width<1200?'100%':svg.viewBox.baseVal.width*.73+'px';
+    svg.style.minHeight=svg.viewBox.baseVal.height*(size===32 ? .54 : .65)+'px';
     scroller.addEventListener('scroll',alignScales,{passive:true});
     scroller.scrollTop=oldScroll?.top||0;
     scroller.scrollLeft=oldScroll?.left??(scroller.scrollWidth-scroller.clientWidth)/2;
@@ -423,16 +429,19 @@
       ({cycle:D.cycle,table:D.table,square:D.axes,graph:D.cayley})[s.view](s,h);
     const weak=s.view==='graph' && A.generated(s.gens).index>1 && !s.collapsed;
     const sizing=s.collapsed&&h&&h.id!=='e'&&s.view==='graph'?`<div class="coset-controls">
-      <span>Drag cosets to move them</span>
+      <span>Drag cosets to move</span>
       <label>Size <input id="coset-size" aria-label="Coset size" type="range" min="50" max="150" step="5" value="${s.cosetScale*100}"></label>
+      ${btn('undo','Undo move','quiet',s.cosetMoves.length?'':'disabled')}
       ${btn('recenter','Reset layout','quiet')}</div>`:'';
     left.innerHTML=tabs('left')+toolbar('left')+sizing+`<div class="viewport">${img}</div><div id="caption" class="caption ${weak?'warn':''}">${caption()}</div>`;
     middle.innerHTML=s.triple?tabs('middle')+toolbar('middle')+`<div class="viewport">${D.cycle(s,h)}</div>
       <div class="caption" id="cycle-caption">${cycleCaption()}</div>`:'';
-    const previousLattice=right.dataset.group===A.key&&right.querySelector('.lattice-zoom');
+    const previousLattice=right.dataset.group===A.key&&right.dataset.focus===String(s.focus)&&right.querySelector('.lattice-zoom');
     const oldScroll=previousLattice&&{left:previousLattice.scrollLeft,top:previousLattice.scrollTop};
     right.dataset.group=A.key;
+    right.dataset.focus=String(s.focus);
     right.classList.toggle('wide',canZoom());
+    right.classList.toggle('crowded',A.subgroups.length>=100&&!s.focus);
     right.classList.toggle('dense',A.subgroups.length>=26);
     right.classList.toggle('overview',A.key==='C2x4'&&!s.zoom);
     s.portrait=right.classList.contains('full')&&portrait.matches;
@@ -440,7 +449,7 @@
       `<a class="outlink popout" href="#lattice-${A.key}" target="_blank" rel="noopener">Pop out ${icon('external',14)}</a>`:'';
     right.innerHTML=tabs('right')+toolbar('right')+`<div class="viewport">${D.lattice(s,h)}</div>
       <div class="caption lattice-foot"><span id="counts">${counts()}</span>${popout}
-        ${s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div>`;
+        ${A.subgroups.length>=100&&h&&h.id!=='G'&&h.id!=='e'?toggle('focus','Focus on subgroup',s.focus):s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div>`;
     scaleObserver.disconnect();
     if(s.zoom)zoomLattice(right,oldScroll,h);
     emphasizeCovers(h);
@@ -543,7 +552,7 @@
         btn('group-'+e.key,m(e.type),'cyclic-choice',`aria-pressed="${A.key===e.key}" aria-label="Cyclic group of order ${e.size}"`)).join('')+'</div>';
       const list=entries.filter(e=>e.size===browseOrder);
       const groups=browseOrder?'<h3>Choose an order</h3><div class="cyclic-grid">'+
-        Array.from({length:30},(_,i)=>btn('order-'+(i+1),i+1,'cyclic-choice',`aria-pressed="${browseOrder===i+1}" aria-label="Order ${i+1}"`)).join('')+
+        [...new Set(entries.map(e=>e.size))].sort((a,b)=>a-b).map(order=>btn('order-'+order,order,'cyclic-choice',`aria-pressed="${browseOrder===order}" aria-label="Order ${order}"`)).join('')+
         `</div><h3>Order ${browseOrder} · ${list.length} group${list.length===1?'':'s'}</h3><div class="catalogue-menu" data-order="${browseOrder}">${cards(list)}</div>`:cyclic+
         '<div class="catalogue-menu"><div>'+section('Abelian')+section('Dihedral groups')+'</div><div>'+
         section('Dicyclic groups')+section('Other named groups')+section('Other direct products')+section('Other semidirect products')+'</div></div>';
@@ -588,7 +597,7 @@
     if(key==='gens') {
       const gen=A.generated(s.gens), cs=D.palette(s.gens);
       const components=s.collapsed?A.orbitCount(H(),s.gens):gen.index;
-      const dic=A.dic||['Q16','Dic10','Dic12','Dic14'].includes(A.key);
+      const dic=A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key);
       const layouts=dic?[['auto','Aligned rings'],['offset','Offset rings'],['octagon','Cycles of s · Chapter 2'],
           ...(A.key==='Dic10'?[['pentagons','Four pentagons']]:[])]:
         A.custom?[['auto','Automatic'],
@@ -606,7 +615,7 @@
         <h3>Presets</h3>
         ${options(A.custom?[
           ['gens-rf',m(A.gens.map(W).join(', '))+' · Standard',A.same(s.gens,A.gens)],
-          ['gens-alt',(A.alternate.length?m(A.alternate.map(W).join(', ')):'Empty set')+(A.key==='SL23'?' · Chapter 2':' · Alternate'),A.same(s.gens,A.alternate)],
+          ['gens-alt',(A.alternate.length?m(A.alternate.map(W).join(', ')):'Empty set')+(['SL23','DQ16'].includes(A.key)?' · Chapter 2':' · Alternate'),A.same(s.gens,A.alternate)],
           ['gens-rot',m(W(A.gens[0]))+' only',A.same(s.gens,A.gens.slice(0,1))]]:A.dic?[
           ['gens-rf',m(W(1)+', '+W(n))+' · Standard pair',A.same(s.gens,[1,n])],
           ['gens-alt',m(W(A.quaternion?n+1:2)+', '+W(n))+' · Alternate pair',A.same(s.gens,[A.quaternion?n+1:2,n])],
@@ -621,13 +630,14 @@
 
   function automorphismList(offset=0,open=false){
     const generators=s.notation==='st'?[n,size-1]:A.gens;
-    const list=A.automorphisms.slice().sort((a,b)=>Number(b.inner)-Number(a.inner));
+    const list=Array.isArray(A.automorphisms)?A.automorphisms.slice().sort((a,b)=>Number(b.inner)-Number(a.inner)):A.automorphisms;
     return `<details class="autos"${open?' open':''}><summary>Images of the generators</summary>
       <p>Each row determines one automorphism. Inner automorphisms act by conjugation. ${A.custom?'':A.quaternion?"The 24 automorphisms permute the three cyclic subgroups of order four. The kernel of this action is the inner automorphism group.":n===3?"Every automorphism here is inner.":"The outer automorphisms form the other coset of Inn("+m("G")+")."}</p>
       ${list.length>200?`<div class="auto-pages">
         ${btn('autos-'+(offset-200),'Previous','pick',offset?'':'disabled')}
         ${offset+1}–${Math.min(offset+200,list.length)} of ${list.length}
         ${btn('autos-'+(offset+200),'Next','pick',offset+200<list.length?'':'disabled')}</div>`:''}
+      ${list.length>2000?`<div class="auto-jump"><label>Page <input type="number" min="1" max="${Math.ceil(list.length/200)}" value="${1+offset/200}" required></label> of ${Math.ceil(list.length/200)} ${btn('jump','Go','pick')}</div>`:''}
       <div class="images" style="--arity:${generators.length}">${list.slice(offset,offset+200).map(({images,inner})=>`<div>
         ${generators.map(x=>m(W(x)+' ↦ '+W(images[x]))).join(' ')}<span>${inner?'Inner':'Outer'}</span>
       </div>`).join('')}</div></details>`;
@@ -637,6 +647,7 @@
       <span class="matrix-grid" style="--dim:${Math.sqrt(A.matrix(x).length)}">${A.matrix(x,s.signed).map(m).join('')}</span></span>`;
     if(A.custom)return `<div class="representation"><div>
       ${A.gens.map((x,i)=>matrix(A.matrixNames[i],x)).join('')}</div>
+      ${A.key==='DQ16'?'<div>'+matrix('X',16)+matrix('Y_8',23)+matrix('Z',24)+'</div>':''}
       ${A.key==='DQ8'?'<div>'+matrix('R',1)+matrix('S',4)+matrix('F',8)+'</div>':''}
       ${A.key==='SL23'?'<div>'+m('a = −u, b = ku, u = (−1−i−j−k)/2')+'</div>':''}
       <div>${matrixNote()}</div>
@@ -657,11 +668,11 @@
       return pair('Sylow '+p+'-subgroups',groups.map(h=>pick(h)).join(' ')+(groups.length===1?' (unique)':''));
     });
     const normalCount=A.subgroups.filter(h=>h.normal).length;
-    const inn=A.automorphisms.filter(a=>a.inner).length;
+    const inn=A.center.index;
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
-    const outer=abelian?automorphism:A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
+    const matrixGroup=A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -669,7 +680,7 @@
       ${pair('GAP SmallGroup ID','['+size+', '+A.gap+'] &nbsp; '+lmfdb())}
       ${pair('Presentation',A.custom&&A.key!=='DQ8'?m(A.presentation):presentation())}
       ${pair('Matrix representation '+m(matrixGroup),representation())}
-      ${pair('Properties',abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
+      ${pair('Properties',abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(size===32?' · Nilpotent of class '+(A.key==='SA16'?2:A.key==='DQ16'?3:4):A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
       ${pair('Exponent',A.elements.slice(1).map(x=>A.order(x)).reduce((k,v)=>{let r=k;while(r%v)r+=k;return r},1))}
       ${pair('Center '+m('Z(G)'),pick(A.center))}
       ${pair('Commutator '+m('G')+'<sup class="prime">′</sup>',pick(A.derived))}
@@ -687,7 +698,16 @@
       ${automorphismList()}
       <h3>${abelian?'Direct products':A.custom||!A.dic&&n===6?"Direct and semidirect products":"Semidirect products"}</h3>
       ${A.quaternion?'<p>Every nontrivial subgroup contains '+m('−1')+'. No two can be complementary factors.</p>':!A.complements.length?'<p>There is no nontrivial pair of complementary factors.</p>':`<p>${A.complements.length} factor pairs form ${A.productClasses.length} class${A.productClasses.length===1?"":"es"} under simultaneous conjugation in ${m(G)}. Select a pair to see its factors.</p>`}
-      <div class="products">${A.productClasses.map(pairs=>{
+      ${productList()}`;
+  }
+  function productList(offset=0){
+    const total=A.productClasses.length;
+    return `<div class="products">
+      ${total>100?`<div class="auto-pages">
+        ${btn('pairs-'+(offset-100),'Previous','pick',offset?'':'disabled')}
+        ${offset+1}–${Math.min(offset+100,total)} of ${total}
+        ${btn('pairs-'+(offset+100),'Next','pick',offset+100<total?'':'disabled')}</div>`:''}
+      ${A.productClasses.slice(offset,offset+100).map(pairs=>{
         const [n,k]=pairs[0];
         const sign=productSign(n,k);
         const pairButton=([a,b])=>btn('product-'+a.id+'-'+b.id,m(N(a)+sign+N(b)),'pick');
@@ -768,8 +788,9 @@
   window.addEventListener('resize',position);
   window.addEventListener('scroll',position,{passive:true});
   function select(id,mode='elements'){
-    if(id!==s.selected)s.cosetPoints=null;
+    if(id!==s.selected){s.cosetPoints=null;s.cosetMoves=[]}
     s.classMember=null; s.selected=id; s.element=null; s.collapsed=false; s.mode=mode;
+    if(!id||id==='G'||id==='e')s.focus=false;
     if(!id) s.sort='';
     if(s.view==='table' && s.sort && id && mode==='elements')s.mode=s.sort;
   }
@@ -779,7 +800,7 @@
     document.body.classList.toggle('expanded',!was);
     if(!was)$(side).classList.add('full');
     if(side==='right'&&canZoom()){
-      if(!was){s.previousZoom=s.zoom;s.zoom=false}
+      if(!was){s.previousZoom=s.zoom;s.zoom=A.subgroups.length>=100}
       else{s.zoom=s.previousZoom??fresh().zoom;history.replaceState(null,'','#'+A.key)}
     }
   }
@@ -904,16 +925,25 @@
       dialog.querySelector('.representation').outerHTML=representation();
       draw();findAction('entries').focus({preventScroll:true});return;
     }
+    if(action==='jump'){
+      const input=dialog.querySelector('.auto-jump input');
+      if(!input.reportValidity())return;
+      return handle('autos-'+(input.valueAsNumber-1)*200);
+    }
+    if(action==='pairs'){
+      dialog.querySelector('.products').outerHTML=productList(+v);
+      dialog.querySelector('.products .auto-pages button:enabled').focus({preventScroll:true});return;
+    }
     if(action==='autos'){
       dialog.querySelector('.autos').outerHTML=automorphismList(+v,true);
-      dialog.querySelector('.auto-pages button:enabled').focus({preventScroll:true});return;
+      dialog.querySelector('.autos .auto-pages button:enabled').focus({preventScroll:true});return;
     }
     if(dialog.open)dialog.close();
     if(id==='close')return;
     if(action==='group'){
       if(!comparison.hidden){
         useGroup(v);s=fresh();
-        if(comparisonId==='compare16')s.notation='rs';
+        if(comparisonId==='compare16'||comparisonId==='compare32')s.notation='rs';
         if(comparisonId==='compare20'){
           s.gens=({1:[4,5],2:[1,5],3:[1,15],4:[2,10]})[b];
           if(+b===2||+b===4)s.notation='ab';
@@ -922,7 +952,7 @@
         if(compareView==='cycle')s.view='cycle';
         const full=document.querySelector('.full');
         if(full)expand(full.id);
-        if(compareView==='lattice'){s.types=compareTypes;expand('right');s.zoom=false}
+        if(compareView==='lattice'){s.types=compareTypes;expand('right');s.zoom=A.subgroups.length>=100}
         return compare(false);
       }
       if($('right').classList.contains('full')&&canZoom())expand('right');
@@ -933,7 +963,7 @@
       if(!A.custom&&!wasCustom&&(wasDic===A.dic || previous.notation==='rs'))s.notation=previous.notation;
       if((!A.shape||A.dic) && s.view==='square')s.view='graph';
       if(twoReflections && !A.dic&&!A.custom)s.gens=[n,size-1];
-      if($('right').classList.contains('full')&&canZoom())s.zoom=false;
+      if($('right').classList.contains('full')&&canZoom())s.zoom=A.subgroups.length>=100;
       history.replaceState(null,'','#'+A.key);
       groupBar();
     }
@@ -974,6 +1004,7 @@
     }
     const changeClasses=(action==='diagram'&&!s.diagram)||(action==='lattice'&&s.diagram);
     if(action==='diagram'||action==='lattice')s.diagram=action==='diagram';
+    if(action==='focus')s.focus=!s.focus;
     if(action==='zoom')s.zoom=!s.zoom;
     if(action==='normal')s.normal=!s.normal;
     if(action==='show'){s.normal=true;select(null)}
@@ -1012,7 +1043,8 @@
         if(s.collapsed && s.mini && H().normal){s.mini=false;s.types=true}
       }
     }
-    if(action==='recenter'){s.cosetPoints=null;s.cosetScale=1}
+    if(action==='undo')return undoCosetMove();
+    if(action==='recenter'){s.cosetPoints=null;s.cosetMoves=[];s.cosetScale=1}
     if(action==='collapse'){
       s.collapsed=!s.collapsed;
       if(s.collapsed && s.mini){s.mini=false;s.types=true}
@@ -1120,13 +1152,30 @@
     if(selected!==undefined)svg.querySelector(`[data-coset="${selected}"]`).setAttribute('aria-pressed','true');
     highlightBox(markedBox());
   }
+  // Each snapshot shares the untouched coordinate pairs. Null restores
+  // the automatic layout, including its original curved edges.
+  function rememberMove(before){
+    if(before===s.cosetPoints)return;
+    s.cosetMoves.push(before);
+    findAction('undo').disabled=false;
+  }
+  function undoCosetMove(){
+    if(!s.cosetMoves.length||movingCoset)return;
+    s.cosetPoints=s.cosetMoves.pop();
+    redrawCosets();
+    findAction('undo').disabled=!s.cosetMoves.length;
+    $('announce').textContent='Undid the last coset move.';
+  }
   function moveCoset(svg,i,x,y){
     const box=svg.viewBox.baseVal,radius=+svg.querySelector('.quotient-node circle').getAttribute('r');
     const loop=svg.querySelector(`.action-edge[data-from="${i}"][data-to="${i}"]`);
     const r=loop?radius*2.2+4:radius+6;
     const clamp=(v,min,len)=>Math.max(min+r,Math.min(v,min+len-r));
-    s.cosetPoints??=D.quotientPositions(H());
-    s.cosetPoints[i]=[clamp(x,box.x,box.width),clamp(y,box.y,box.height)];
+    const points=s.cosetPoints||D.quotientPositions(H());
+    const next=[clamp(x,box.x,box.width),clamp(y,box.y,box.height)];
+    if(points[i].every((v,j)=>v===next[j]))return;
+    s.cosetPoints=points.slice();
+    s.cosetPoints[i]=next;
     redrawCosets();
   }
   const leftPanel=$('left');
@@ -1138,13 +1187,15 @@
     if(!node||!delta)return;
     e.preventDefault();
     const p=node.transform.baseVal.getItem(0).matrix,step=e.shiftKey?20:5;
+    const before=s.cosetPoints;
     moveCoset(node.ownerSVGElement,+node.dataset.coset,p.e+delta[0]*step,p.f+delta[1]*step);
+    rememberMove(before);
   });
   leftPanel.addEventListener('pointerdown',e=>{
     const node=e.target.closest('[data-coset]');
     if(!node||!e.isPrimary||e.button!==0)return;
     const p=node.transform.baseVal.getItem(0).matrix;
-    movingCoset={i:+node.dataset.coset,svg:node.ownerSVGElement,id:e.pointerId,x:e.clientX,y:e.clientY,px:p.e,py:p.f};
+    movingCoset={before:s.cosetPoints,i:+node.dataset.coset,svg:node.ownerSVGElement,id:e.pointerId,x:e.clientX,y:e.clientY,px:p.e,py:p.f};
   });
   leftPanel.addEventListener('pointermove',e=>{
     const drag=movingCoset;
@@ -1156,7 +1207,15 @@
     moveCoset(drag.svg,drag.i,drag.px+dx/scale,drag.py+dy/scale);
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{
-    if(movingCoset?.id===e.pointerId)movingCoset=null;
+    const drag=movingCoset;
+    if(!drag||drag.id!==e.pointerId)return;
+    movingCoset=null;
+    if(!drag.started||!drag.svg.isConnected)return;
+    const [x,y]=(s.cosetPoints||D.quotientPositions(H()))[drag.i];
+    if(e.type==='pointercancel'||Math.hypot(x-drag.px,y-drag.py)<.01){
+      s.cosetPoints=drag.before;
+      redrawCosets();
+    }else rememberMove(drag.before);
   });
   const markedBox=()=>document.querySelector('[data-box][aria-pressed=true],[data-coset][aria-pressed=true],[data-member][aria-pressed=true]')?.closest('[data-box],[data-coset]');
   // Keep the entire class lit on the graphs, with distinct marks on the lattice.
@@ -1267,8 +1326,12 @@
     if(!item || (e.relatedTarget instanceof Node && item.contains(e.relatedTarget)))return;
     document.querySelectorAll('.preview,.operand,.product').forEach(x=>x.classList.remove('preview','operand','product'));
     emphasizeCovers(H());
-    $('caption').innerHTML=caption();
-    if(s.triple)$('cycle-caption').innerHTML=cycleCaption();
+    // Focus can leave a class button between pointerdown and click.
+    // Keep the caption's live action in place when it is already visible.
+    if(item.matches('[data-v],[data-cell]')){
+      if(!$('caption').querySelector('button'))$('caption').innerHTML=caption();
+      if(s.triple)$('cycle-caption').innerHTML=cycleCaption();
+    }
     $('counts').innerHTML=counts();
     highlightBox(markedBox());
   }

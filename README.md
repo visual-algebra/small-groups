@@ -2,13 +2,17 @@
 
 [Launch Small Groups Explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 92 examples, one for every isomorphism type through order 30. The cyclic picker covers C₁ through C₃₀, following the order range in the Chapter 2 table. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 104 examples covering every isomorphism type through order 30 and twelve groups of order 32. The cyclic picker covers C₁ through C₃₀ and C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
-In the group menu, choose **By order** and a number from 1 to 30, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
+In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 
 ## Compare groups
 
 Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Switch between **Cayley graphs**, **Cycle graphs** and **Subgroup lattices**. Select a subgroup or an order to highlight and count the subgroups of that order in every lattice. **Isomorphism types** toggles between names and generators. Each **Explore** link opens the group in the current view.
+
+[Compare twelve groups of order 32](https://visual-algebra.github.io/small-groups/#order32) or [just the seven abelian groups](https://visual-algebra.github.io/small-groups/#abelian32). Choose **Cycle graphs** and select order two. How many elements of order two does each group have? Which groups have the same count?
+
+[Compare the four actions of C₂ on C₁₆](https://visual-algebra.github.io/small-groups/#compare32). Choose **Start at s** and follow the red arrow. The exponents in srs = rᵏ are 1, 15, 7 and 9 for C₁₆ × C₂, D₁₆, SD₁₆ and SA₁₆.
 
 [Compare the five groups of order 27](https://visual-algebra.github.io/small-groups/#order27). On **Cycle graphs**, look for two pairs of groups with identical cycle patterns. Try **Highlight centers** to distinguish the members of each pair. On **Subgroup lattices**, choose **Normal subgroups** and compare the subgroups of order nine.
 
@@ -20,7 +24,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the four actions of C₄ on C₅](https://visual-algebra.github.io/small-groups/#compare20). Start at b and multiply by a. The destinations are ab, a²b, a³b and a⁴b. Choose **Relabel the vertices** to align the red arrows. The actions with exponents 2 and 3 give isomorphic affine groups, with inverse choices of the order-four generator.
 
-Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [six dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
+Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [seven dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
 
 [Compare the two flattened cubes](https://visual-algebra.github.io/small-groups/#compare24) for S₄ and A₄ × C₂. Four of the eight triangles reverse orientation. Trace one step from the same position on both cubes or choose **Permutations** to inspect the elements.
 
@@ -93,14 +97,26 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 | [Pentadecagon](https://visual-algebra.github.io/small-groups/#D15) | D₁₅ | 30 | Compare the subgroups of orders six and ten. |
 | [Direct product](https://visual-algebra.github.io/small-groups/#D5xC3) | D₅ × C₃ | 30 | Find the central group of order three. |
 | [Direct product](https://visual-algebra.github.io/small-groups/#D3xC5) | D₃ × C₅ | 30 | Find the central group of order five. |
+| [Cyclic](https://visual-algebra.github.io/small-groups/#C32) | C₃₂ | 32 | Follow the chain of subgroups generated by successive squares. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C16xC2) | C₁₆ × C₂ | 32 | Find the intersection of the two cyclic subgroups of order 16. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C8xC4) | C₈ × C₄ | 32 | How many order-eight cycles contain a given element of order four? |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C8xV4) | C₈ × C₂² | 32 | Find the elements shared by all four order-eight cycles. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C4xC4xC2) | C₄² × C₂ | 32 | Which three involutions are squares? |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C4xC2x3) | C₄ × C₂³ | 32 | Find the unique nonidentity square. |
+| [Binary coordinates](https://visual-algebra.github.io/small-groups/#C2x5) | C₂⁵ | 32 | Select a plane and count the lines in it. |
+| [Hexadecagon](https://visual-algebra.github.io/small-groups/#D16) | D₁₆ | 32 | Compare the two conjugacy classes of reflections. |
+| [Semidihedral](https://visual-algebra.github.io/small-groups/#SD16) | SD₁₆ | 32 | Locate D₈ and Q₁₆ at index two. |
+| [Semiabelian](https://visual-algebra.github.io/small-groups/#SA16) | SA₁₆ | 32 | Compare its cycle graph with that of C₁₆ × C₂. |
+| [Diquaternion](https://visual-algebra.github.io/small-groups/#DQ16) | DQ₁₆ | 32 | Choose **Highlight Q₁₆** on the Chapter 2 rings. Switch to r, s, f under **Generators**. |
+| [Generalized quaternions](https://visual-algebra.github.io/small-groups/#Q32) | Q₃₂ | 32 | Collapse the center to see D₈. |
 
 ## Graph layouts and cosets
 
-Open **Generators** and use **Layout**. The six dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
+Open **Generators** and use **Layout**. The seven dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
 
 **Cyclic factors** appears whenever an abelian group has more than one decomposition into nontrivial cyclic factors, up to reordering. Each option selects generators of the specified orders. The original vertex labels stay attached to the same elements. In [C₃₀](https://visual-algebra.github.io/small-groups/#C30), try C₁₅ × C₂, C₁₀ × C₃, C₆ × C₅ or C₅ × C₃ × C₂.
 
-In [C₂² ⋊ C₄](https://visual-algebra.github.io/small-groups/#V4rtC4), select ⟨a⟩ and choose **Quotient G-set**. Drag a coset or focus it and press the arrow keys. Hold Shift to take bigger steps. **Size** adjusts the circles and their labels. **Reset layout** restores the initial positions and size. These controls also work on collapsed quotient groups.
+In [C₂² ⋊ C₄](https://visual-algebra.github.io/small-groups/#V4rtC4), select ⟨a⟩ and choose **Quotient G-set**. Drag a coset or focus it and press the arrow keys. Hold Shift to take bigger steps. **Size** adjusts the circles and their labels. **Undo move** steps back one drag or arrow-key move at a time and keeps the current size. **Reset layout** clears the move history and restores the initial positions and size. These controls also work on collapsed quotient groups.
 
 ## Open the explorer
 
@@ -117,6 +133,8 @@ The [C₄ × C₂² lattice](https://visual-algebra.github.io/small-groups/#C4xV
 Hover over the center to see Z(G), its generators and its elements. **Subgroup conjugacy classes** outlines every class, including singletons. **Normal subgroups** independently gives the singletons dashed green outlines and pale green shading. With both switches on, each singleton keeps just one outline.
 
 Choose **Pop out** on wide lattices such as [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2) to open them separately. Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
+
+In C₂⁵ and C₄ × C₂³, select a nontrivial proper subgroup H and turn on **Focus on subgroup** to display just the subgroups contained in H or containing H. Clear the selection to return to the full lattice. In **Group properties**, enter a page number to explore the 9,999,360 automorphisms of C₂⁵ without loading them all at once.
 
 For C₂⁴, expand the lattice or select **Pop out** to open [the full lattice](https://visual-algebra.github.io/small-groups/#lattice-C2x4) in a separate tab. All 67 subgroups fit in one view. Portrait screens show the levels in columns. Tap a subgroup to read its generators and elements below the diagram. The fourth generator uses the book’s ePurple. Group properties lists the 20,160 automorphisms in pages of 200.
 

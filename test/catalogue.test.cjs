@@ -5,6 +5,9 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  C32:[6,6,32,16],C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
+  C4xC4xC2:[54,54,32,1536],C4xC2x3:[118,118,32,21504],C2x5:[374,374,32,9999360],
+  D16:[36,8,11,128],SD16:[28,8,11,64],SA16:[14,12,20,32],DQ16:[46,20,14,64],Q32:[20,8,11,128],
   C5xC5:[8,8,25,480],D13:[16,3,8,156],C9xC3:[10,10,27,108],C3x3:[28,28,27,11232],
   Heis3:[19,7,11,432],C14xC2:[10,10,28,36],D14:[28,7,10,84],Dic14:[12,5,10,84],
   D3xC5:[12,6,15,24],D5xC3:[16,6,12,40],D15:[28,5,9,120],
@@ -55,17 +58,20 @@ for(const {key} of C.entries)test(key+' group law, matrices, structure, actions 
   const a=C.create(key),d=D.forGroup(a),E=a.elements;
   assert.deepEqual([a.subgroups.length,a.subgroups.filter(h=>h.normal).length,a.elementClasses.length,a.automorphisms.length],counts[key]);
   for(const gs of [a.gens,a.alternate])assert.equal(a.generated(gs).id,'G');
+  const list=a.automorphisms,autos=Array.isArray(list)?list:
+    [0,Math.floor(list.length/2),list.length-200].flatMap(i=>list.slice(i,i+200));
+  for(const {images} of autos)assert.equal(new Set(images).size,a.size);
   assert.equal(new Set(E.map(x=>String(a.matrix(x)))).size,a.size);
   for(const x of E){
     assert.equal(a.mul(x,a.inverse(x)),0);
     for(const y of E){
       assert.deepEqual(multiply(a.matrix(x),a.matrix(y),a),a.matrix(a.mul(x,y)),key+' '+x+' × '+y);
       for(const z of E)assert.equal(a.mul(x,a.mul(y,z)),a.mul(a.mul(x,y),z));
-      for(const {images:f} of a.automorphisms)assert.equal(f[a.mul(x,y)],a.mul(f[x],f[y]));
+      for(const {images:f} of autos)assert.equal(f[a.mul(x,y)],a.mul(f[x],f[y]));
     }
   }
-  assert.equal(new Set(a.automorphisms.map(t=>t.images.join())).size,a.automorphisms.length);
-  assert.equal(a.automorphisms.filter(t=>t.inner).length,a.center.index);
+  assert.equal(new Set(autos.map(t=>t.images.join())).size,autos.length);
+  assert.equal(autos.filter(t=>t.inner).length,a.center.index);
   for(const diagram of [false,true]){
     const {xs,width}=geometry(a).lattice(diagram);
     const groups=a.subgroups.filter(h=>!diagram||h.rep===h.id);
@@ -298,8 +304,8 @@ test('each cyclic factor basis gives unique coordinates and a complete graph lay
   }
 });
 
-test('all six dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
-  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12','Dic14'].map(C.create)]){
+test('all seven dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
+  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12','Dic14','Q32'].map(C.create)]){
     const draw=D.forGroup(a),points=layout=>draw.layout({gens:a.gens,layout}).pts;
     const aligned=points('auto'),offset=points('offset'),cycles=points('octagon');
     const angle=([x,y])=>Math.atan2(196-y,x-270);
@@ -351,4 +357,35 @@ test('Chapter 2 triples, signed matrices, and the cycle palette',()=>{
   const g=C.create('SL23');
   const svg=D.forGroup(g).cycle({notation:'words',gens:g.gens,mode:'elements'});
   for(const color of ['#ff0000','#0000ff','#3cac13','#D287FF','#ff8000'])assert.ok(svg.includes(color));
+});
+
+test('the order-32 selection uses the book names, actions and SmallGroup IDs',()=>{
+  const ids={C32:1,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
+    D16:18,SD16:19,SA16:17,DQ16:42,Q32:20};
+  assert.deepEqual(Object.fromEntries(C.entries.filter(e=>e.size===32).map(e=>[e.key,e.gap])),ids);
+  for(const [key,k] of Object.entries({C16xC2:1,D16:15,SD16:7,SA16:9})){
+    const g=C.create(key),[r,s]=g.gens;
+    assert.equal(g.mul(g.mul(s,r),s),k);
+  }
+  const g=C.create('DQ16'),[r,s,f]=g.gens,[y,x,z]=g.alternate;
+  assert.equal(g.mul(x,y),r);
+  assert.equal(g.mul(z,x),s);
+  assert.equal(x,f);
+  assert.deepEqual(g.alternate.map(g.order),[2,2,2]);
+  assert.equal(g.generated([r,s]).type,'Q_16');
+  assert.equal(g.generated([r,f]).type,'D_8');
+  assert.equal(g.quotient(g.derived).type,'C_2^3');
+  assert.equal(g.quotient(g.generated([4])).type,'D_4 × C_2');
+  const q=C.create('Q32');
+  assert.equal(q.quotient(q.center).type,'D_8');
+});
+
+test('order-32 cycle graphs have room for the matrix labels',()=>{
+  for(const {key} of C.entries.filter(e=>e.size===32)){
+    const a=C.create(key),polar=(i,n,r)=>[r*Math.cos(2*i*Math.PI/n),r*Math.sin(2*i*Math.PI/n)];
+    const {pts}=geometry(a,polar).cycles();
+    const diameter=({4:56,9:62,16:76,25:92})[a.matrix(0).length];
+    for(const [i,[x,y]] of pts.entries())for(const [u,v] of pts.slice(0,i))
+      assert.ok(Math.hypot(x-u,y-v)>diameter,key+' '+i);
+  }
 });

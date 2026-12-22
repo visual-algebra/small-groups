@@ -12,7 +12,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const url=process.argv[2]||pathToFileURL('index.html').href;
   await p.goto(url);
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),92);
+  assert.equal(await count('#popup [data-do^="group-"]'),104);
   await click('compare16');
   assert.equal(new URL(p.url()).hash,'#compare16');
   await p.reload();
@@ -68,6 +68,19 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
     }
     await member.click();
     assert.equal(await count('.class-centralizer,.class-cyclic'),0);
+    if(key==='C2x5'){
+      const h=a.subgroups.find(h=>h.members.length===8);
+      await p.locator('[data-sub="'+h.id+'"]').click();
+      await click('focus');
+      assert.equal(await count('.subnode'),a.subgroups.filter(k=>a.contains(k.members,h.members)||a.contains(h.members,k.members)).length);
+      await click('clear');
+      assert.equal(await count('.subnode'),374);
+    }
+    if(key==='DQ16'){
+      await click('pick-'+a.generated([1,8]).id);
+      assert.equal(await count('.active.vertex'),16);
+      await click('clear');
+    }
     if(key==='C4xV4'){
       const coverage=await p.locator('#right .lattice').evaluate(el=>{
         const panel=el.getBoundingClientRect(),r=el.querySelector('g').getBoundingClientRect();
@@ -102,6 +115,15 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
       await p.locator('.autos summary').click();
       await click('autos-200');
       assert.match(await p.locator('.auto-pages').textContent(),/201–400 of 20160/);
+    }
+    if(key==='C2x5'){
+      await p.locator('.autos summary').click();
+      await p.fill('.auto-jump input','49997');
+      await click('jump');
+      assert.match(await p.locator('.autos .auto-pages').textContent(),/9999201–9999360 of 9999360/);
+      assert.equal(await count('.images>div'),160);
+      await click('pairs-100');
+      assert.match(await p.locator('.products .auto-pages').textContent(),/101–200 of 20832/);
     }
     await click('labels-matrix');
     assert.equal(await count('.matrix-label'),2*a.size);

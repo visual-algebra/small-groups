@@ -868,6 +868,7 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 .coset-controls,.coset-controls label{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .coset-controls{margin:6px 8px 0;color:var(--soft);font-size:12px}
 .coset-controls input{width:92px;accent-color:var(--green);cursor:pointer}
+.coset-controls .quiet:disabled{opacity:.48;cursor:default}
 .coset-controls .quiet{font-size:12px;padding:4px}
 .quotient-node{touch-action:none;cursor:grab;user-select:none}
 .quotient-node:active{cursor:grabbing}
@@ -932,3 +933,14 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 .class-intro .switch{display:flex}
 #classes button.box[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--forest)}
 #classes button.box>span[data-member]{max-width:100%}
+
+.auto-jump{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;margin:8px 0}
+.auto-jump input{width:6em;border:1px solid var(--line);border-radius:5px;padding:5px;font:inherit}
+.images{overflow-x:auto}
+.images[style*="--arity:5"]>div{min-width:485px}
+.catalogue .matrix-grid[style*="--dim:5"]{font-size:12px}
+.auto-pages{flex-wrap:wrap;gap:5px}
+
+#right.crowded .cover:not(.strong){opacity:.09}
+#right.crowded .cover.incident:not(.dim){opacity:1}
+#right.crowded:has(.incident) .cover:not(.incident){opacity:.025}
