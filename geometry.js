@@ -482,6 +482,11 @@ function groupGeometry(A,polar){
     // Use actual subgroup identities for the book layouts, independent
     // of the current label mode. Each row runs left to right as in the TikZ.
     const book={
+      // Chapter 3, Fig. S4-lattice. Each D₄ has its own C₄ and a
+      // nonnormal V₄. Pair the transpositions in that V₄ beneath it.
+      S4:[['G'],['h1'],['h4','h3','h2'],['h5','h6','h8','h7'],
+        ['h9','h11','h10','h12','h13','h14','h15'],['rot','h17','h19','h18'],
+        ['h20','h21','h22','h23','h24','h27','h28','h25','h26'],['e']],
       // Keep the rotation chain vertical and place the two reflection
       // classes on opposite sides, siblings under their common parent.
       D16:[['G'],['h2','rot','h3'],['h5','h7','h4','h6','h8'],
@@ -521,8 +526,9 @@ function groupGeometry(A,polar){
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
       D3xC3:[[-1],[-4.3],[1.4,2.6,3.8,.2],[-2.1,-1,-4.3,-3.2],[.2,1.4,2.6],[0]],
       C3rtD3:[[-2],[-7.7],[-5.4,-4.4,-3.4,-2.2,-1.2,-.2,1,2,3,4.2,5.2,6.2],[-8.65,-7.6,-6.55,-5.5],[-3.9,-2.8,-1.7,-.6,.5,1.6,2.7,3.8,4.9],[-4.75]],
-      S4:[[0],[-.15],[-4,-2.65,-1.3],[2.6,3.62,4.64,5.66],
-        [-5,-4,-3,1,-2,-1,0],[4.62,5.62,6.62,7.62],[-5,-4,-3,-2,-1,0,1,2,3],[3.85]],
+      S4:[[0],[0],[-3,-2.5,-2],[2.25,2.75,3.25,3.75],
+        [-4.25,-3.75,-3.25,-2.5,-1.75,-1.25,-.75],[2.25,2.75,3.25,3.75],
+        [-3,-2.5,-2,-1.25,-.75,-.25,.25,.75,1.25],[0]].map(row=>row.map(x=>2*x)),
       A4xC2:[[0],[-.15],[-2.6],[2.6,3.62,4.64,5.66],
         [1,-5,-4,-3,-2,-1,0],[3.6,4.6,5.6,6.6],[-2,-1,0,1,-5,-4,-3],[2.8]],
       Dic10:[[0],[-2.85],[-3.15],[-.75,.4,1.55,2.7,3.85],[0],[0]],
@@ -612,7 +618,7 @@ function groupGeometry(A,polar){
       [[0],[-1.15],[-1.55],[1.1],[key==='AGL15'?1.1:0],[0]]:diagram&&key==='A4'?[[0],[-1],[1],[-1],[0]]:
       diagram&&key==='SL23'?[[0],[-1],[1],[-1],[1],[-1],[0]]:!diagram?columns[key]:diagrams[key];
     const compact=!diagram&&['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='A4'?146:key==='DQ8'?174:108;
+    const step=key==='S4'&&!diagram?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='A4'?146:key==='DQ8'?174:108;
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
       if((!diagram||A.center.id==='G')&&book[key])j=book[key][i].indexOf(h.id);
@@ -627,10 +633,11 @@ function groupGeometry(A,polar){
       size===30&&geometry!=='circle'?[0,1.2,1.7,2.2,4,4.5,5,6.3]:
       paired?[0,1.6,2,3.7,4.1,5.8,6.2,7.8]:
       key==='Dic12'?[0,1.6,2,2.4,4.6,5.1,6.2,7.5]:
+      key==='S4'&&!diagram?[0,1.25,2,2.75,3.5,4.5,5,6.5]:
       ['S4','A4xC2'].includes(key)?[0,1.5,1.86,2.24,3.12,4.94,6.58,7.85]:
       ['D7','D11','D13','C7rtC3'].includes(key)?[0,1.25,1.9,3.15]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
       [...rows.keys()].map((_,i)=>i);
-    const gap=({D16:109,SD16:128,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,D13:195,D14:166,Dic14:166,C14xC2:166,C3x3:252,Heis3:215,D15:139,C2x4:overview?405:160,D7:150,D9:136,D10:132,Dic12:124,S4:89,A4xC2:89,C3rtD3:180,AGL15:132,Dic10:132,C10xC2:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:160,D4xC2:200,Q8xC2:115,C6xV4:130,D3xV4:185,V4rtC4:160})[key]||110;
+    const gap=({D16:109,SD16:128,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,D13:195,D14:166,Dic14:166,C14xC2:166,C3x3:252,Heis3:215,D15:139,C2x4:overview?405:160,D7:150,D9:136,D10:132,Dic12:124,S4:diagram?89:146,A4xC2:89,C3rtD3:180,AGL15:132,Dic10:132,C10xC2:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:160,D4xC2:200,Q8xC2:115,C6xV4:130,D3xV4:185,V4rtC4:160})[key]||110;
     const top=overview?98:57;
     return {xs,width,margin,compact,ys:levels.map(i=>top+i*gap),height:top+55+levels.at(-1)*gap};
   }

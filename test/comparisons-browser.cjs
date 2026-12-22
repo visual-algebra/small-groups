@@ -19,6 +19,7 @@ const {pathToFileURL}=require('node:url');
       }
     };
     await p.goto(url);
+    assert.equal(await p.locator('h1').textContent(),'Small group explorer');
     await click('menu-group');
     assert.equal(await count('#popup [data-do^="group-"]'),105);
     assert.equal(await count('#popup :last-child.comparison-list button'),15);
@@ -81,8 +82,27 @@ const {pathToFileURL}=require('node:url');
       await click('compareview-lattice');
       await click('trace-2');
       assert.deepEqual(await highlighted(),counts);
-      await click('comparetypes');
-      assert.deepEqual(await highlighted(),counts);
+      if(id==='order12'){
+        assert.equal(await p.locator('[data-do="comparetypes"]').getAttribute('aria-checked'),'true');
+        assert.ok(await p.locator('.lattice .subnode text').evaluateAll(ts=>ts.every(t=>t.getBoundingClientRect().height>14)));
+        assert.equal(await count('[data-example="A4"] [data-do="trace-6"]'),0);
+      }
+      for(const toggle of ['compareclasses','comparenormal','comparetypes']){
+        await click(toggle);
+        assert.deepEqual(await highlighted(),counts);
+        assert.ok(await p.locator('.lattice-cards').evaluate(grid=>{
+          const levels=new Map();
+          for(const node of grid.querySelectorAll('.subnode')){
+            const y=node.getScreenCTM().f-node.closest('article').getBoundingClientRect().top;
+            if(Math.abs((levels.get(node.dataset.do)??y)-y)>1)return false;
+            levels.set(node.dataset.do,y);
+          }
+          return [...grid.querySelectorAll('article')].every(card=>{
+            const ringMembers=[...card.querySelectorAll('.class-ring')].reduce((sum,r)=>sum+r.dataset.members.split(' ').length,0);
+            return card.querySelectorAll('.normal,.singleton').length+ringMembers===card.querySelectorAll('.subnode').length;
+          });
+        }),id+' '+toggle);
+      }
       await checkWidth();
     }
     await click('menu-comparisons');await click('compare32');
@@ -180,6 +200,23 @@ const {pathToFileURL}=require('node:url');
     await click('done');
     for(const key of ['S4','A4xC2']){
       await group(key);
+      if(key==='S4'){
+        const member=p.locator('#classes [data-member="4"]');
+        await member.click();
+        assert.equal(await count('.class-normalizer'),0);
+        await click('classnormalizers');
+        assert.equal(await count('.class-cyclic.class-centralizer'),4);
+        assert.equal(await p.locator('.class-normalizer .norm-mark').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).display!=='none').length),4);
+        assert.ok(await p.locator('.class-normalizer').evaluateAll(ns=>ns.every(n=>n.getAttribute('aria-label').endsWith('order 6'))));
+        await click('individual');
+        assert.equal(await p.locator('.class-normalizer .norm-mark').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).display!=='none').length),1);
+        await click('diagram');
+        assert.equal(await count('.class-normalizer'),1);
+        await click('lattice');
+        await click('classnormalizers');
+        assert.equal(await count('.class-normalizer'),0);
+        await member.click();
+      }
       for(const width of [1180,1200,1260,1360]){
         await p.setViewportSize({width,height:810});
         assert.ok(await p.locator('#left .options').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

@@ -31,7 +31,7 @@ function diagramsFor(A) {
     return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
   const additive=t=>['add','coords','binary'].includes(t);
-  const typeLabel=(type,s)=>additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
+  const typeLabel=(type,s)=>A.key==='S4'&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
   function name(h,s) {
     if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
@@ -418,6 +418,56 @@ function diagramsFor(A) {
       ${multi?label(-32,32,String(k.conjugates.length),15):''}
     </g>`;
   }
+  // The Chapter 5 Sylow figure separates the order-three and order-four
+  // branches. Entries within a row follow the subgroup enumeration.
+  function comparisonLayout(chart,groups,rows,column,types){
+    const chapter5={
+      C12:[[0],[-.33],[1],[-1],[.33],[0]],
+      C6xC2:[[0],[-1.75,-1,-.25],[1],[-1],[.25,1.75,1],[0]],
+      D6:[[0],[-1.75,-.25,-1],[2.4,3,3.6],[-1.25],[0,.6,1.2,1.8,2.4,3,3.6],[0]],
+      Dic6:[[0],[-1],[.25,1,1.75],[-1.25],[0],[0]],
+      A4:[[0],[1],[-2.05,-1.45,-.85,-.25],[.25,1,1.75],[0]]
+    }[A.key];
+    const xs={},space={},levels=chart.levels;
+    const ranks=rows.map((m,i)=>{
+      const row=groups.filter(k=>k.members.length===m);
+      row.forEach((k,j)=>xs[k.id]=chapter5?chapter5[i][j]:column(k));
+      return row.sort((a,b)=>xs[a.id]-xs[b.id]);
+    });
+    const min=Math.min(...Object.values(xs)),max=Math.max(...Object.values(xs));
+    // Preserve the main lattice's columns wherever possible. Give a
+    // crowded row the whole card before shrinking its labels.
+    const longest=Math.max(...ranks.map(row=>row.length));
+    const pad=types?23:26;
+    const width=longest>20?Math.max(chart.width,longest*(types?28:36)+2*pad):chart.width;
+    const scale=max>min?(width-2*pad)/(max-min):1;
+    for(const row of ranks){
+      const desired=row.map(k=>width/2+(xs[k.id]-(min+max)/2)*scale);
+      const room=width/row.length;
+      const gap=Math.min(room,types?30:38);
+      if(!chapter5){
+        // A forward pass separates neighbors. The reverse pass keeps
+        // the final column inside the right margin.
+        let next=gap/2;
+        for(let i=0;i<row.length;i++){
+          desired[i]=Math.max(next,desired[i]);
+          next=desired[i]+gap;
+        }
+        next=width-gap/2;
+        for(let i=row.length-1;i>=0;i--){
+          desired[i]=Math.min(next,desired[i]);
+          next=desired[i]-gap;
+        }
+      }
+      row.forEach((k,i)=>{
+        const x=desired[i],prev=desired[i-1]??-Infinity,next=desired[i+1]??Infinity;
+        xs[k.id]=x;
+        space[k.id]=Math.min(x-prev,next-x,2*x,2*(width-x),115)-4;
+      });
+    }
+    const y=m=>levels.length===1?chart.height/2:31+levels.indexOf(m)*(chart.height-62)/(levels.length-1);
+    return {xs,space,width,y,height:chart.height};
+  }
   function lattice(s,h) {
     const diagram=s.diagram, look=appearance(s,h), q=s.mode==='quotient' && h && A.quotient(h);
     const pts={}, radii={}, heights={}, nodes=[], links=[], rings=[];
@@ -427,7 +477,7 @@ function diagramsFor(A) {
     const groups=s.focus&&h?A.subgroups.filter(k=>A.contains(k.members,h.members)||A.contains(h.members,k.members)):A.subgroups;
     const rows=[...new Set(groups.map(k=>k.members.length))];
     // Hand-placed columns follow Chapter 3, with vertical levels by order.
-    const overview=A.key==='C2x4'&&!s.zoom;
+    const overview=A.key==='C2x4'&&!s.zoom&&!s.chart;
     const vertical=overview&&s.portrait;
     const custom=geo?.lattice(diagram,overview,groups);
     const compact=custom?.compact||A.geometry==='truncated';
@@ -437,7 +487,7 @@ function diagramsFor(A) {
     // Estimate the label in em, counting scripts at their printed size.
     const em=str=>Array.from(str.replace(/[_^](\d+)/g,(_,v)=>':'.repeat(v.length))).reduce((w,c)=>
       w+('  '.includes(c)?0.17:c===','?0.29:c===':'?0.36:'⟨⟩'.includes(c)?0.39:'GACDQ'.includes(c)?0.78:0.54),0);
-    const fontSize=(str,width,limit)=>Math.min(limit,(width-6)/em(str));
+    const fontSize=(str,width,limit)=>Math.min(limit,(width-(s.chart?2:6))/em(str));
     function column(k){
       if(custom)return custom.xs[k.id];
       if(A.dic){
@@ -456,13 +506,14 @@ function diagramsFor(A) {
       if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
       return diagram?396:n===5?176+87*(k.gens[0]-n):211+114*(k.gens[0]-n);
     }
-    const y = n => custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
+    const chart=s.chart&&comparisonLayout(s.chart,groups,rows,column,s.types);
+    const y = n => chart?chart.y(n):custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
     for(const k of groups) {
       if(key(k.id)!==k.id) continue;
       const multi=diagram && k.conjugates.length>1;
       const picked=h && key(h.id)===k.id;
       const id= picked ? h.id : k.id;
-      const x=column(k);
+      const x=chart?chart.xs[k.id]:column(k);
       const p = vertical?[level(k.members.length),x]:[x,y(k.members.length)];
       let str=(multi?'_'+k.conjugates.length:'')+(s.types ? typeLabel(k.type,s) : name(byId[id],s));
       if (q && active(k) && s.collapsed && h.id!=='e') {
@@ -488,15 +539,17 @@ function diagramsFor(A) {
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=100)width=k.gens.length>1?146:94;
       if(s.mini)width=80;
+      if(A.key==='S4'&&!diagram&&s.types)width=74;
+      if(chart)width=Math.min(chart.space[k.id],Math.max(29,em(str)*21+10));
       const pair=str.startsWith('⟨')&&str.includes(', ');
-      const stacked=pair&&(groups.length>=100&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/27);
+      const stacked=pair&&(chart?em(str)*15>width-4:groups.length>=100&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/(A.key==='S4'?34:27));
       const words=stacked?str.split(', '):[];
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
-      const leading=overview?20:custom?.compact?16:14;
-      const halfHeight=groups.length>=100&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact||A.key==='C4rtC4'?23:20;
-      const limit=vertical?68:overview?46:compact?35:A.key==='C4rtC4'?32:28;
-      const font=custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
+      const leading=chart?8:A.key==='S4'?17:overview?20:custom?.compact?16:14;
+      const halfHeight=chart?(stacked?19:13):groups.length>=100&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact||A.key==='C4rtC4'?23:20;
+      const limit=A.key==='S4'?41:vertical?68:overview?46:compact?35:A.key==='C4rtC4'?32:28;
+      const font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       const special=look.secondary.map(key).includes(k.id);
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ');
       const marked=active(k) && q && !picked;
@@ -512,6 +565,7 @@ function diagramsFor(A) {
         aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(typeLabel(k.type,s))}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-${halfHeight+2}" width="${width}" height="${2*halfHeight+4}" rx="11" class="target"/>
         ${contents}
+        ${s.classNormalizers?`<path class="norm-mark" d="M${-Math.min(27,width*.3)} ${heights[k.id]+7}h${Math.min(54,width*.6)}"/>`:''}
       </g>`);
     }
     if(s.subClasses && !diagram) {
@@ -520,11 +574,12 @@ function diagramsFor(A) {
         if(k.conjugates.length===1||seen.has(k.id))continue;
         const xs=k.conjugates.map(id=>pts[id][0]);
         k.conjugates.forEach(id=>seen.add(id));
-        const pad=s.mini?42:Math.max(...k.conjugates.map(id=>radii[id]))+(n===6?1:4);
+        const pad=s.mini?42:Math.max(...k.conjugates.map(id=>radii[id]))+(chart?1:n===6?1:4);
         const ry=s.mini?45:Math.max(...k.conjugates.map(id=>heights[id]))+5;
-        const wide=Math.max(...xs)-Math.min(...xs)+2*pad;
+        const left=chart?Math.min(...k.conjugates.map(id=>pts[id][0]-radii[id]-1)):Math.min(...xs)-pad;
+        const right=chart?Math.max(...k.conjugates.map(id=>pts[id][0]+radii[id]+1)):Math.max(...xs)+pad;
         rings.push(`<rect data-members="${k.conjugates.join(' ')}" class="class-ring ${active(k)?'':'dim'}"
-          x="${Math.min(...xs)-pad}" y="${pts[k.id][1]-ry}" width="${wide}" height="${2*ry}" rx="${s.mini?14:ry}"/>`);
+          x="${left}" y="${pts[k.id][1]-ry}" width="${right-left}" height="${2*ry}" rx="${s.mini?14:ry}"/>`);
       }
     }
     // Terminate the edges just outside each typeset label.
@@ -537,7 +592,7 @@ function diagramsFor(A) {
       const trim=(v,other,node)=>{
         const radius=radii[node];
         const dy=Math.abs(other[1]-v[1]), dx=Math.abs(diff);
-        const gap=compact||groups.length>=100?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
+        const gap=chart?heights[node]+1:compact||groups.length>=100?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
         const fraction=s.mini?Math.min(43/dy,42/dx):
           1/Math.hypot(dx/(radius+2),dy/gap);
         return v.map((z,i)=>z+(other[i]-z)*fraction);
@@ -559,6 +614,7 @@ function diagramsFor(A) {
       viewBox=diagram?'-10 0 662 592':'-10 0 958 592';
     }
     if(custom){orderX=custom.width-custom.margin/2+(compact?14:22);viewBox='0 0 '+custom.width+' '+custom.height}
+    if(chart)viewBox='0 0 '+chart.width+' '+chart.height;
     if(vertical){
       const rail=(title,y,value)=>`<g class="axis"><text x="180" y="${y}">${title}</text>${rows.map(m=>
         `<text x="${level(m)}" y="${y+78}">${value(m)}</text>`).join('')}</g>`;

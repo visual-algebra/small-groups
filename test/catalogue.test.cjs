@@ -389,3 +389,42 @@ test('order-32 cycle graphs have room for the matrix labels',()=>{
       assert.ok(Math.hypot(x-u,y-v)>diameter,key+' '+i);
   }
 });
+
+test('Chapter 3 places each S₃ directly above its C₃ and pairs the transpositions',()=>{
+  const g=C.create('S4'),{xs,ys}=geometry(g).lattice(false);
+  const ofType=t=>g.subgroups.filter(k=>k.type===t).sort((a,b)=>xs[a.id]-xs[b.id]);
+  const pos=k=>xs[k.id],below=(h,k)=>h.over.includes(k.id);
+  const left=ofType('D_4'),right=ofType('D_3');
+  const v=ofType('V_4').filter(k=>!k.normal),involutions=ofType('C_2');
+  assert.deepEqual(ofType('C_3').map(pos),right.map(pos));
+  for(const h of ofType('C_3'))assert.equal(xs[h.normalizer],pos(h));
+  for(const [i,h] of left.entries()){
+    assert.ok(below(ofType('C_4')[i],h)&&below(v[i],h));
+    assert.ok(below(involutions[i],v[i]));
+    assert.ok(involutions.slice(3+i*2,5+i*2).every(k=>below(k,v[i])));
+  }
+  assert.equal(pos(g.byId.G),pos(g.byId.e));
+  assert.ok(ys.every((y,i)=>!i||y>ys[i-1]));
+});
+
+test('a shared order scale preserves all subgroups and their conjugacy classes',()=>{
+  const all=[...C.entries.map(e=>C.create(e.key)),...[3,4,5,6].map(Algebra.dihedral),Algebra.dicyclic(4),Algebra.dicyclic(6)];
+  for(const a of all){
+    const levels=Array.from({length:a.size},(_,i)=>a.size-i).filter(m=>a.size%m===0);
+    const draw=D.forGroup(a),chart={width:286,height:360,levels};
+    const svg=draw.lattice({gens:a.gens,notation:'words',mode:'elements',chart,types:true,compare:true,subClasses:true});
+    assert.doesNotMatch(svg,/NaN|undefined|Infinity/,a.key);
+    const nodes=[...svg.matchAll(/data-do="trace-(\d+)" class="subnode [^"]*" transform="translate\(([^,]+),([^)]+)\)"/g)];
+    assert.equal(nodes.length,a.subgroups.length,a.key);
+    const x={};
+    for(const [i,[,order,col,y]] of nodes.entries()){
+      x[a.subgroups[i].id]=+col;
+      assert.equal(+y,levels.length===1?180:31+levels.indexOf(+order)*298/(levels.length-1),a.key);
+    }
+    for(const h of a.subgroups.filter(k=>k.rep===k.id&&!k.normal)){
+      const cols=h.conjugates.map(id=>x[id]);
+      const inside=a.subgroups.filter(k=>k.index===h.index&&x[k.id]>=Math.min(...cols)&&x[k.id]<=Math.max(...cols));
+      assert.equal(inside.length,h.conjugates.length,a.key+' '+h.id);
+    }
+  }
+});

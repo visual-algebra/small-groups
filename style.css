@@ -880,8 +880,17 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 #comparison .subnode.source .outline{fill:#ffedac;stroke:#815d17}
 #comparison .many-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
 #comparison .lattice-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr))}
-#comparison .lattice-cards .example-graph{max-width:100%;aspect-ratio:1.28}
-#comparison .lattice-cards .figure{inset:3%;height:94%;width:94%}
+#comparison .lattice-cards .example-graph{max-width:100%;aspect-ratio:auto;height:var(--chart-height);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#comparison .lattice-cards .figure{position:static;display:block;height:var(--chart-height)}
+#comparison .lattice-cards .class-ring,#comparison .lattice-cards .subnode.singleton .outline{stroke-width:1.2;stroke-dasharray:3 2.5}
+#comparison .lattice-cards .subnode.normal .outline{stroke-width:1.4;stroke-dasharray:3 2.5}
+#comparison .lattice-cards .subnode.normal.source .outline{stroke-width:2}
+#comparison .lattice-cards .example-title{height:60px;padding:8px 6px}
+#comparison .lattice-cards .example-result{font-size:15px}
+#comparison .lattice-cards .example-graph .cover{stroke-width:1.15}
+#comparison .lattice-cards .subnode:not(.source,.normal,:hover,:focus-visible) .outline{fill:white}
+#comparison .lattice-cards .subnode.source .outline{stroke-width:1.6}
+@media(max-width:1090px){#comparison .lattice-cards[style*="--cards:5"] article:last-child{grid-column:auto;width:100%}}
 #comparison .lattice-cards .example-title{justify-content:center}
 #comparison .example-title .math{white-space:normal}
 #comparison .lattice-cards .cover{stroke:#758490}
@@ -911,7 +920,11 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 #comparison .subnode.normal.source .outline{stroke:var(--green);stroke-width:3}
 @media(min-width:1091px){
   #comparison .lattice-cards[style*="--cards:5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
-  #comparison .lattice-cards[style*="--cards:5"] .example-graph{aspect-ratio:1}
+  #comparison .lattice-cards[data-comparison="order12"]{grid-template-columns:.78fr 1fr 1.45fr .92fr 1.15fr}
+  #comparison .lattice-cards[data-comparison="order27"]{grid-template-columns:.68fr .88fr 1.6fr .88fr 1.6fr}
+  #comparison .lattice-cards[data-comparison="order18"]{grid-template-columns:.69fr .95fr 1.24fr 1.04fr 1.48fr}
+  #comparison .lattice-cards[data-comparison="order20"]{grid-template-columns:.72fr .91fr 1.55fr 1fr 1.12fr}
+  #comparison .lattice-cards[data-comparison="order8"]{grid-template-columns:.78fr 1fr 1.35fr 1.12fr .85fr}
 }
 
 .class-element{align-self:stretch;justify-self:stretch;justify-content:center;width:100%;height:100%;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:inherit}
@@ -943,3 +956,11 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 #right.crowded .cover:not(.strong){opacity:.09}
 #right.crowded .cover.incident:not(.dim){opacity:1}
 #right.crowded:has(.incident) .cover:not(.incident){opacity:.025}
+
+.norm-key:before{height:4px;background:#1465d4;border-radius:3px}
+.norm-mark{display:none;pointer-events:none}
+.class-normalizer .norm-mark{display:block;stroke:#1465d4;stroke-width:5;stroke-linecap:round}
+#right[data-group=S4] .cover:not(.incident,.dim,.strong){stroke:#526373;opacity:.62;stroke-width:2}
+#right[data-group=S4] .axis text{font-size:36px}
+#right[data-group=S4] .axis text:first-child{font-size:25px}
+#right[data-group=S4] .class-ring{stroke-width:2.4;stroke-dasharray:7 5}

@@ -13,7 +13,7 @@
     document.body.style.setProperty('--cells',size+1);
     document.body.classList.toggle('catalogue',!!A.custom);
     document.body.classList.toggle('large-table',size>=16);
-    document.title=plain(G)+' · Small Groups Explorer · Visual Algebra';
+    document.title=plain(G)+' · Small group explorer · Visual Algebra';
   }
   const displayType=e=>e.key==='AGL15'?e.type+' ≅ Fr_20':e.key==='SL23'?e.type+' ≅ 2T':e.key==='D3'?'D_3 ≅ S_3':e.type;
   const groupName=()=>A.key==='AGL15'?'Affine group of order 20':A.key==='V4'?A.title:A.custom?A.title+(A.key==='SL23'?'':' of order '+size):A.quaternion?'Quaternion group':(A.dic?'Dicyclic':'Dihedral')+' group of order '+size;
@@ -44,7 +44,7 @@
   const $=id=>document.getElementById(id);
   const fresh=()=>({view:'graph', gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.custom?Object.keys(A.notation)[0]:A.quaternion?'quat':A.dic?'rs':'rf', matrices:false, bare:false, squares:false, diagram:false,
     types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size===32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
-    cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
+    cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s=fresh();
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
   const additive=()=>['add','binary','coords'].includes(s.notation);
@@ -112,7 +112,8 @@
   const pick=(h,caption='')=>btn('pick-'+h.id,caption+m(N(h)),'pick');
   const lmfdb=()=>`<a class="outlink" href="https://www.lmfdb.org/Groups/Abstract/${size}.${A.gap}" target="_blank" rel="noopener noreferrer" title="Open ${plain(G)} in the LMFDB in a new tab or window">LMFDB ${icon('external',16)}</a>`;
   const comparison=$('comparison');
-  let examples,comparisonId,startVertex,multiplier,alternateView,compareView,compareTypes,compareCenter,compareNormal;
+  let examples,comparisonId,startVertex,multiplier,alternateView,compareView,compareTypes,compareCenter,compareNormal,compareClasses;
+  let latticeObserver;
   const comparisonViews=[['graph','Cayley graphs'],['cycle','Cycle graphs'],['lattice','Subgroup lattices']];
   const byOrderView=()=>!comparisons[comparisonId].steps||compareView!=='graph';
   const comparedGroups=()=>comparisonId==='compare20'&&compareView!=='graph'?
@@ -122,6 +123,7 @@
     btn(id,icon('columns',16)+mTitle(c.title),'compare-shortcut',`aria-pressed="${id===comparisonId}"`)).join('')+'</div>';
   const mTitle=title=>title.replace(/\{([^}]+)\}/g,(_,formula)=>m(formula));
   function drawComparison(){
+    latticeObserver?.disconnect();
     const config=comparisons[comparisonId],byOrder=byOrderView();
     const lattice=compareView==='lattice',groups=comparedGroups();
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
@@ -133,6 +135,9 @@
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
       'Compare the directions of the eight red triangles. Alternate red and blue from the identity to test the order of '+m('ab')+'.';
     const orders=byOrder?[...new Set(groups.flatMap(a=>lattice?a.subgroups.map(h=>h.members.length):a.elements.map(a.order)))].sort((a,b)=>a-b):[];
+    // Share one scale across the cards, including orders missing in a group.
+    const levels=orders.slice().reverse(),charts=[];
+    const chartHeight=Math.max(245,60*(levels.length-1)+62);
     const controls=byOrder?(lattice?'Subgroup order ':'Element order ')+orders.map(x=>btn('trace-'+x,x,'pick')).join(''):
       'Multiply on the right by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
     comparison.innerHTML=`<div class="comparison-intro">
@@ -141,13 +146,18 @@
       <div class="comparison-tools"><div role="group" class="view-picker" aria-label="Compare views">
         ${comparisonViews.map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
       </div>
-      <div class="view-picker">${lattice?toggle('comparetypes','Isomorphism types',compareTypes)+toggle('comparenormal','Normal subgroups',compareNormal):
+      <div class="view-picker">${lattice?toggle('comparetypes','Isomorphism types',compareTypes)+toggle('comparenormal','Normal subgroups',compareNormal)+toggle('compareclasses','Subgroup conjugacy classes',compareClasses):
         byOrder?toggle('comparecenter','Highlight centers',compareCenter):comparisonId==='compare32'?'':toggle('abstract',rings?'Chapter 2 labels':grid?'Relabel the vertices':'Permutations',alternateView)}</div>
-      </div><div class="four-graphs ${lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" style="--cards:${groups.length}">${groups.map((a,i)=>{
+      </div><div class="four-graphs ${lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" data-comparison="${comparisonId}" style="--cards:${groups.length};--chart-height:${chartHeight}px">${groups.map((a,i)=>{
         const action=examples[i];
         const d=diagramsFor(a),notation=!byOrder&&config.notation?(comparisonId==='compare24'&&alternateView?'perm':config.notation):
           a.custom?Object.keys(a.notation)[0]:a.quaternion?'quat':a.dic?'rs':'rf';
         const state={gens:a.key==='DQ16'?a.alternate:a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,bookLabels:byOrder?null:altLabels,relabel:grid&&alternateView};
+        if(lattice){
+          if(a.key==='A4')state.notation='words';
+          state.subClasses=compareClasses;
+          charts.push(width=>d.lattice({...state,chart:{width,height:chartHeight,levels}}));
+        }
         const sites=comparisonId==='compare24'?d.layout(state).sites:a.elements;
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
         const title=comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
@@ -156,7 +166,7 @@
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
         return `<article class="sheet" data-example="${action.key}">
           <div class="example-title"><h3>${m(title)}</h3>${detail?m(detail):''}</div>
-          <div class="example-graph">${lattice?d.lattice(state):compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
+          <div class="example-graph">${lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
         </article>`;
@@ -165,7 +175,28 @@
         ${byOrder?'':`<p>Choose a starting vertex in any graph.</p>`+
           btn('trace-'+(rings?half:grid?5:0),'Start at '+m(label(rings?half:grid?5:0)),'pick')}
         ${btn('untrace','Clear','quiet')}</div>`;
-    trace();
+    if(lattice){
+      const panels=[...comparison.querySelectorAll('.example-graph')];
+      function resizeCharts(){
+        let changed=false;
+        const widths=panels.map(p=>p.clientWidth);
+        panels.forEach((panel,i)=>{
+          const width=widths[i];
+          if(!width||+panel.dataset.width===width)return;
+          panel.dataset.width=width;
+          panel.innerHTML=charts[i](width);
+          const svg=panel.querySelector('svg');
+          svg.style.width=svg.viewBox.baseVal.width+'px';
+          if(!panel.dataset.ready)panel.scrollLeft=(panel.scrollWidth-width)/2;
+          panel.dataset.ready='1';
+          changed=true;
+        });
+        if(changed)trace();
+      }
+      resizeCharts();
+      latticeObserver=new ResizeObserver(resizeCharts);
+      for(const panel of panels)latticeObserver.observe(panel);
+    }else trace();
   }
   function trace(){
     const {notation}=comparisons[comparisonId],steps=!byOrderView(),lattice=compareView==='lattice';
@@ -213,13 +244,14 @@
       const config=comparisons[id];
       examples=id==='compare20'?[1,2,3,4].map(Catalogue.action20):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView='graph';compareTypes=false;compareCenter=false;compareNormal=false;
+      compareView='graph';compareTypes=id==='order12';compareCenter=false;compareNormal=false;compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML=menu('comparisons','Compare','Choose a comparison')+btn('back','← Back to explorer','view-option');
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
       drawComparison();
     }else{
-      document.title=plain(G)+' · Small Groups Explorer · Visual Algebra';
+      document.title=plain(G)+' · Small group explorer · Visual Algebra';
+      latticeObserver?.disconnect();
       comparison.replaceChildren();
       groupBar();draw();
     }
@@ -329,17 +361,20 @@
     const members=x===null?[]:s.individual?[x]:A.elementClasses.find(c=>c.includes(x));
     const cyclic=[...new Set(members.map(v=>A.generated([v])))];
     const central=[...new Set(members.map(v=>A.centralizers[v]))];
-    return {members,cyclic,central};
+    const normalizers=s.classNormalizers?[...new Set(cyclic.map(k=>A.byId[k.normalizer]))]:[];
+    return {members,cyclic,central,normalizers};
   }
   function counts(){
     const h=H();
     if(s.classMember!==null){
-      const x=s.classMember,{members,cyclic,central}=classTargets(x);
+      const x=s.classMember,{members,cyclic,central,normalizers}=classTargets(x);
       const sub=cyclic.length===1?'Cyclic '+m('⟨'+W(x)+'⟩'):cyclic.length+' cyclic subgroups';
       const comm=central.length>1?central.length+' centralizers':'Centralizer '+m((members.length===1?'C_G('+W(x)+') = ':'')+N(central[0]));
       const same=A.same(cyclic,central);
+      const norm=normalizers.length===1?'Normalizer '+m((members.length===1?'N_G(⟨'+W(x)+'⟩) = ':'')+N(normalizers[0])):normalizers.length+' normalizers';
       return `<span class="class-key cyclic-key">${sub}</span>
-        <span class="class-key commute-key">${comm}</span>${same?(cyclic.length===1?' · Same subgroup':' · Same subgroups'):''}`;
+        <span class="class-key commute-key">${comm}</span>${same?(cyclic.length===1?' · Same subgroup':' · Same subgroups'):''}
+        ${s.classNormalizers?`<span class="class-key norm-key">${norm}</span>`:''}`;
     }
     if(s.focus&&h)return 'Subgroups contained in or containing '+m(N(h));
     if(h&&canZoom()&&$('right').classList.contains('full'))return m(N(h))+' = '+setsText(h.members);
@@ -363,10 +398,11 @@
       <p>${A.elementClasses.length} ${size===1?'class':'classes'} · ${abelian?'All singletons':m(size+' = '+A.elementClasses.map(c=>c.length).sort((a,b)=>a-b).join(' + '))}</p>
       ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
       ${abelian?'':toggle('individual','Individual element',s.individual)}
+      ${toggle('classnormalizers','Show normalizers',s.classNormalizers)}
       </div>
       ${D.classPartition(s)}
       <div class="box-guide"><span><i class="central"></i> Center ${m('Z(G) = '+(abelian?'G':D.set(A.center.members,s)))}</span>
-      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}</p></div>
+      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div>
       ${titled('classes','Close conjugacy classes','close')}`;
   }
   // Move the scales outside the horizontal scroller. Their vertical units
@@ -746,7 +782,7 @@
       <h3>Find commuting elements</h3><p>Hover over a vertex to see its centralizer. Click it, then select the subgroup in the Centralizer row to highlight every element that commutes with it. Try a quarter-turn, a half-turn and a reflection.</p>
       <h3>Try removing a generator</h3><p>Open Generators and turn off ${m('f')}. The two components are the left cosets of ${m('⟨r⟩')}. Two reflections give a different picture of the same group.</p>
       <h3>Link the three views</h3><p>Choose Three views, then select a subgroup in the lattice to see its elements in both graphs. Click a vertex to generate its cyclic subgroup. Click a selected lattice node again to clear it. The settings beside Normal subgroups control the index and order scales.</p>
-      <h3>Compare conjugacy classes</h3><p>The Conjugacy classes panel shows the partition of ${m(G)}. Turn on Color vertices by conjugacy class to color the graphs. Purple boxes mark central elements. Choose a class to highlight the cyclic subgroups its elements generate in green and their centralizers in purple. Use Individual element to follow one element. The Subgroup conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
+      <h3>Compare conjugacy classes</h3><p>The Conjugacy classes panel shows the partition of ${m(G)}. Turn on Color vertices by conjugacy class to color the graphs. Purple boxes mark central elements. Choose a class to highlight the cyclic subgroups its elements generate in green and their centralizers in purple. Use Individual element to follow one element. Show normalizers underlines the normalizer of each cyclic subgroup in blue. The Subgroup conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
       <h3>Read the shoeboxes</h3><p>Select ${m('⟨f⟩')} and choose Compare cosets. Blue boxes are cosets in the normalizer. In the red region the left cosets run vertically and the right cosets run horizontally. Each element keeps its position, even when its word changes. Select a box to find its members on the graphs.</p>
       <h3>Compare the two Klein four-groups</h3><p>Choose Cycle graphs under the lattice’s Labels menu. The two copies of ${m('V_4')} contain different reflections. Blue marks axes through opposite sides. Green marks the diagonals.</p>
       <h3>Read the subgroup diagram</h3><p>One node represents a conjugacy class. A left subscript gives its size. Selecting a class shows a representative. Choose Conjugates to see all its members, or use the subgroup picker to switch representatives.</p>
@@ -897,8 +933,9 @@
       else startVertex=action==='trace'?+v:null;
       return trace();
     }
-    if(['compareview','comparetypes','comparecenter','comparenormal'].includes(action)){
+    if(['compareview','comparetypes','comparecenter','comparenormal','compareclasses'].includes(action)){
       if(action==='comparecenter')compareCenter=!compareCenter;
+      else if(action==='compareclasses')compareClasses=!compareClasses;
       else if(action==='comparenormal')compareNormal=!compareNormal;
       else if(action==='comparetypes')compareTypes=!compareTypes;
       else{
@@ -948,14 +985,14 @@
         if(compareView==='cycle')s.view='cycle';
         const full=document.querySelector('.full');
         if(full)expand(full.id);
-        if(compareView==='lattice'){s.types=compareTypes;expand('right');s.zoom=A.subgroups.length>=100}
+        if(compareView==='lattice'){s.types=compareTypes;s.normal=compareNormal;s.subClasses=compareClasses;expand('right');s.zoom=A.subgroups.length>=100}
         return compare(false);
       }
       if($('right').classList.contains('full')&&canZoom())expand('right');
       const previous=s, wasCustom=A.custom, wasDic=A.dic, twoReflections=!A.custom&&!A.dic&&A.same(s.gens,[n,size-1]);
       useGroup(v);
       s=fresh();
-      for(const key of ['triple','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','individual','colorClasses','cycleColor'])s[key]=previous[key];
+      for(const key of ['triple','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','classNormalizers','individual','colorClasses','cycleColor'])s[key]=previous[key];
       if(!A.custom&&!wasCustom&&(wasDic===A.dic || previous.notation==='rs'))s.notation=previous.notation;
       if((!A.shape||A.dic) && s.view==='square')s.view='graph';
       if(twoReflections && !A.dic&&!A.custom)s.gens=[n,size-1];
@@ -980,6 +1017,7 @@
     if(action==='classes'){
       s.showClasses=!s.showClasses;
     }
+    if(action==='classnormalizers')s.classNormalizers=!s.classNormalizers;
     if(action==='individual')s.individual=!s.individual;
     if(['colors','cyclecolors','classcolor'].includes(action)){
       s.colorClasses=!classColorsOn();s.cycleColor=s.colorClasses;
@@ -1215,7 +1253,7 @@
   // Keep the entire class lit on the graphs, with distinct marks on the lattice.
   function markMember(x){
     s.classMember=x;
-    const {members,cyclic,central}=classTargets(x);
+    const {members,cyclic,central,normalizers}=classTargets(x);
     for(const b of $('classes').querySelectorAll('button[data-box],button[data-member]')){
       const v=Number(b.dataset.member??b.dataset.box.split(',')[0]);
       b.setAttribute('aria-pressed',members.includes(v));
@@ -1224,6 +1262,7 @@
     for(const el of $('right').querySelectorAll('.subnode')){
       el.classList.toggle('class-cyclic',matches(cyclic,el.dataset.sub));
       el.classList.toggle('class-centralizer',matches(central,el.dataset.sub));
+      el.classList.toggle('class-normalizer',matches(normalizers,el.dataset.sub));
     }
     $('counts').innerHTML=counts();
     highlightBox(markedBox());

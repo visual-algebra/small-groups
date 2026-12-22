@@ -1,6 +1,6 @@
-# Small Groups Explorer
+# Small group explorer
 
-[Launch Small Groups Explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
+[Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
 An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 105 examples covering every isomorphism type through order 31 and twelve groups of order 32. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
@@ -8,7 +8,9 @@ In the group menu, choose **By order** and a listed order, or **By family**. The
 
 ## Compare groups
 
-Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Switch between **Cayley graphs**, **Cycle graphs** and **Subgroup lattices**. Select a subgroup or an order to highlight and count the subgroups of that order in every lattice. **Isomorphism types** toggles between names and generators. Each **Explore** link opens the group in the current view.
+Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Switch between **Cayley graphs**, **Cycle graphs** and **Subgroup lattices**. Select a subgroup or an order to highlight and count the subgroups of that order in every lattice. **Isomorphism types** toggles between names and generators. **Subgroup conjugacy classes** draws a dashed boundary around each class, including singletons. **Normal subgroups** adds green shading to singletons. Each **Explore** link opens the group in the current view.
+
+[Compare the five groups of order 12](https://visual-algebra.github.io/small-groups/#order12) and choose **Subgroup lattices**. The rows show orders 12, 6, 4, 3, 2 and 1 as in Chapter 5. Notice the gap at order 6 in A₄. Toggle **Subgroup conjugacy classes** and select order 4 to compare the Sylow 2-subgroups. All comparisons use the same height for subgroups of the same order within the comparison.
 
 [Compare twelve groups of order 32](https://visual-algebra.github.io/small-groups/#order32) or [just the seven abelian groups](https://visual-algebra.github.io/small-groups/#abelian32). Choose **Cycle graphs** and select order two. How many elements of order two does each group have? Which groups have the same count?
 
@@ -128,6 +130,8 @@ For development, open **index.html** directly. To serve the source as a static s
 ## Reading larger lattices
 
 Choose a box in **Conjugacy classes** to highlight its elements on the graphs. The lattice marks every distinct cyclic subgroup they generate in green and every distinct centralizer in purple. Both marks can appear on a single subgroup. Switch on **Individual element** to inspect one member. In D₄ the two reflections f and r²f generate different cyclic subgroups but share one centralizer. Press Escape or choose the selected class again to clear it.
+
+On the [S₄ lattice](https://visual-algebra.github.io/small-groups/#S4), turn on **Show normalizers** in the conjugacy classes panel. Select a 3-cycle. Each cyclic subgroup of order three is its own centralizer. Its normalizer is the copy of S₃ directly above it, marked with a blue underline. Choose **Individual element** to follow one such pair.
 
 The [C₄ × C₂² lattice](https://visual-algebra.github.io/small-groups/#C4xV4) fits all 27 subgroups into five levels, with long labels split over two lines.
 
