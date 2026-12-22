@@ -75,6 +75,7 @@ function smallType(xs,order){
   if(m===6)return 'D_3';
   if(m===9)return 'C_3^2';
   if(m===10)return 'D_5';
+  if(m===14)return 'D_7';
   if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
   if(m===12){
     if(!orders.includes(6))return 'A_4';

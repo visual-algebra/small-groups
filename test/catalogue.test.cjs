@@ -5,6 +5,9 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  C5xC5:[8,8,25,480],D13:[16,3,8,156],C9xC3:[10,10,27,108],C3x3:[28,28,27,11232],
+  Heis3:[19,7,11,432],C14xC2:[10,10,28,36],D14:[28,7,10,84],Dic14:[12,5,10,84],
+  D3xC5:[12,6,15,24],D5xC3:[16,6,12,40],D15:[28,5,9,120],
   D11:[14,3,7,110],C7rtC3:[10,3,5,42],C9rtC3:[10,7,11,54],C12xC2:[16,16,24,16],
   C6xV4:[32,32,24,336],D12:[34,9,9,48],C3rtC8:[10,7,12,24],C3rtD4:[30,9,9,24],
   Dic6xC2:[22,13,12,48],D4xC3:[20,12,15,16],Q8xC3:[12,12,15,48],D3xC4:[26,11,12,24],D3xV4:[54,21,12,144],
@@ -22,14 +25,18 @@ for(let n=1;n<=30;n++){
   const phi=Array.from({length:n},(_,i)=>i+1).filter(x=>divisors.every(d=>d===1||x%d!==0)).length;
   counts['C'+n]=[divisors.length,divisors.length,n,phi];
 }
-// Parse monomial entries as phases. The two groups over finite fields
-// instead use ordinary matrix multiplication modulo the field order.
+// Multiply over the indicated residue ring, or parse complex monomial entries as phases.
 function multiply(a,b,g){
   const d=Math.sqrt(a.length),n=g.root||4;
   const phase=v=>({'1':0,'−1':n/2,i:n/4,'−i':3*n/4,'ζ':1}[v]??Number(v.split('^')[1]));
   return a.map((_,i)=>{
     const row=Math.floor(i/d)*d,col=i%d;
-    if(g.key==='SL23'||g.key==='AGL15')return String((a[row]*b[col]+a[row+1]*b[col+2])%(g.key==='SL23'?3:5));
+    const modulus=g.modulus||({SL23:3,AGL15:5})[g.key];
+    if(modulus){
+      let sum=0;
+      for(let j=0;j<d;j++)sum+=a[row+j]*b[col+j*d];
+      return String(sum%modulus);
+    }
     for(let j=0;j<d;j++){
       const v=a[row+j],w=b[d*j+col];
       if(v==='0'||w==='0')continue;
@@ -180,8 +187,8 @@ test('every cyclic group in the Chapter 2 table is available',()=>{
   }
 });
 
-test('every group through order 24 is represented exactly once',()=>{
-  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5,2,2,1,15];
+test('every group through order 30 is represented exactly once',()=>{
+  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5,2,2,1,15,2,2,5,4,1,4];
   const core=[3,4,5,6].map(Algebra.dihedral).concat(Algebra.dicyclic(4),Algebra.dicyclic(6));
   for(const [index,count] of counts.entries()){
     const ids=[...core,...C.entries].filter(g=>g.size===index+1).map(g=>g.gap).sort((a,b)=>a-b);
@@ -291,8 +298,8 @@ test('each cyclic factor basis gives unique coordinates and a complete graph lay
   }
 });
 
-test('all five dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
-  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12'].map(C.create)]){
+test('all six dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
+  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12','Dic14'].map(C.create)]){
     const draw=D.forGroup(a),points=layout=>draw.layout({gens:a.gens,layout}).pts;
     const aligned=points('auto'),offset=points('offset'),cycles=points('octagon');
     const angle=([x,y])=>Math.atan2(196-y,x-270);
@@ -311,4 +318,37 @@ test('the four noncyclic order-20 lattices share the same order levels',()=>{
     const axes=['Dic10','AGL15','D10','C10xC2'].map(key=>geometry(C.create(key)).lattice(condensed).ys);
     for(const ys of axes)assert.deepEqual(ys,axes[0]);
   }
+});
+
+test('the Pauli presentation has a common central square and sixteen normal forms',()=>{
+  const a=C.create('DQ8'),[x,y,z]=a.gens;
+  const square=v=>a.mul(v,v);
+  assert.deepEqual(a.gens.map(square),[0,0,0]);
+  const minus=square(a.mul(x,y));
+  assert.equal(a.word(minus,'pauli'),'−I');
+  assert.equal(square(minus),0);
+  assert.ok(a.center.members.includes(minus));
+  assert.equal(square(a.mul(y,z)),minus);
+  assert.equal(square(a.mul(z,x)),minus);
+  // The common square permits swapping adjacent generators at the cost of one sign.
+  const forms=[minus,x,y,z].reduce((xs,g)=>xs.concat(xs.map(v=>a.mul(v,g))),[0]);
+  assert.equal(new Set(forms).size,16);
+});
+
+test('other product families give priority to a direct decomposition',()=>{
+  for(const {key,family} of C.entries.filter(e=>e.family.endsWith('products'))){
+    const a=C.create(key);
+    assert.ok(a.complements.length);
+    assert.equal(a.complements.some(([h,k])=>h.normal&&k.normal),family==='Other direct products',key);
+  }
+});
+
+test('Chapter 2 triples, signed matrices, and the cycle palette',()=>{
+  const a=C.create('Heis3'),[x,y]=a.gens;
+  assert.equal(a.mul(y,x),a.mul(a.mul(x,y),9));
+  assert.deepEqual(a.center.members,[0,9,18]);
+  for(const v of a.elements)assert.deepEqual(a.matrix(v,true),a.matrix(v).map(e=>e==='2'?'−1':e));
+  const g=C.create('SL23');
+  const svg=D.forGroup(g).cycle({notation:'words',gens:g.gens,mode:'elements'});
+  for(const color of ['#ff0000','#0000ff','#3cac13','#D287FF','#ff8000'])assert.ok(svg.includes(color));
 });

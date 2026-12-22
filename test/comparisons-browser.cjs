@@ -20,9 +20,38 @@ const {pathToFileURL}=require('node:url');
     };
     await p.goto(url);
     await click('menu-group');
-    assert.equal(await count('#popup [data-do^="group-"]'),81);
-    assert.equal(await count('#popup :last-child.comparison-list button'),9);
-    await click('compare20');
+    assert.equal(await count('#popup [data-do^="group-"]'),92);
+    assert.equal(await count('#popup :last-child.comparison-list button'),12);
+    await click('browse-order');
+    await click('order-16');
+    assert.equal(await count('[data-order="16"] .item'),14);
+    await click('order-27');
+    assert.equal(await count('[data-order="27"] .item'),5);
+    await click('browse-family');
+    assert.equal(await count('#popup [data-do^="group-"]'),92);
+    await click('order27');
+    const rowCounts=selector=>p.locator('#comparison article').evaluateAll((cards,sel)=>cards.map(card=>card.querySelectorAll(sel).length),selector);
+    assert.deepEqual(await rowCounts('.vertex'),[27,27,27,27,27]);
+    await click('trace-9');
+    assert.deepEqual(await rowCounts('.source'),[6,18,0,18,0]);
+    await click('compareview-cycle');
+    assert.deepEqual(await rowCounts('.source'),[6,18,0,18,0]);
+    await click('untrace');
+    await click('comparecenter');
+    assert.deepEqual(await rowCounts('.central'),[27,27,27,3,3]);
+    await checkWidth();
+    await click('compareview-lattice');
+    assert.deepEqual(await rowCounts('.subnode'),[4,10,28,10,19]);
+    await click('comparenormal');
+    assert.deepEqual(await rowCounts('.normal'),[4,10,28,7,7]);
+    await click('trace-9');
+    assert.deepEqual(await rowCounts('.source'),[1,4,13,4,4]);
+    await checkWidth();
+    await click('menu-comparisons');await click('order16');
+    assert.equal(await count('#comparison .vertex'),14*16);
+    await click('menu-comparisons');await click('polyhedra');
+    assert.deepEqual(await rowCounts('.vertex'),[12,24,24]);
+    await click('menu-comparisons');await click('compare20');
     assert.equal(new URL(p.url()).hash,'#compare20');
     await p.reload();
     assert.equal(await count('#comparison .vertex'),80);
@@ -37,7 +66,7 @@ const {pathToFileURL}=require('node:url');
     await checkWidth();
     for(const [id,total,counts] of [
       ['order8',40,[1,3,7,5,1]],['order12',60,[1,3,7,1,3]],['order18',90,[1,1,9,3,9]],
-      ['order20',100,[1,3,11,1,5]],['dicyclic',80,[1,1,1,1,1]]
+      ['order20',100,[1,3,11,1,5]],['dicyclic',108,[1,1,1,1,1,1]]
     ]){
       await click('menu-comparisons');await click(id);
       assert.equal(await count('#comparison .vertex'),total);
@@ -109,7 +138,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await p.locator('#layout').inputValue(),'factor');
     await click('done');
     assert.equal(await count('#left .vertex'),24);
-    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12']){
+    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14']){
       await group(key);
       await click('menu-gens');
       const positions=()=>p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
@@ -122,6 +151,15 @@ const {pathToFileURL}=require('node:url');
       }
       await click('done');
     }
+    await group('DQ8');
+    const pres=()=>p.locator('.presentation').textContent();
+    assert.match(await pres(),/⟨X,Y,Z.*\(XY\)4 = I⟩/);
+    await click('menu-notation');await click('labels-quat');
+    assert.match(await pres(),/⟨i,j,f/);
+    await click('menu-notation');await click('labels-pauli');
+    await click('menu-notation');await click('labels-matrix');
+    assert.match(await pres(),/⟨X,Y,Z/);
+    assert.match(await p.locator('#caption').textContent(),/XY = iZ.*YZ = iX.*ZX = iY/);
     await group('SL23');
     await click('menu-gens');
     const layouts=new Set();

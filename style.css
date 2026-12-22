@@ -862,7 +862,7 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[data-group=C3rtD3],[data-group=D3xC3],[data-group=S4],[data-group=A4xC2]) .axis text:first-child{font-size:23px}
 #right.full .scale-rail{width:60px}
 #right .lattice-zoom{overscroll-behavior:contain}
-#right.dense .subnode:not(.picked,.normal,.secondary,.preview,:hover,:focus-visible) .outline{fill:white}
+#right.dense .subnode:not(.picked,.normal,.secondary,.preview,.class-cyclic,.class-centralizer,:hover,:focus-visible) .outline{fill:white}
 #right.dense .subnode .interval+.outline{fill:none}
 
 .coset-controls,.coset-controls label{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
@@ -895,7 +895,40 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 
 
 @media(min-width:1180px){
-  body:is([data-group=S4],[data-group=A4xC2]):not(.expanded,.triple) #workspace{
+  body:is([data-group=S4],[data-group=A4xC2],[data-group=C4xV4],[data-group=D4xC2],[data-group=Heis3],[data-group=C3x3],[data-group=C6xV4]):not(.expanded,.triple) #workspace{
     grid-template-columns:minmax(510px,.84fr) minmax(0,1.16fr)
   }
 }
+
+.browse-picker{display:flex;gap:6px;position:sticky;top:-10px;background:white;padding:6px 0;border-bottom:1px solid var(--line);z-index:2}
+.browse-picker .view-option{flex:1;justify-content:center}
+.browse-picker .view-option[aria-pressed=true]{color:var(--forest);background:var(--mint);border-color:var(--green)}
+.pop-group .item{scroll-margin-block:64px 8px}
+
+#comparison .central .disc{fill:#e4b7ff;stroke:#8433ab;stroke-width:3}
+#comparison .central.source .disc{fill:#e4b7ff;stroke:#8433ab}
+#comparison .central.source .halo{stroke:#cf9215;stroke-width:4}
+#comparison .subnode.normal.source .outline{stroke:var(--green);stroke-width:3}
+@media(min-width:1091px){
+  #comparison .lattice-cards[style*="--cards:5"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #comparison .lattice-cards[style*="--cards:5"] .example-graph{aspect-ratio:1}
+}
+
+.class-element{align-self:stretch;justify-self:stretch;justify-content:center;width:100%;height:100%;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:inherit}
+.class-element:hover,.class-element:focus-visible{background:#ffffff66;outline:2px solid var(--forest);outline-offset:-3px}
+.class-element[aria-pressed=true]{background:var(--green);color:white;box-shadow:inset 0 0 0 2px #fff}
+#right .subnode.class-cyclic .outline{fill:var(--green);stroke:var(--green);stroke-width:2}
+#right .subnode.class-cyclic text{fill:white}
+#right .subnode.class-centralizer .outline{stroke:#9231cd;stroke-width:5;stroke-dasharray:none}
+#right .subnode.class-centralizer:not(.class-cyclic) .outline{fill:#f4e6ff}
+#right:is([data-group=C4xV4],[data-group=D4xC2],[data-group=Heis3],[data-group=C3x3],[data-group=C6xV4],[data-group=D3xV4]) .axis text{font-size:30px}
+#right:is([data-group=C4xV4],[data-group=D4xC2],[data-group=Heis3],[data-group=C3x3],[data-group=C6xV4],[data-group=D3xV4]) .axis text:first-child{font-size:22px}
+.class-key{display:inline-flex;gap:5px;align-items:center;margin:2px 4px}
+.class-key:before{content:"";display:inline-block;height:11px;width:15px;border-radius:50%;box-sizing:border-box}
+.cyclic-key:before{background:var(--green)}
+.commute-key:before{border:2px solid #9231cd;background:#f4e6ff}
+@media(max-width:550px){#left .tabs{gap:8px;padding-inline:10px}}
+
+.class-intro .switch{display:flex}
+#classes button.box[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--forest)}
+#classes button.box>span[data-member]{max-width:100%}

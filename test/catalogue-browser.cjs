@@ -12,7 +12,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const url=process.argv[2]||pathToFileURL('index.html').href;
   await p.goto(url);
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),81);
+  assert.equal(await count('#popup [data-do^="group-"]'),92);
   await click('compare16');
   assert.equal(new URL(p.url()).hash,'#compare16');
   await p.reload();
@@ -59,6 +59,23 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
     assert.equal(await count('.vertex'),a.size);
     assert.equal(await count('.subnode'),a.subgroups.length);
     assert.equal(await count('.class-blocks .box'),a.elementClasses.length);
+    assert.equal(await count('#classes [data-member]'),a.size);
+    const cls=a.elementClasses.find(c=>c.length>1)||[0],member=p.locator('#classes [data-member="'+cls[0]+'"]');
+    await member.click();
+    for(const [selector,groups] of [['.class-cyclic',cls.map(x=>a.generated([x]))],['.class-centralizer',cls.map(x=>a.centralizers[x])]]){
+      const actual=await p.locator('#right '+selector).evaluateAll(els=>els.map(el=>el.dataset.sub));
+      assert.deepEqual(actual.sort(),[...new Set(groups.map(h=>h.id))].sort(),key);
+    }
+    await member.click();
+    assert.equal(await count('.class-centralizer,.class-cyclic'),0);
+    if(key==='C4xV4'){
+      const coverage=await p.locator('#right .lattice').evaluate(el=>{
+        const panel=el.getBoundingClientRect(),r=el.querySelector('g').getBoundingClientRect();
+        return {height:r.height/panel.height,fit:r.left>=panel.left-1&&r.right<=panel.right+1};
+      });
+      assert.ok(coverage.fit&&coverage.height>.8);
+      assert.equal(await count('#right .lattice-zoom'),0);
+    }
     assert.equal(await count('.vertex .disc[fill="#dfe1e3"]'),a.size);
     if(key==='C2x4'){
       assert.equal(await count('.scale-rail .axis'),2);

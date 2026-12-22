@@ -176,7 +176,17 @@ const A=require('../algebra.js');
       assert.equal(new Set(fills).size,5);
       for(const c of A.elementClasses)assert.equal(new Set(c.map(x=>fills[x])).size,1);
     }
-    await p.locator('[data-box="1,3"]').click();await p.mouse.move(0,0);
+    await p.locator('#classes [data-box="4,6"]').press('Enter');
+    assert.equal(await count('#right .class-cyclic'),2);
+    assert.equal(await count('#right .class-centralizer'),1);
+    await click('individual');
+    assert.equal(await count('#right .class-cyclic'),1);
+    assert.equal(await count('[data-sub="f"].class-cyclic'),1);
+    assert.equal(await count('[data-sub="sides"].class-centralizer'),1);
+    await p.locator('#classes [data-member="6"]').click();
+    assert.equal(await count('[data-sub="r2f"].class-cyclic'),1);
+    await p.locator('#classes [data-member="1"]').click();await p.mouse.move(0,0);
+    assert.equal(await count('[data-sub="rot"].class-cyclic.class-centralizer'),1);
     assert.equal(await count('.vertex.box-active'),4);
     await p.keyboard.press('Escape');assert.equal(await count('.vertex.box-active'),0);
     await click('cyclecolors');

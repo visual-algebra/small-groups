@@ -2,11 +2,17 @@
 
 [Launch Small Groups Explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 81 examples, including every group up to order 24. The cyclic picker covers C₁ through C₃₀, following the order range in the Chapter 2 table. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 92 examples, one for every isomorphism type through order 30. The cyclic picker covers C₁ through C₃₀, following the order range in the Chapter 2 table. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+
+In the group menu, choose **By order** and a number from 1 to 30, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 
 ## Compare groups
 
 Open the group menu and scroll to **Compare**. Use the comparison menu to switch sets. Switch between **Cayley graphs**, **Cycle graphs** and **Subgroup lattices**. Select a subgroup or an order to highlight and count the subgroups of that order in every lattice. **Isomorphism types** toggles between names and generators. Each **Explore** link opens the group in the current view.
+
+[Compare the five groups of order 27](https://visual-algebra.github.io/small-groups/#order27). On **Cycle graphs**, look for two pairs of groups with identical cycle patterns. Try **Highlight centers** to distinguish the members of each pair. On **Subgroup lattices**, choose **Normal subgroups** and compare the subgroups of order nine.
+
+[Compare all 14 groups of order 16](https://visual-algebra.github.io/small-groups/#order16) or [explore the polyhedral Cayley graphs](https://visual-algebra.github.io/small-groups/#polyhedra) of A₄, S₄ and A₄ × C₂.
 
 [Compare all 15 groups of order 24](https://visual-algebra.github.io/small-groups/#order24). Try order 3 in the lattices. Which groups have a unique Sylow 3-subgroup? Compare with the counts of elements of order 3 on the cycle graphs.
 
@@ -14,7 +20,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the four actions of C₄ on C₅](https://visual-algebra.github.io/small-groups/#compare20). Start at b and multiply by a. The destinations are ab, a²b, a³b and a⁴b. Choose **Relabel the vertices** to align the red arrows. The actions with exponents 2 and 3 give isomorphic affine groups, with inverse choices of the order-four generator.
 
-Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [five dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
+Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [six dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
 
 [Compare the two flattened cubes](https://visual-algebra.github.io/small-groups/#compare24) for S₄ and A₄ × C₂. Four of the eight triangles reverse orientation. Trace one step from the same position on both cubes or choose **Permutations** to inspect the elements.
 
@@ -75,11 +81,22 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 | [Cube rotations](https://visual-algebra.github.io/small-groups/#S4) | S₄ | 24 | Follow ab four times around an octagonal face. |
 | [Direct product](https://visual-algebra.github.io/small-groups/#A4xC2) | A₄ × C₂ | 24 | Follow ab six times to return to the identity. |
 | [Binary tetrahedral group](https://visual-algebra.github.io/small-groups/#SL23) | SL₂(ℤ₃) ≅ 2T | 24 | Collapse the center to get A₄, then try the normal Q₈ subgroup. |
+| [Plane of order 25](https://visual-algebra.github.io/small-groups/#C5xC5) | C₅² | 25 | Select the six lines through the origin. |
+| [Tridecagon](https://visual-algebra.github.io/small-groups/#D13) | D₁₃ | 26 | Select the class of reflections. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C9xC3) | C₉ × C₃ | 27 | Find the common intersection of the three cyclic subgroups of order nine. |
+| [Ternary triples](https://visual-algebra.github.io/small-groups/#C3x3) | C₃³ | 27 | Compare the thirteen planes with the thirteen lines. |
+| [Heisenberg group](https://visual-algebra.github.io/small-groups/#Heis3) | Heis(ℤ₃) | 27 | Compare ab and ba using the upper triangular matrices in Chapter 2. |
 | [Modular group](https://visual-algebra.github.io/small-groups/#C9rtC3) | C₉ ⋊ C₃ | 27 | Compare the center with the commutator subgroup. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#C14xC2) | C₁₄ × C₂ | 28 | Choose cyclic factors of orders 7, 2 and 2. |
+| [Tetradecagon](https://visual-algebra.github.io/small-groups/#D14) | D₁₄ | 28 | Compare the two reflection classes. |
+| [Dicyclic group](https://visual-algebra.github.io/small-groups/#Dic14) | Dic₁₄ | 28 | Collapse the central involution to see D₇. |
+| [Pentadecagon](https://visual-algebra.github.io/small-groups/#D15) | D₁₅ | 30 | Compare the subgroups of orders six and ten. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#D5xC3) | D₅ × C₃ | 30 | Find the central group of order three. |
+| [Direct product](https://visual-algebra.github.io/small-groups/#D3xC5) | D₃ × C₅ | 30 | Find the central group of order five. |
 
 ## Graph layouts and cosets
 
-Open **Generators** and use **Layout**. The five dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
+Open **Generators** and use **Layout**. The six dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
 
 **Cyclic factors** appears whenever an abelian group has more than one decomposition into nontrivial cyclic factors, up to reordering. Each option selects generators of the specified orders. The original vertex labels stay attached to the same elements. In [C₃₀](https://visual-algebra.github.io/small-groups/#C30), try C₁₅ × C₂, C₁₀ × C₃, C₆ × C₅ or C₅ × C₃ × C₂.
 
@@ -93,6 +110,10 @@ For development, open **index.html** directly. To serve the source as a static s
 
 ## Reading larger lattices
 
+Choose a box in **Conjugacy classes** to highlight its elements on the graphs. The lattice marks every distinct cyclic subgroup they generate in green and every distinct centralizer in purple. Both marks can appear on a single subgroup. Switch on **Individual element** to inspect one member. In D₄ the two reflections f and r²f generate different cyclic subgroups but share one centralizer. Press Escape or choose the selected class again to clear it.
+
+The [C₄ × C₂² lattice](https://visual-algebra.github.io/small-groups/#C4xV4) fits all 27 subgroups into five levels, with long labels split over two lines.
+
 Hover over the center to see Z(G), its generators and its elements. **Subgroup conjugacy classes** outlines every class, including singletons. **Normal subgroups** independently gives the singletons dashed green outlines and pale green shading. With both switches on, each singleton keeps just one outline.
 
 Choose **Pop out** on wide lattices such as [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2) to open them separately. Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
@@ -103,11 +124,11 @@ For C₂⁴, expand the lattice or select **Pop out** to open [the full lattice]
 
 The default labels for V₄ are the rectangle symmetries e, h, v and hv. Switch to coordinates for ℤ₂². With additive labels, the lattice uses ℤₙ for cyclic factors, including those in a quotient.
 
-Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₃ ⋊ D₃, C₃ ⋊ D₄ and D₃ × C₂² use 4 × 4 block matrices. C₇ ⋊ C₃, C₉ ⋊ C₃, C₆ × C₂², Dic₆ × C₂, D₄ × C₃, Q₈ × C₃, D₃ × C₄, S₄, A₄ × C₂, D₃ × C₃, C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
+Choose **Matrices** in **Labels** to see a faithful representation on both graphs. C₂⁴ uses 4 × 4 diagonal sign matrices. C₃ ⋊ D₃, C₃ ⋊ D₄ and D₃ × C₂² use 4 × 4 block matrices. C₇ ⋊ C₃, Heis(ℤ₃), C₃³, D₅ × C₃, D₃ × C₅, C₆ × C₂², Dic₆ × C₂, D₄ × C₃, Q₈ × C₃, D₃ × C₄, S₄, A₄ × C₂, D₃ × C₃, C₂³, A₄, C₄ × C₂², C₄ ⋊ C₄, D₄ × C₂, Q₈ × C₂ and C₂² ⋊ C₄ use 3 × 3 matrices. The remaining groups use 2 × 2 matrices, including the affine model of C₉ ⋊ C₃ over ℤ₉. **Group properties** shows the generator matrices and a shortcut to the matrix labels. Hover over any matrix to identify the element. Subgroup and coset labels keep the selected word notation.
 
 For AGL₁(ℤ₅), the generators are r(x) = x + 1 and s(x) = 2x + 1 modulo five. In Chapter 2 notation a = r and b = s, so ab = ba³. For Dic₁₀ switch to the alternate generators a = r² and b = s to see ab = ba⁴. Both actions give semidirect products of C₅ by C₄. The book’s Dic₁₀ has order 20, which [GroupNames calls Dic₅](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/Dic5.html). The [affine group](https://people.maths.bris.ac.uk/~matyd/GroupNames/1/F5.html) also appears as F₅.
 
-For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The default generators are a = −u and b = ku as in Section 4.5. **Labels** and **Group properties** let you write matrix entries modulo three using either 0, 1, 2 or 0, 1, −1. The alternate generator preset uses the Chapter 2 pair −u and i. For DQ₈ the Pauli matrices give XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
+For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The default generators are a = −u and b = ku as in Section 4.5. **Labels** and **Group properties** let you write matrix entries modulo three using either 0, 1, 2 or 0, 1, −1. The alternate generator preset uses the Chapter 2 pair −u and i. In DQ₈ the presentation follows the selected labels. The Pauli generators are involutions whose pairwise products have the same square, −I. The matrix caption gives XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
 
 For Q₈ use ±1, ±i, ±j, ±k or generator words with r = i and s = j. For Dic₆ use words or quaternion labels with r = ζ₆ and s = j. Choose **Cycles of s** in the generator layout menu to arrange the elements in concentric 4-cycles. In both examples s² = −1. In the dihedral examples the optional rⁱsʲ notation uses s = f, so s² = 1.
 
