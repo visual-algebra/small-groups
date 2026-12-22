@@ -5,7 +5,7 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
-  C32:[6,6,32,16],C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
+  C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
   C4xC4xC2:[54,54,32,1536],C4xC2x3:[118,118,32,21504],C2x5:[374,374,32,9999360],
   D16:[36,8,11,128],SD16:[28,8,11,64],SA16:[14,12,20,32],DQ16:[46,20,14,64],Q32:[20,8,11,128],
   C5xC5:[8,8,25,480],D13:[16,3,8,156],C9xC3:[10,10,27,108],C3x3:[28,28,27,11232],
@@ -23,7 +23,7 @@ const counts={
   A4:[10,3,4,24],D8:[19,7,7,32],SD8:[15,7,7,16],SA8:[11,9,10,16],
   DQ8:[23,17,10,48],Q16:[11,7,7,32],C4rtC4:[15,11,10,32],SL23:[15,4,7,24]
 };
-for(let n=1;n<=30;n++){
+for(let n=1;n<=32;n++){
   const divisors=Array.from({length:n},(_,i)=>i+1).filter(x=>n%x===0);
   const phi=Array.from({length:n},(_,i)=>i+1).filter(x=>divisors.every(d=>d===1||x%d!==0)).length;
   counts['C'+n]=[divisors.length,divisors.length,n,phi];
@@ -185,16 +185,16 @@ test('all groups through order 12 have distinct SmallGroup IDs',()=>{
     assert.deepEqual(ids,Array.from({length:count},(_,j)=>j+1));
   });
 });
-test('every cyclic group in the Chapter 2 table is available',()=>{
-  for(let n=1;n<=30;n++){
+test('every cyclic group through order 32 is available',()=>{
+  for(let n=1;n<=32;n++){
     const g=C.create('C'+n);
     assert.equal(g.size,n);assert.equal(g.order(g.gens[0]),n);
     assert.equal(g.center.id,'G');
   }
 });
 
-test('every group through order 30 is represented exactly once',()=>{
-  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5,2,2,1,15,2,2,5,4,1,4];
+test('every group through order 31 is represented exactly once',()=>{
+  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5,2,2,1,15,2,2,5,4,1,4,1];
   const core=[3,4,5,6].map(Algebra.dihedral).concat(Algebra.dicyclic(4),Algebra.dicyclic(6));
   for(const [index,count] of counts.entries()){
     const ids=[...core,...C.entries].filter(g=>g.size===index+1).map(g=>g.gap).sort((a,b)=>a-b);

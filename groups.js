@@ -2,13 +2,11 @@
 const Catalogue=(()=>{
   const algebra=typeof module==='undefined'?Algebra:require('./algebra.js');
   const entries=[
-    // The cyclic examples run through the order bound of the Chapter 2 table.
-    ...Array.from({length:30},(_,i)=>{
+    ...Array.from({length:32},(_,i)=>{
       const n=i+1;
       const gap=n===30?4:[6,10,12,14,18,20,21,22,24,26,28].includes(n)?2:1;
       return ['C'+n,'C_'+n,n,gap,n===1?'Trivial group':'Cyclic group','Cyclic'];
     }),
-    ['C32','C_32',32,1,'Cyclic group','Cyclic'],
     ['C16xC2','C_16 × C_2',32,16,'Direct product','Abelian'],
     ['C8xC4','C_8 × C_4',32,3,'Direct product','Abelian'],
     ['C8xV4','C_8 × C_2^2',32,36,'Direct product','Abelian'],

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore 104 small groups from Visual Algebra with linked Cayley graphs, cycle graphs, matrix labels, multiplication tables and subgroup lattices.">
+  <meta name="description" content="Explore 105 small groups from Visual Algebra with linked Cayley graphs, cycle graphs, matrix labels, multiplication tables and subgroup lattices.">
   <title>Small Groups Explorer · Visual Algebra</title>
   <style>
 /* KaTeX fonts
@@ -722,13 +722,12 @@ body[data-n="4"]{--cells:9}
 .matrix-grid::after{left:auto;right:0;transform:rotate(180deg)}
 .matrix-grid .math{font-size:1em}
 
-.catalogue-menu,.quick-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.catalogue-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 #popup.pop-group{width:min(650px,96vw)}
 .catalogue-menu .item{padding:7px 10px;font-size:13px;gap:3px}
 .catalogue-menu .item>span{flex:1}
 .catalogue-menu .item small{display:inline;float:right;margin-left:6px;line-height:1.6}
-.catalogue-menu h3,.quick-examples h3{border-bottom:1px solid var(--line)}
-.quick-examples h3{grid-column:1/-1}
+.catalogue-menu h3{border-bottom:1px solid var(--line)}
 .matrix-grid{grid-template-columns:repeat(var(--dim,2),1.28em)}
 .images>div{grid-template-columns:repeat(var(--arity),minmax(0,1fr)) 48px}
 .catalogue .presentation{white-space:normal;line-height:1.5;min-width:0}
@@ -766,7 +765,7 @@ body[data-n="4"]{--cells:9}
 .catalogue .gen-grid .math{font-size:15px}
 @media(max-width:1190px){.catalogue .presentation{display:none}}
 @media(max-width:670px){
-  .catalogue-menu,.quick-examples{grid-template-columns:1fr}
+  .catalogue-menu{grid-template-columns:1fr}
   .catalogue .group-title{font-size:clamp(14px,4.3vw,23px);gap:6px}
   .catalogue .group-title .math{font-size:1.15em}
   .catalogue .images>div .math{font-size:11px}
@@ -1349,13 +1348,11 @@ if (typeof module !== 'undefined') module.exports = Algebra;
 const Catalogue=(()=>{
   const algebra=typeof module==='undefined'?Algebra:require('./algebra.js');
   const entries=[
-    // The cyclic examples run through the order bound of the Chapter 2 table.
-    ...Array.from({length:30},(_,i)=>{
+    ...Array.from({length:32},(_,i)=>{
       const n=i+1;
       const gap=n===30?4:[6,10,12,14,18,20,21,22,24,26,28].includes(n)?2:1;
       return ['C'+n,'C_'+n,n,gap,n===1?'Trivial group':'Cyclic group','Cyclic'];
     }),
-    ['C32','C_32',32,1,'Cyclic group','Cyclic'],
     ['C16xC2','C_16 × C_2',32,16,'Direct product','Abelian'],
     ['C8xC4','C_8 × C_4',32,3,'Direct product','Abelian'],
     ['C8xV4','C_8 × C_2^2',32,36,'Direct product','Abelian'],
@@ -3930,11 +3927,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
         `</div><h3>Order ${browseOrder} · ${list.length} group${list.length===1?'':'s'}</h3><div class="catalogue-menu" data-order="${browseOrder}">${cards(list)}</div>`:cyclic+
         '<div class="catalogue-menu"><div>'+section('Abelian')+section('Dihedral groups')+'</div><div>'+
         section('Dicyclic groups')+section('Other named groups')+section('Other direct products')+section('Other semidirect products')+'</div></div>';
-      return mode+groups+
-        (A.dic||A.custom?'':'<div class="quick-examples"><h3>Explore '+m(G)+'</h3>'+options([
-          ['preset-square','Rotation and reflection'],['preset-pair','Two reflections '+m('s, t')],
-          ['preset-normal','Normalizer of '+m('⟨f⟩')],['preset-quotient','Quotient by '+m(N(A.derived))]
-        ])+'</div>')+'<h3>Compare</h3>'+compareList();
+      return mode+groups+'<h3>Compare</h3>'+compareList();
     }
     if(key==='notation'){
       const graph=s.view==='graph'||s.view==='cycle';
@@ -4035,7 +4028,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
   }
   function properties(){
     const pair=(label,val)=>`<div><span>${label}</span><div>${val}</div></div>`;
-    const sylow=[2,3,5,7,11,13,17,19,23,29].filter(p=>size%p===0).map(p=>{
+    const sylow=[2,3,5,7,11,13,17,19,23,29,31].filter(p=>size%p===0).map(p=>{
       let power=p;
       while(size%(power*p)===0)power*=p;
       const groups=A.subgroups.filter(h=>h.members.length===power);
@@ -4345,8 +4338,6 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
       const triple=s.triple;
       s=fresh();
       if(action==='preset')s.triple=triple;
-      if(v==='pair'){s.gens=[n,size-1];s.notation='st'}
-      if(v==='normal')select('f','normalizer');
       if(v==='quotient'){s.normal=true;select(A.derived.id,'quotient');s.collapsed=true}
       const full=document.querySelector('.full');
       if(full)expand(full.id);

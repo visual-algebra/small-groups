@@ -556,11 +556,7 @@
         `</div><h3>Order ${browseOrder} · ${list.length} group${list.length===1?'':'s'}</h3><div class="catalogue-menu" data-order="${browseOrder}">${cards(list)}</div>`:cyclic+
         '<div class="catalogue-menu"><div>'+section('Abelian')+section('Dihedral groups')+'</div><div>'+
         section('Dicyclic groups')+section('Other named groups')+section('Other direct products')+section('Other semidirect products')+'</div></div>';
-      return mode+groups+
-        (A.dic||A.custom?'':'<div class="quick-examples"><h3>Explore '+m(G)+'</h3>'+options([
-          ['preset-square','Rotation and reflection'],['preset-pair','Two reflections '+m('s, t')],
-          ['preset-normal','Normalizer of '+m('⟨f⟩')],['preset-quotient','Quotient by '+m(N(A.derived))]
-        ])+'</div>')+'<h3>Compare</h3>'+compareList();
+      return mode+groups+'<h3>Compare</h3>'+compareList();
     }
     if(key==='notation'){
       const graph=s.view==='graph'||s.view==='cycle';
@@ -661,7 +657,7 @@
   }
   function properties(){
     const pair=(label,val)=>`<div><span>${label}</span><div>${val}</div></div>`;
-    const sylow=[2,3,5,7,11,13,17,19,23,29].filter(p=>size%p===0).map(p=>{
+    const sylow=[2,3,5,7,11,13,17,19,23,29,31].filter(p=>size%p===0).map(p=>{
       let power=p;
       while(size%(power*p)===0)power*=p;
       const groups=A.subgroups.filter(h=>h.members.length===power);
@@ -971,8 +967,6 @@
       const triple=s.triple;
       s=fresh();
       if(action==='preset')s.triple=triple;
-      if(v==='pair'){s.gens=[n,size-1];s.notation='st'}
-      if(v==='normal')select('f','normalizer');
       if(v==='quotient'){s.normal=true;select(A.derived.id,'quotient');s.collapsed=true}
       const full=document.querySelector('.full');
       if(full)expand(full.id);

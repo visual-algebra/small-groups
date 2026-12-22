@@ -12,7 +12,10 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const url=process.argv[2]||pathToFileURL('index.html').href;
   await p.goto(url);
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),104);
+  assert.equal(await count('#popup [data-do^="group-"]'),105);
+  assert.equal(await count('#popup [data-do^="preset-"]'),0);
+  assert.deepEqual(await p.locator('#popup .cyclic-grid button').evaluateAll(xs=>xs.map(x=>x.dataset.do)),
+    Array.from({length:32},(_,i)=>'group-C'+(i+1)));
   await click('compare16');
   assert.equal(new URL(p.url()).hash,'#compare16');
   await p.reload();
@@ -116,6 +119,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
       await click('autos-200');
       assert.match(await p.locator('.auto-pages').textContent(),/201–400 of 20160/);
     }
+    if(key==='C31')assert.match(await p.locator('#dialog').textContent(),/Sylow 31-subgroups/);
     if(key==='C2x5'){
       await p.locator('.autos summary').click();
       await p.fill('.auto-jump input','49997');

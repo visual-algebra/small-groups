@@ -691,13 +691,12 @@ body[data-n="4"]{--cells:9}
 .matrix-grid::after{left:auto;right:0;transform:rotate(180deg)}
 .matrix-grid .math{font-size:1em}
 
-.catalogue-menu,.quick-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+.catalogue-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 #popup.pop-group{width:min(650px,96vw)}
 .catalogue-menu .item{padding:7px 10px;font-size:13px;gap:3px}
 .catalogue-menu .item>span{flex:1}
 .catalogue-menu .item small{display:inline;float:right;margin-left:6px;line-height:1.6}
-.catalogue-menu h3,.quick-examples h3{border-bottom:1px solid var(--line)}
-.quick-examples h3{grid-column:1/-1}
+.catalogue-menu h3{border-bottom:1px solid var(--line)}
 .matrix-grid{grid-template-columns:repeat(var(--dim,2),1.28em)}
 .images>div{grid-template-columns:repeat(var(--arity),minmax(0,1fr)) 48px}
 .catalogue .presentation{white-space:normal;line-height:1.5;min-width:0}
@@ -735,7 +734,7 @@ body[data-n="4"]{--cells:9}
 .catalogue .gen-grid .math{font-size:15px}
 @media(max-width:1190px){.catalogue .presentation{display:none}}
 @media(max-width:670px){
-  .catalogue-menu,.quick-examples{grid-template-columns:1fr}
+  .catalogue-menu{grid-template-columns:1fr}
   .catalogue .group-title{font-size:clamp(14px,4.3vw,23px);gap:6px}
   .catalogue .group-title .math{font-size:1.15em}
   .catalogue .images>div .math{font-size:11px}
