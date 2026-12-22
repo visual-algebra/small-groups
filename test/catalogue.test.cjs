@@ -5,6 +5,9 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  D11:[14,3,7,110],C7rtC3:[10,3,5,42],C9rtC3:[10,7,11,54],C12xC2:[16,16,24,16],
+  C6xV4:[32,32,24,336],D12:[34,9,9,48],C3rtC8:[10,7,12,24],C3rtD4:[30,9,9,24],
+  Dic6xC2:[22,13,12,48],D4xC3:[20,12,15,16],Q8xC3:[12,12,15,48],D3xC4:[26,11,12,24],D3xV4:[54,21,12,144],
   C6xC3:[12,12,18,48],C10xC2:[10,10,20,24],D7:[10,3,5,42],D9:[16,4,6,54],D10:[22,7,8,40],
   D3xC3:[14,6,9,12],C3rtD3:[28,7,6,432],Dic12:[18,9,9,48],S4:[30,4,5,24],A4xC2:[26,6,8,24],
   V4:[5,5,4,6],C3xC3:[6,6,9,48],C6xC2:[10,10,12,12],Dic10:[10,5,8,40],AGL15:[14,4,5,20],
@@ -177,8 +180,8 @@ test('every cyclic group in the Chapter 2 table is available',()=>{
   }
 });
 
-test('every group through order 20 is represented exactly once',()=>{
-  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5];
+test('every group through order 24 is represented exactly once',()=>{
+  const counts=[1,1,1,2,1,2,1,5,2,2,1,5,1,2,1,14,1,5,1,5,2,2,1,15];
   const core=[3,4,5,6].map(Algebra.dihedral).concat(Algebra.dicyclic(4),Algebra.dicyclic(6));
   for(const [index,count] of counts.entries()){
     const ids=[...core,...C.entries].filter(g=>g.size===index+1).map(g=>g.gap).sort((a,b)=>a-b);
@@ -249,5 +252,63 @@ test('all class blocks tile their rectangles and all subgroup classes are outlin
     }
     const pts=geometry(g,(i,n,r)=>[r*Math.cos(2*i*Math.PI/n),r*Math.sin(2*i*Math.PI/n)]).cycles().pts;
     assert.equal(new Set(pts.map(String)).size,g.size,key);
+  }
+});
+
+test('additive lattice labels and the rectangle convention for the Klein four-group',()=>{
+  const klein=C.create('V4'),d=D.forGroup(klein);
+  assert.deepEqual(klein.elements.map(x=>klein.word(x,'letters')),['e','h','v','hv']);
+  assert.equal(klein.presentation,'V_4 ≅ C_2^2 ≅ ℤ_2^2');
+  assert.equal(d.name(klein.byId.G,{notation:'coords'}),'ℤ_2^2');
+  for(const {key} of C.entries){
+    const a=C.create(key),draw=D.forGroup(a);
+    for(const notation of Object.keys(a.notation).filter(t=>['coords','add','binary'].includes(t))){
+      for(const h of a.subgroups){
+        const type=draw.typeLabel(h.type,{notation});
+        assert.match(type,/ℤ_/,key);
+        assert.doesNotMatch(type,/C_|V_4/,key);
+        if(h.normal)assert.doesNotMatch(draw.typeLabel(a.quotient(h).type,{notation}),/C_|V_4/,key);
+      }
+    }
+  }
+});
+
+test('each cyclic factor basis gives unique coordinates and a complete graph layout',()=>{
+  assert.deepEqual(C.bases(C.create('C12xC2')).map(b=>b.orders),[[12,2],[6,4],[4,3,2]]);
+  assert.equal(C.bases(C.create('C30')).length,5);
+  for(const {key} of C.entries){
+    const a=C.create(key),draw=D.forGroup(a);
+    for(const {orders,gens} of C.bases(a)){
+      assert.deepEqual(gens.map(a.order),orders,key);
+      assert.equal(orders.reduce((x,y)=>x*y),a.size,key);
+      assert.equal(a.generated(gens).id,'G',key);
+      for(const layout of ['rows','layers','factor']){
+        const {pts}=draw.layout({gens,layout});
+        assert.equal(new Set(pts.map(String)).size,a.size,key);
+        assert.ok(pts.flat().every(Number.isFinite),key);
+      }
+    }
+  }
+});
+
+test('all five dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
+  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12'].map(C.create)]){
+    const draw=D.forGroup(a),points=layout=>draw.layout({gens:a.gens,layout}).pts;
+    const aligned=points('auto'),offset=points('offset'),cycles=points('octagon');
+    const angle=([x,y])=>Math.atan2(196-y,x-270);
+    const radius=([x,y])=>Math.hypot(x-270,y-196);
+    for(let i=0;i<a.n;i++){
+      assert.ok(Math.abs(angle(aligned[i])-angle(aligned[i+a.n]))<1e-10);
+      assert.ok(Math.abs(Math.sin(angle(offset[i+a.n])-angle(offset[i]))-1)<1e-10);
+      assert.equal(radius(cycles[i]),radius(cycles[a.mul(i,a.n)]));
+    }
+    for(const pts of [aligned,offset,cycles])assert.equal(new Set(pts.map(String)).size,a.size);
+  }
+});
+
+test('the four noncyclic order-20 lattices share the same order levels',()=>{
+  for(const condensed of [false,true]){
+    const axes=['Dic10','AGL15','D10','C10xC2'].map(key=>geometry(C.create(key)).lattice(condensed).ys);
+    for(const ys of axes)assert.deepEqual(ys,axes[0]);
   }
 });

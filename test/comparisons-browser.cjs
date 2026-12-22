@@ -20,8 +20,8 @@ const {pathToFileURL}=require('node:url');
     };
     await p.goto(url);
     await click('menu-group');
-    assert.equal(await count('#popup [data-do^="group-"]'),68);
-    assert.equal(await count('#popup :last-child.comparison-list button'),8);
+    assert.equal(await count('#popup [data-do^="group-"]'),81);
+    assert.equal(await count('#popup :last-child.comparison-list button'),9);
     await click('compare20');
     assert.equal(new URL(p.url()).hash,'#compare20');
     await p.reload();
@@ -44,11 +44,23 @@ const {pathToFileURL}=require('node:url');
       await click('trace-2');
       const highlighted=()=>p.locator('.four-graphs article').evaluateAll(els=>els.map(el=>el.querySelectorAll('.source').length));
       assert.deepEqual(await highlighted(),counts);
-      await click('abstract');
+      await click('compareview-cycle');
       assert.deepEqual(await highlighted(),counts);
       assert.equal(await count('#comparison .vertex'),total);
+      await click('compareview-lattice');
+      await click('trace-2');
+      assert.deepEqual(await highlighted(),counts);
+      await click('comparetypes');
+      assert.deepEqual(await highlighted(),counts);
       await checkWidth();
     }
+    await click('menu-comparisons');await click('order24');
+    assert.equal(await count('#comparison .vertex'),15*24);
+    await click('compareview-lattice');
+    assert.equal(await count('#comparison .lattice'),15);
+    await p.locator('#comparison .subnode[data-do="trace-3"]').first().click();
+    assert.equal(await count('#comparison .lattice:has(.subnode.source)'),15);
+    await checkWidth();
     await click('menu-comparisons');await click('compare24');
     assert.equal(await count('#comparison .vertex'),48);
     await click('trace-0');
@@ -86,7 +98,78 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('.lattice-zoom'),1);
     await click('menu-group');await click('group-SA8');
     assert.equal(await count('.class-blocks .boxes .box'),10);
+    const group=async key=>{await click('menu-group');await click('group-'+key)};
+    await group('V4');
+    assert.deepEqual(await p.locator('#left .vertex text').allTextContents(),['e','h','v','hv']);
+    await click('menu-notation');await click('labels-coords');
+    await click('menu-types');await click('type-iso');
+    assert.equal(await count('#right .subnode:has-text("ℤ")'),5);
+    await group('C12xC2');
+    await click('menu-gens');await click('basis-1');
+    assert.equal(await p.locator('#layout').inputValue(),'factor');
+    await click('done');
+    assert.equal(await count('#left .vertex'),24);
+    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12']){
+      await group(key);
+      await click('menu-gens');
+      const positions=()=>p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
+      const initial=await positions();
+      for(const shape of ['offset','octagon']){
+        await p.selectOption('#layout',shape);
+        const pts=await positions();
+        assert.equal(new Set(pts).size,initial.length);
+        assert.notDeepEqual(pts,initial);
+      }
+      await click('done');
+    }
+    await group('SL23');
+    await click('menu-gens');
+    const layouts=new Set();
+    for(const shape of ['hexagons','matrix','quaternion']){
+      await p.selectOption('#layout',shape);
+      const sites=await p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
+      assert.equal(new Set(sites).size,24);
+      layouts.add(sites.join());
+    }
+    assert.equal(layouts.size,3);
+    await click('done');
+    for(const key of ['S4','A4xC2']){
+      await group(key);
+      for(const width of [1180,1200,1260,1360]){
+        await p.setViewportSize({width,height:810});
+        assert.ok(await p.locator('#left .options').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        assert.ok(await p.locator('#right .subnode text').evaluateAll(texts=>
+          texts.every(text=>text.getBoundingClientRect().height>=9)));
+      }
+      const [lattice]=await Promise.all([p.context().waitForEvent('page'),p.locator('.popout').click()]);
+      await lattice.waitForSelector('#right.full .subnode');
+      assert.equal(await lattice.locator('#right .subnode').count(),key==='S4'?30:26);
+      await lattice.close();
+    }
+    await group('V4rtC4');
+    await p.locator('#right [data-sub="h15"]').click();
+    await click('mode-quotient');
+    assert.equal(await count('#left .quotient-node'),8);
+    const coset=p.locator('#left [data-coset="0"]'),radius=()=>coset.locator('circle').getAttribute('r');
+    const point=()=>coset.evaluate(el=>{const m=el.transform.baseVal[0].matrix;return [m.e,m.f]});
+    const start=await point();
+    assert.equal(await radius(),'22');
+    await p.locator('#coset-size').press('Home');
+    assert.equal(await radius(),'11');
+    const box=await coset.locator('circle').boundingBox();
+    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await p.mouse.down();
+    await p.mouse.move(box.x+box.width/2-35,box.y+box.height/2+25,{steps:5});
+    await p.mouse.up();
+    const moved=await point();
+    assert.ok(moved[0]<start[0]-15 && moved[1]>start[1]+10);
+    await coset.press('ArrowRight');
+    assert.equal((await point())[0],moved[0]+5);
+    await click('recenter');
+    assert.deepEqual(await point(),start);
+    assert.equal(await radius(),'22');
+    await checkWidth();
     assert.deepEqual(errors,[]);
-    console.log('Comparison menu, action traces, cycle graphs, stacked scripts, lattice pop-out and singleton outlines passed on',url);
+    console.log('Comparisons, alternate layouts, additive labels, lattice pop-out, coset dragging and resizing passed on',url);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

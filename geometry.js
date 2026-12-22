@@ -6,11 +6,6 @@ function groupGeometry(A,polar){
     for(let x=mul(start,g);x!==start;x=mul(x,g))points.push(x);
     return points;
   };
-  const rings=g=>{
-    const result=[];
-    for(const x of elements)if(!result.flat().includes(x))result.push(ring(x,g));
-    return result;
-  };
   const point=(angle,r,cx=270,cy=196)=>[cx+r*Math.cos(angle),cy-r*Math.sin(angle)];
   function tetra(multiply=mul,a=4,x=1,identity=0){
     // Four triangular faces of a truncated tetrahedron. The edge labeled x
@@ -59,9 +54,48 @@ function groupGeometry(A,polar){
   }
   function cayley(s){
     const pts=[];
+    if(s.layout==='rows'||s.layout==='layers'||s.layout==='factor'){
+      const g=s.gens.find(x=>x)||gens[0];
+      // Order the cosets by the other generators. A product basis gives
+      // one row for each tuple of the complementary coordinates.
+      const reps=[0],covered=new Set(ring(0,g));
+      for(const v of [...s.gens,...elements]){
+        if(covered.has(v))continue;
+        const starts=reps.slice();
+        for(const z of ring(0,v).slice(1))for(const u of starts){
+          const w=mul(u,z);
+          if(!covered.has(w)){reps.push(w);ring(w,g).forEach(x=>covered.add(x))}
+        }
+      }
+      const width=A.order(g),height=reps.length;
+      const layers=s.layout==='layers'||(s.layout==='factor'&&width>=5);
+      reps.forEach((u,j)=>ring(u,g).forEach((x,i)=>{
+        pts[x]=layers?polar(i,width,Math.max(82,width*13)+86*(height-j-1)):
+          [270+94*(i-(width-1)/2),196+94*(j-(height-1)/2)];
+      }));
+      return {pts,grid:!layers,layers};
+    }
     if(s.layout==='circle'||geometry==='circle')return {pts:elements.map(i=>polar(i,size,Math.max(114,size*12)))};
     if(key==='V4')return {pts:elements.map(x=>polar([0,1,3,2][x]+.5,4,170))};
     if(geometry==='truncated')return truncatedCube();
+    if(geometry==='metacyclic'){
+      const n=A.kernel;
+      return {pts:elements.map(x=>n===3?polar(x/3|0,8,277-(x%3)*86):
+        polar(x%n,n,Math.max(98,n*13)+86*(2-(x/n|0))))};
+    }
+    if(geometry==='squareAction'){
+      return {pts:elements.map(x=>polar((x/3|0)%4+.5,4,90+94*((x%3)+(x>=12?3:0))))};
+    }
+    if(geometry==='hexPrism')return {pts:elements.map(x=>polar(x%6,6,90+86*[0,1,3,2][x/6|0]))};
+    if(geometry==='direct24'){
+      const n=A.baseSize/2;
+      return {pts:elements.map(x=>{
+        const j=x/A.baseSize|0,flip=x%A.baseSize>=n;
+        const angle=2*Math.PI*(x%n+.25*n)/n;
+        const [cx,cy]=point(Math.PI/2+2*Math.PI*j/(size/A.baseSize),n===3?205:n===4?242:192);
+        return point(angle,flip?66:139,cx,cy);
+      })};
+    }
     if(geometry==='action20'){
       return {pts:elements.map(x=>{
         const row=x/5|0, col=s.relabel?x%5*A.k**(4-row)%5:x%5;
@@ -76,18 +110,15 @@ function groupGeometry(A,polar){
         return [270+(x%3-1)*132+shift,196+((x/3|0)%3-1)*132+shift];
       })};
     }
-    if(key==='Dic12')return {pts:elements.map(x=>polar(x%12+(x<12?0:3),12,x<12?280:154))};
+
     if(key==='AGL15'){
       // One pentagon for each coset of the translations. The step by r
       // doubles from one pentagon to the next. The s edges join equal i.
       return {pts:elements.map(x=>polar(x%5+.25,5,329-82*(x/5|0)))};
     }
-    if(key==='Dic10'){
-      if(s.gens.includes(2)&&!s.gens.includes(1)){
-        for(let i=0;i<5;i++)ring(i*2,10).forEach((x,j)=>pts[x]=polar(i+.25,5,329-82*j));
-        return {pts};
-      }
-      return {pts:elements.map(x=>polar(x%10+(x<10?0:2.5),10,x<10?249:129))};
+    if(key==='Dic10'&&s.layout==='pentagons'){
+      for(let i=0;i<5;i++)ring(i*2,10).forEach((x,j)=>pts[x]=polar(i+.25,5,329-82*j));
+      return {pts};
     }
     if(geometry==='tetra')return {pts:tetra()};
     if(key==='C3xC3')return {pts:elements.map(x=>[124+146*(x%3),50+146*(x/3|0)])};
@@ -116,7 +147,17 @@ function groupGeometry(A,polar){
       return {pts};
     }
     if(geometry==='binary'){
-      if(!s.gens.includes(A.alternate[1])){
+      if(s.layout==='quaternion'){
+        // Each block of eight is a coset of the normal quaternion subgroup.
+        const q=A.derived.members;
+        const a=gens[0],seeds=[0,a,mul(a,a)];
+        for(let j=0;j<3;j++){
+          const c=point(Math.PI/2+j*2*Math.PI/3,222);
+          q.forEach((x,i)=>pts[mul(x,seeds[j])]=point((i+.5)*Math.PI/4,119,...c));
+        }
+        return {pts};
+      }
+      if(s.layout==='hexagons'||(s.layout!=='matrix'&&!s.gens.includes(A.alternate[1]))){
         // Left multiplication by a preserves every right Cayley edge.
         // Place each orbit on a regular hexagon so both colors repeat
         // after a sixth of a turn. The outside cycle is ⟨a⟩.
@@ -149,12 +190,8 @@ function groupGeometry(A,polar){
       for(let j=0;j<size;j++){pts[x]=polar(j,size,size*13);x=mul(x,s.gens[j%2])}
       return {pts};
     }
-    if(key==='Q16'&&s.layout==='inner'){
-      rings(8).forEach((row,i)=>row.forEach((x,j)=>pts[x]=polar(j,4,300-i*76)));
-      return {pts};
-    }
     const n=size/2;
-    return {pts:elements.map(x=>polar(x%n,n,n===4?(x<n?160:75):n>=9?(x<n?241:132):(x<n?194:101)))};
+    return {pts:elements.map(x=>polar(x%n,n,n===4?(x<n?160:75):n>=9?(x<n?255:Math.max(n*13,132)):(x<n?194:101)))};
   }
   function cycles(){
     const paths=A.maximalCycles.map(h=>{
@@ -164,7 +201,43 @@ function groupGeometry(A,polar){
     });
     const pts=[];
     if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,Math.max(114,size*12)))};
-    if(key==='V4'){
+    if(key==='C7rtC3'){
+      ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+i*2*Math.PI/7,139,270,380));
+      paths.slice(1).forEach((p,j)=>p.slice(1).forEach((v,i)=>pts[v]=point(.25+(j*2+i)*.205,342,...pts[0])));
+    }else if(['C9rtC3','C12xC2','C6xV4','C3rtC8','D4xC3','Q8xC3','D3xV4','C3rtD4','Dic6xC2','D3xC4'].includes(key)){
+      // Each long cycle visits a shared cyclic subgroup at regular
+      // intervals. Place its intervening vertices on a distinct arc.
+      const shared=({C9rtC3:3,C12xC2:3,C6xV4:3,C3rtC8:4,D4xC3:3,Q8xC3:6,D3xV4:3,C3rtD4:3,Dic6xC2:3,D3xC4:2})[key];
+      const first=paths[0],hubs=first.filter((_,i)=>i%(first.length/shared)===0);
+      const main=paths.filter(p=>hubs.every(x=>p.includes(x)));
+      const radius=Math.max(263,main.length*64);
+      const at=(i,r)=>point(Math.PI/2+2*Math.PI*i/shared,r);
+      hubs.forEach((x,i)=>pts[x]=at(i,radius));
+      main.forEach((p,j)=>{
+        const stride=p.length/shared;
+        for(let i=0;i<p.length;i+=stride){
+          const from=hubs.indexOf(p[i]),to=hubs.indexOf(p[(i+stride)%p.length]);
+          let step=(to-from+shared)%shared;
+          if(step>shared/2)step-=shared;
+          for(let t=1;t<stride;t++)pts[p[i+t]]=at(from+step*t/stride,
+            (key==='D3xC4'?[372,92,172,252]:key==='C3rtC8'?[398,108,211,314]:[])[j]??((first.length===12?164:109)+j*87));
+        }
+      });
+      // In the involutory extensions extra four-cycles share one
+      // antipode. The remaining petals only meet at the identity.
+      const fours=paths.filter(p=>p.length===4&&!main.includes(p));
+      if(fours.length){
+        const middle=fours[0][2],top=pts[0][1];
+        pts[middle]=[270,top-324];
+        fours.flatMap(p=>[p[1],p[3]]).forEach((x,i)=>pts[x]=[270+(i-fours.length+.5)*75,top-162]);
+      }
+      const petals=paths.filter(p=>p.length<=3);
+      const tips=petals.flatMap(p=>p.slice(1));
+      tips.forEach((x,i)=>{
+        if(fours.length)pts[x]=[270+(i<3?-1:1)*(182+(i%3)*80),pts[0][1]-49];
+        else pts[x]=point(.2+(Math.PI-.4)*i/(tips.length-1),Math.max(294,tips.length*30),...pts[0]);
+      });
+    }else if(key==='V4'){
       pts[0]=[270,196];
       for(let i=1;i<4;i++)pts[i]=polar(i+.75,3,146);
     }else if(key==='C6xC2'||key==='C10xC2'||key==='D3xC3'){
@@ -175,7 +248,7 @@ function groupGeometry(A,polar){
       hubs.forEach((x,i)=>pts[x]=polar(i+n/8,n/2,232*scale));
       paths.forEach((cycle,j)=>cycle.forEach((v,i)=>{
         if(cycle.length===3){
-          if(i)pts[v]=point(Math.PI/2+(j-4)*.94+(i-1.5)*.57,149,...pts[0]);
+          if(i)pts[v]=point(Math.PI/2+(j-4)*.98+(i-1.5)*.52,164,...pts[0]);
         }else if(i%2){
           const u=hubs.indexOf(cycle[i-1]),w=hubs.indexOf(cycle[(i+1)%n]);
           const midpoint=Math.abs(u-w)>1?n-1:u+w;
@@ -307,17 +380,17 @@ function groupGeometry(A,polar){
     const columns={
       D7:[[0],[-4],[-2.1,-1.1,-.1,.9,1.9,2.9,3.9],[0]],
       D9:[[0],[-5.2],[-2.5,.5,3.5],[-5.2],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-3.3]],
-      D10:[[-2.2],[-3.3,-1.7,-.5],[-6.8],[1.2,2.25,3.3,4.35,5.4],[-5,-4,-3,-2,-1,0,1.2,2.25,3.3,4.35,5.4],[-4.8]],
+      D10:[[0],[-4.1,-3.04,4.1],[-5.25],[-2,-1,0,1,2],[-5.4,-4.4,-3.4,-2,-1,0,1,2,3,4,5],[-.66]],
       Dic12:[[-1.5],[-3.1,-1.75,-.4],[1,2.4,3.8],[-6.3],[-3.2,-2.1,-1,0,1,2.4,3.8],[-6.3],[0],[-1]],
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
-      D3xC3:[[-1],[-4.3],[.2,1.4,2.6,3.8],[-2.1,-1,-4.3,-3.2],[.2,1.4,2.6],[0]],
+      D3xC3:[[-1],[-4.3],[1.4,2.6,3.8,.2],[-2.1,-1,-4.3,-3.2],[.2,1.4,2.6],[0]],
       C3rtD3:[[-2],[-7.7],[-5.4,-4.4,-3.4,-2.2,-1.2,-.2,1,2,3,4.2,5.2,6.2],[-8.65,-7.6,-6.55,-5.5],[-3.9,-2.8,-1.7,-.6,.5,1.6,2.7,3.8,4.9],[-4.75]],
-      S4:[[0],[1.5],[-5.6,-4.25,-2.9],[3.8,4.9,6,7.1],
-        [-7.55,-6.55,-5.55,-.45,-4.3,-3.3,-2.3],[6,7.1,8.2,9.3],[-6.2,-5.1,-4,-2.9,-1.8,-.7,.4,1.5,2.6],[2]],
-      A4xC2:[[0],[.85],[-3.3],[2.8,3.9,5,6.1],
-        [-.25,-6.6,-5.6,-4.6,-3.45,-2.45,-1.45],[5,6.1,7.2,8.3],[-3.6,-2.55,-1.5,1.5,-6.75,-5.7,-4.65],[2.5]],
+      S4:[[0],[-.15],[-4,-2.65,-1.3],[2.6,3.62,4.64,5.66],
+        [-5,-4,-3,1,-2,-1,0],[4.62,5.62,6.62,7.62],[-5,-4,-3,-2,-1,0,1,2,3],[3.85]],
+      A4xC2:[[0],[-.15],[-2.6],[2.6,3.62,4.64,5.66],
+        [1,-5,-4,-3,-2,-1,0],[3.6,4.6,5.6,6.6],[-2,-1,0,1,-5,-4,-3],[2.8]],
       Dic10:[[0],[-2.85],[-3.15],[-.75,.4,1.55,2.7,3.85],[0],[0]],
-      AGL15:[[0],[0],[-3.6],[-1.6,1.6,2.8,4,5.2],[-1.4,1.6,2.8,4,5.2],[-1.15]],
+      AGL15:[[0],[-.3],[-3],[-1.5,.9,3.5,4.7,5.8],[-1.08,.9,3.5,4.7,5.8],[-.5]],
       C6xC2:[[1],[-1.4,0,1.4],[3.35],[-3.35],[-1.4,0,1.4],[-1]],
       C6:[[0],[-1],[1],[0]],C4xC2:[[0],[-1.5,-.5,1],[-.5,.5,1.5],[0]],
       A4:[[0],[-1.7],[.3,1.3,2.3,3.3],[-2.7,-1.7,-.7],[0]],
@@ -332,7 +405,10 @@ function groupGeometry(A,polar){
       C4xC4:[[0],[-2,0,2],[-3,-2,-1,1,0,2,3],[-2,0,2],[0]]
     };
     columns.C8xC2=columns.SA8;
-    columns.C10xC2=[[1],[-1.4,0,1.4],[-3.6],[3.6],[-1.4,0,1.4],[-1]];
+    columns.C10xC2=[[1.1],[-1.1,0,1.1],[-2.28],[2.28],[-1.1,0,1.1],[-1.1]];
+    columns.C7rtC3=[[0],[-4],columns.D7[2],[-1.3]];
+    columns.D11=[[0],[-6],Array.from({length:11},(_,i)=>i-4.5),[-4.3]];
+    columns.C3rtC8=[[0],[-1.8],[.2,1.5,2.8],[-1.8],[.3],[-2.4],[.3],[0]];
     if(key==='C2x4'){
       const row=(n,gap)=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*gap);
       columns.C2x4=[[0],row(15,2.25),row(35,1),row(15,2.25),[0]];
@@ -353,31 +429,48 @@ function groupGeometry(A,polar){
       D9:[[0],[-1.5],[1.5],[-1.5],[1.5],[0]],
       D10:[[0],[-1.4,-2.7,0],[-3.6],[2.5],[0,1.4,2.7],[0]],
       Dic12:[[0],[-1.5,-2.8,0],[2.4],[-3.8],[0,1.3,2.6],[-3.8],[0],[-1]],
-      D3xC3:[[0],[-2.4],[1,2.5],[-.5,1,-2.4],[2.5],[0]],
+      D3xC3:[[0],[-2.4],[2.5,1],[-.5,1,-2.4],[2.5],[0]],
       C3rtD3:[[0],[-3],[-1.5,0,1.5,3],[-2.5,-1,.5,2],[3.5],[0]],
       S4:[[0],[1.25],[-2],[3.25],[-3.5,-2,-.5],[2.2],[-2,0],[0]],
       A4xC2:[[0],[.75],[-2],[3.5],[-.5,-2,-3.5],[3.5],[-.5,1.4,-2.5],[0]]
     };
+    diagrams.D11=diagrams.C7rtC3=diagrams.D7;
+    diagrams.C3rtC8=[[0],[-1.6],[1.6],[-1.6],[1],[-2],[1],[0]];
+    // For order 24, group the two possible orders at each composition
+    // length. Keep the larger order slightly higher and on the left.
+    const paired=size===24&&rows.size===8&&!['Dic12','A4xC2','S4','C3rtC8'].includes(key);
+    if(paired){
+      const ranks=[[0]];
+      for(const [a,b] of [[12,8],[6,4],[3,2]]){
+        const l=rows.get(a).length,r=rows.get(b).length,mid=(l+r-1)/2;
+        const row=(count,start)=>Array.from({length:count},(_,i)=>(start+i-mid)*1.12);
+        const gap=Math.max(.45,(l+r)*.078)+(key==='D3xV4'&&a===12?0.78:0);
+        ranks.push(row(l,-gap),row(r,l+gap));
+      }
+      ranks.push([0]);
+      diagrams[key]=columns[key]=ranks;
+    }
     const axis=A.center.id==='G'?columns[key]:diagram&&['AGL15','Dic10'].includes(key)?
       [[0],[-1.15],[-1.55],[1.1],[key==='AGL15'?1.1:0],[0]]:diagram&&key==='A4'?[[0],[-1],[1],[-1],[0]]:
       diagram&&key==='SL23'?[[0],[-1],[1],[-1],[1],[-1],[0]]:!diagram?columns[key]:diagrams[key];
-    const step=key==='A4'?146:key==='DQ8'?174:108;
+    const step=geometry==='truncated'?99:key==='A4'?146:key==='DQ8'?174:108;
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
       if((!diagram||A.center.id==='G')&&book[key])j=book[key][i].indexOf(h.id);
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const margin=overview?160:key==='SL23'?140:116;
+    const margin=geometry==='truncated'?100:overview?160:key==='SL23'?140:116;
     const width=(max-min)*step+2*margin;
     for(const id in xs)xs[id]=margin+(xs[id]-min)*step;
     const levels=key==='C6xC3'?[0,1.6,1.9,3.8,4.1,5.7]:
-      key==='D10'?[0,1.65,1.95,2.22,4.95,6.4]:
+      ['D10','Dic10','AGL15','C10xC2'].includes(key)?[0,1.15,2,2.34,3.5,4.7]:
+      paired?[0,1.6,2,3.7,4.1,5.8,6.2,7.8]:
       key==='Dic12'?[0,1.6,2,2.4,4.6,5.1,6.2,7.5]:
-      ['S4','A4xC2'].includes(key)?[0,1.55,1.8,2.08,4.4,4.75,6.7,8.2]:
-      key==='D7'?[0,1.25,1.9,3.15]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
-      key==='AGL15'?[0,1.65,1.94,2.2,4.7,6.1]:key==='Dic10'?[0,1.15,2,2.3,3.5,4.7]:[...rows.keys()].map((_,i)=>i);
-    const gap=({C2x4:overview?405:160,D7:150,D9:136,D10:158,Dic12:124,S4:155,A4xC2:146,C3rtD3:180,AGL15:132,Dic10:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:145,D4xC2:152,V4rtC4:160})[key]||110;
+      ['S4','A4xC2'].includes(key)?[0,1.5,1.86,2.24,3.12,4.94,6.58,7.85]:
+      ['D7','D11','C7rtC3'].includes(key)?[0,1.25,1.9,3.15]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
+      [...rows.keys()].map((_,i)=>i);
+    const gap=({C2x4:overview?405:160,D7:150,D9:136,D10:132,Dic12:124,S4:89,A4xC2:89,C3rtD3:180,AGL15:132,Dic10:132,C10xC2:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:145,D4xC2:152,V4rtC4:160})[key]||110;
     const top=overview?98:57;
     return {xs,width,margin,ys:levels.map(i=>top+i*gap),height:top+55+levels.at(-1)*gap};
   }

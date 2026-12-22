@@ -30,8 +30,10 @@ function diagramsFor(A) {
     if(x<n)return exp(x);
     return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
+  const additive=t=>['add','coords','binary'].includes(t);
+  const typeLabel=(type,s)=>additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
   function name(h,s) {
-    if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':A.type;
+    if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
       const t=s.notation==='perm'&&A.shape?'rf':s.notation==='perm'&&A.geometry==='truncated'?'words':s.notation;
       return '⟨'+(h.gens.map(x=>word(x,t)).join(', ')||word(0,t))+'⟩';
@@ -44,7 +46,7 @@ function diagramsFor(A) {
   const set = (xs,s) => '{'+xs.map(x => word(x,s.notation)).join(', ')+'}';
   function typeset(str, svg=false) {
     // Match the upright operators declared in visualalgebra.sty before letters.
-    return str.replace(/_\d+\^\d+|AGL|Fr|Dic|SD|SA|DQ|SL|GL|2T|([_^])(\d+|[a-zA-Z])|([A-Za-z])/g, (token, pos, script, letter) => {
+    return str.replace(/_\d+\^\d+|He|AGL|Fr|Dic|SD|SA|DQ|SL|GL|2T|([_^])(\d+|[a-zA-Z])|([A-Za-z])/g, (token, pos, script, letter) => {
       if(token.startsWith('_')&&token.includes('^')){
         const [sub,sup]=token.slice(1).split('^');
         if(!svg)return `<span class="scripts"><sub>${sub}</sub><sup>${sup}</sup></span>`;
@@ -78,7 +80,7 @@ function diagramsFor(A) {
     while(fills.length<size)fills.push(`hsl(${fills.length*137%360} 74% 82%)`);
     elements.forEach(x=>colors[x]=['#ed292b','#204be1','#3cac13'][A.gens.indexOf(x)]||extra[x%8]);
     if(A.shape||['SD8','SA8'].includes(A.key))colors[size-1]='#3cac13';
-    if(A.key==='C2x4')colors[8]='#D287FF';
+    if(A.gens.length===4)colors[A.gens[3]]='#D287FF';
     if(A.key==='DQ8')Object.assign(colors,{11:'#ed292b',8:'#204be1',12:'#3cac13',1:'#b74283',4:'#008e99'});
     A.elementClasses.forEach((c,i)=>c.forEach(x=>symColors[x]=!x?'#acb1b5':A.center.members.includes(x)&&A.center.id!=='G'&&A.center.members.length===2?'#e4b7ff':
       ['','#ff9696','#99bfff','#bbd7b6','#ffd291','#d6b7ed','#eaaebc','#92d6d6'][i]||fills[i]));
@@ -87,6 +89,11 @@ function diagramsFor(A) {
     x===n?'Vertical axis':x===1.5*n?'Horizontal axis':'Reflection');
   // Generator colors follow the element even if its word or position changes.
   const palette = gens => {
+    if(A.center.id==='G'&&gens?.length>1&&!A.same(gens,A.gens)){
+      const c=[...colors];
+      gens.forEach((x,i)=>{if(i<4)c[x]=['#ed292b','#204be1','#3cac13','#D287FF'][i]});
+      return c;
+    }
     if(A.key==='SL23'&&gens?.includes(1)&&!gens.includes(13))return colors.map((c,x)=>x===1?'#204be1':c);
     if(A.key==='Dic10'&&gens?.includes(2)&&!gens.includes(1))return colors.map((c,x)=>x===2?'#ed292b':c);
     return colors;
@@ -94,12 +101,19 @@ function diagramsFor(A) {
   const polar = (i,n,r) => [270+r*Math.cos(i*2*Math.PI/n),196-r*Math.sin(i*2*Math.PI/n)];
   const geo=A.custom?(typeof module==='undefined'?groupGeometry:require('./geometry'))(A,polar):null;
   function layout(s) {
-    if(geo)return geo.cayley(s);
-    if(A.dic && s.layout==='octagon'){
-      // Each coset of ⟨s⟩ is a circle. The two halves differ by s² = −1.
-      return {quarters:true,pts:elements.map(x=>polar(
-        (x%n>=n/2?2:0)+(x>=n?1:0),4,A.quaternion?164-(x%2)*83:223-(x%3)*77))};
+    if(A.dic||['Q16','Dic10','Dic12'].includes(A.key)){
+      if(s.layout==='octagon'){
+        // Chapter 2 places the four elements of each coset of ⟨s⟩
+        // on one circle, with the red arrows running along the axes.
+        return {quarters:true,pts:elements.map(x=>polar((x%n>=n/2?2:0)+(x>=n?1:0),4,82*(n/2-x%(n/2))))};
+      }
+      if(['auto','rings','offset',undefined].includes(s.layout)){
+        const r=Math.max(80,13*n),offset=s.layout==='offset';
+        const [outer,inner]=offset&&n===10?[249,129]:offset&&n===12?[280,154]:[r+90,r];
+        return {dicRings:true,pts:elements.map(x=>polar(x%n+(x>=n&&offset?n/4:0),n,x<n?outer:inner))};
+      }
     }
+    if(geo)return geo.cayley(s);
     const twoFlips = !A.dic && s.gens.length === 2 && s.gens.every(x => x >= n) && A.generated(s.gens).id==='G';
     const rings = A.dic || s.layout === 'rings' || (s.layout === 'auto' && !twoFlips);
     if (rings) return {rings, pts:elements.map(x => polar(x%n,n,x<n ? 159 : 79.5))};
@@ -117,6 +131,7 @@ function diagramsFor(A) {
   // Quadratic curves, trimmed at the target circle. Draw the tip in the tangent direction.
   function edge(a,b,color,bend=0,arrow=false,radius=24) {
     const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
+    if(!len)return '';
     const c=[(a[0]+b[0])/2-dy*bend/len,(a[1]+b[1])/2+dx*bend/len];
     if (!arrow) return path(`M${a} Q${c} ${b}`,color);
     const at = t => a.map((v,i) => (1-t)**2*v+2*t*(1-t)*c[i]+t*t*b[i]);
@@ -217,7 +232,7 @@ function diagramsFor(A) {
     </g>`;
   }
   function cayley(s,h) {
-    const {pts,rings,quarters}=layout(s), look=appearance(s,h), cs=palette(s.gens);
+    const {pts,rings,quarters,dicRings,grid}=layout(s), look=appearance(s,h), cs=palette(s.gens);
     const failure = h && s.mode==='failure' ? A.obstruction(h,s.gens) : null;
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
     let lines='';
@@ -226,9 +241,10 @@ function diagramsFor(A) {
       if (x===y||(!arrow && x>y)) continue;
       const a=pts[x], b=pts[y], reverse=gens.includes(A.inverse(g)) && arrow;
       let bend=reverse?34:0;
-      if(quarters){
+      if(dicRings&&g>=n&&x>=n)bend=n*18;
+      else if(quarters){
         const opposite=(x<n)===(y<n) && (x%n<n/2)!==(y%n<n/2);
-        if(opposite)bend=A.quaternion?82:92;
+        if(opposite)bend=n*24;
         else if(Math.abs(x%3-y%3)===2 && n===6)bend=72;
       }else if(A.dic && g>=n){
         if((x-y+n)%n!==0)bend=82;
@@ -240,7 +256,7 @@ function diagramsFor(A) {
       const onEdge = failure && failure.g===g && ([0,failure.y].includes(x)||(!arrow&&[0,failure.y].includes(y)));
       const faded = failure ? !onEdge : look.dim[x] || look.dim[y];
       const angle=p=>Math.atan2(p[1]-196,p[0]-270);
-      const circle=geo&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
+      const circle=geo&&!grid&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01 && (A.geometry!=='rings'||g===1||g===n-1);
       if(geo){
         bend=geo.bend(pts,x,y,disc(s),bend);
@@ -255,13 +271,18 @@ function diagramsFor(A) {
           if(g===side)bend=(x%side<side/2?-1:1)*98;
         }
       }
-      const around = circle || (quarters ? g===n||g===1.5*n : rings && (g===1||g===n-1));
+      if(grid&&a[1]===b[1]&&Math.abs(a[0]-b[0])>100)bend=84*Math.sign(a[0]-b[0]);
+      const around = circle || (quarters ? g===n||g===1.5*n : (rings||dicRings) && (g===1||g===n-1));
       const radius=disc(s);
       const line = around && !reverse ? arc(a,b,cs[g],radius) : edge(a,b,cs[g],bend,arrow,radius);
       lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${faded?'dim':''}">${line}</g>`;
     }
-    if(geo)return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',geo.bounds(pts,size===1?175:A.geometry==='action20'?55:A.geometry==='grid'?86:A.geometry==='cube'?69:A.geometry==='circle'?57:40).join(' '));
-    return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type), '',quarters&&n===6?'9 -65 522 522':undefined);
+    if(quarters||dicRings){
+      const r=Math.max(...pts.map(([x,y])=>Math.hypot(x-270,y-196)))+41;
+      return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',[270-r,196-r,2*r,2*r].join(' '));
+    }
+    if(geo)return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',geo.bounds(pts,size===1?175:grid?68:A.geometry==='action20'?55:A.geometry==='grid'?86:A.geometry==='cube'?69:A.geometry==='circle'?57:40).join(' '));
+    return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type), '');
   }
   function cyclePoints(radius,span,cx,cy,top){
     const refs=elements.slice(n).sort((a,b)=>n%2?a-b:(a%2-b%2)||a-b);
@@ -394,7 +415,8 @@ function diagramsFor(A) {
   }
   function lattice(s,h) {
     const diagram=s.diagram, look=appearance(s,h), q=s.mode==='quotient' && h && A.quotient(h);
-    const pts={}, radii={}, nodes=[], links=[], rings=[];
+    const pts={}, radii={}, heights={}, nodes=[], links=[], rings=[];
+    const compact=A.geometry==='truncated';
     const both=s.index && s.order;
     const key=id=>diagram?byId[id].rep:id;
     const active = k => !q || A.contains(k.members,h.members);
@@ -436,10 +458,10 @@ function diagramsFor(A) {
       const id= picked ? h.id : k.id;
       const x=column(k);
       const p = vertical?[level(k.members.length),x]:[x,y(k.members.length)];
-      let str=(multi?'_'+k.conjugates.length:'')+(s.types ? k.type : name(byId[id],s));
+      let str=(multi?'_'+k.conjugates.length:'')+(s.types ? typeLabel(k.type,s) : name(byId[id],s));
       if (q && active(k) && s.collapsed && h.id!=='e') {
-        if (k.id==='G') str=q.type;
-        else if (s.types) str=q.imageType(k);
+        if (k.id==='G') str=typeLabel(q.type,s);
+        else if (s.types) str=typeLabel(q.imageType(k),s);
         else if (k===h) str='⟨N⟩';
         else{
           const reps=k.gens.filter(x=>!h.members.includes(x));
@@ -455,11 +477,14 @@ function diagramsFor(A) {
       if(A.key==='DQ8'&&!diagram)width=k.members.length===2?74:Math.max(width,115);
       if(A.key==='C4rtC4')width=k.id==='G'?134:96;
       if(overview)width=vertical?(k.members.length===4||k.members.length===8?363:265):k.members.length===4?100:204;
+      if(compact)width=k.id==='G'?150:92;
       if(s.mini)width=80;
-      const halfHeight=overview?46:A.key==='C4rtC4'?23:20;
-      const stacked=overview&&!vertical&&k.members.length===4&&str.startsWith('⟨')&&str.includes(',');
-      const lines=stacked?str.split(', '):null;
-      const limit=vertical?68:overview?46:A.key==='C4rtC4'?32:28;
+      const pair=str.startsWith('⟨')&&str.includes(', ');
+      const stacked=pair&&(overview&&!vertical&&k.members.length===4||compact&&em(str)>3.38);
+      const lines=stacked?str.split(/, (.+)/):null;
+      const leading=overview?20:14;
+      const halfHeight=overview?46:compact&&stacked?34:compact||A.key==='C4rtC4'?23:20;
+      const limit=vertical?68:overview?46:compact?34:A.key==='C4rtC4'?32:28;
       const font=custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       const special=look.secondary.map(key).includes(k.id);
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ');
@@ -468,11 +493,12 @@ function diagramsFor(A) {
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="${halfHeight}" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="${halfHeight}" class="outline"/>
-        ${stacked?label(0,-20,lines[0]+',',fontSize(lines[0]+',',width,38))+label(0,20,lines[1],fontSize(lines[1],width,38)):label(0,0,str,font)}`;
+        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):label(0,0,str,font)}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
-      nodes.push(`<g role="button" tabindex="0" data-sub="${id}" class="subnode ${cls}" transform="translate(${p})"
-        aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(k.type)}, order ${k.members.length}" aria-pressed="${!!picked}">
+      heights[k.id]=halfHeight;
+      nodes.push(`<g role="button" tabindex="0" ${s.compare?'data-do="trace-'+k.members.length+'"':'data-sub="'+id+'"'} class="subnode ${cls}" transform="translate(${p})"
+        aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(typeLabel(k.type,s))}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-${halfHeight+2}" width="${width}" height="${2*halfHeight+4}" rx="11" class="target"/>
         ${contents}
       </g>`);
@@ -484,7 +510,7 @@ function diagramsFor(A) {
         const xs=k.conjugates.map(id=>pts[id][0]);
         k.conjugates.forEach(id=>seen.add(id));
         const pad=s.mini?42:Math.max(...k.conjugates.map(id=>radii[id]))+(n===6?1:4);
-        const ry=s.mini?45:A.key==='C4rtC4'?27:25;
+        const ry=s.mini?45:Math.max(...k.conjugates.map(id=>heights[id]))+5;
         const wide=Math.max(...xs)-Math.min(...xs)+2*pad;
         rings.push(`<rect data-members="${k.conjugates.join(' ')}" class="class-ring ${active(k)?'':'dim'}"
           x="${Math.min(...xs)-pad}" y="${pts[k.id][1]-ry}" width="${wide}" height="${2*ry}" rx="${s.mini?14:ry}"/>`);
@@ -497,15 +523,16 @@ function diagramsFor(A) {
       if (seen.has(id+'-'+target)) continue;
       seen.add(id+'-'+target);
       const p=pts[id], b=pts[target], diff=b[0]-p[0];
-      const trim=(v,other,radius)=>{
+      const trim=(v,other,node)=>{
+        const radius=radii[node];
         const dy=Math.abs(other[1]-v[1]), dx=Math.abs(diff);
-        const gap=overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
+        const gap=compact?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
         const fraction=s.mini?Math.min(43/dy,42/dx):
           1/Math.hypot(dx/(radius+2),dy/gap);
         return v.map((z,i)=>z+(other[i]-z)*fraction);
       };
-      const from=trim(p,b,radii[id]);
-      const to=trim(b,p,radii[target]);
+      const from=trim(p,b,id);
+      const to=trim(b,p,target);
       links.push(`<line x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}"
         class="cover ${q?(active(k)?'strong':'dim'):''}" data-bottom="${id}" data-top="${target}"/>`);
     }
@@ -520,14 +547,14 @@ function diagramsFor(A) {
       orderX=diagram?617:913;
       viewBox=diagram?'-10 0 662 592':'-10 0 958 592';
     }
-    if(custom){orderX=custom.width-custom.margin/2+22;viewBox='0 0 '+custom.width+' '+custom.height}
+    if(custom){orderX=custom.width-custom.margin/2+(compact?14:22);viewBox='0 0 '+custom.width+' '+custom.height}
     if(vertical){
       const rail=(title,y,value)=>`<g class="axis"><text x="180" y="${y}">${title}</text>${rows.map(m=>
         `<text x="${level(m)}" y="${y+78}">${value(m)}</text>`).join('')}</g>`;
       const axis=(s.index?rail('Index',-22,m=>size/m):'')+(s.order?rail('Order',custom.width-30,m=>m):'');
       return frame(links.join('')+nodes.join('')+axis,'Subgroup lattice of '+plain(A.type),'lattice portrait',`0 -90 2112 ${custom.width+165}`);
     }
-    const axis=(s.index?scale('Index',custom?custom.margin/2-22:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
+    const axis=(s.index?scale('Index',custom?custom.margin/2-(compact?14:22):n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
     return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',
       diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),'lattice',viewBox);
   }
@@ -571,78 +598,48 @@ function diagramsFor(A) {
     return h.index===4 ? [[158,91],[382,91],[158,301],[382,301]]:
       h.index===2 ? [[145,196],[395,196]]:[[270,196]];
   }
-  function actionGraph(s,h) {
-    const pts=quotientPositions(h), {sets,permutations}=A.action(h);
-    const lines=[];
-    for(const g of s.gens) permutations[g].forEach((j,i)=>{
-      const a=pts[i], b=pts[j], color=palette(s.gens)[g];
-      const pair=permutations[g][j]===i;
-      if(pair && i>j)return;
+  function collapsed(s,h) {
+    if(h.id==='e')return cayley(s,h);
+    if(s.notation==='perm'&&n>3)s={...s,notation:A.shape?'rf':'words'};
+    const initial=quotientPositions(h),pts=s.cosetPoints||initial;
+    const {sets,permutations}=A.action(h),lines=[],cs=palette(s.gens);
+    const radius=(h.index>=10?19:h.index>=7?22:h.index>=5?24:28)*(s.cosetScale||1);
+    const members=!geo&&h.normal&&h.index<=4&&A.quotient(h).type!=='C_4';
+    // A stable viewBox keeps the graph from rescaling during a drag.
+    const bound=(axis,c,min)=>Math.max(min,...initial.map(p=>Math.abs(p[axis]-c)+(h.normal?48:75)));
+    const w=bound(0,270,205),height=bound(1,196,196);
+    for(const g of s.gens)permutations[g].forEach((j,i)=>{
+      const a=pts[i],b=pts[j],color=cs[g],pair=permutations[g][j]===i;
+      if(pair&&i>j)return;
       let body;
-      if(i===j) {
+      if(i===j){
         if(s.hideLoops||h.normal)return;
-        // Each fixed coset gets its own outward loop, as in Chapter 5.
-        body=`<g transform="translate(${a}) rotate(${-360*i/h.index})">
+        const angle=Math.atan2(a[1]-196,a[0]-270)*180/Math.PI;
+        body=`<g transform="translate(${a}) rotate(${angle}) scale(${radius/31})">
           ${path('M28 -15 C82 -53 82 53 28 15',color)}
           <path transform="translate(28 15) rotate(215)" fill="${color}" d="M1 0 -14 -5 -10 0 -14 5Z"/></g>`;
-      } else if(!pair) {
-        if(geo){
-          const bend=geo.bend(pts,i,j,31,permutations.some((p,k)=>k!==g&&s.gens.includes(k)&&p[j]===i)?36:0);
-          body=edge(a,b,color,bend,true,31);
-        }else body=(Math.abs(i-j)===1||Math.abs(i-j)===h.index-1) && !(g>A.inverse(g)&&s.gens.includes(A.inverse(g))) ? arc(a,b,color,31) : edge(a,b,color,32,true,31);
-      } else {
-        const duplicate=s.gens.some(k=>k<g && permutations[k][i]===j && permutations[k][j]===i);
-        body=edge(a,b,color,geo?geo.bend(pts,i,j,31,duplicate?34:0):duplicate?34:0);
+      }else{
+        const parallel=s.gens.filter(k=>permutations[k][i]===j&&((permutations[k][j]===i)===pair));
+        const reverse=!pair&&s.gens.some(k=>k!==g&&permutations[k][j]===i);
+        const bend=(parallel.indexOf(g)-(parallel.length-1)/2)*36+(reverse?36:0);
+        const around=!s.cosetPoints&&!geo&&!pair&&!bend&&
+          (h.normal||Math.abs(i-j)===1||Math.abs(i-j)===h.index-1);
+        body=around?arc(a,b,color,radius):edge(a,b,color,geo?geo.bend(pts,i,j,radius,bend):bend,!pair,radius);
       }
       lines.push(`<g class="action-edge" data-from="${i}" data-to="${j}" data-gen="${g}">${body}</g>`);
     });
-    const nodes=sets.map((c,i)=>`<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0"
-      aria-label="Right coset ${plain(set(c,s))}"><circle r="31" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>
-      ${label(0,0,h.normal?(i?word(c[0],s.notation)+(['add','coords','binary'].includes(s.notation)?'+N':'N'):'N'):(i?'H'+word(c[0],s.notation):'H'),geo?Math.min(21,88/(word(c[0],s.notation).length+1)):s.notation==='st'||s.notation==='perm'?16:22)}</g>`);
-    if(h.normal)return frame(lines.join('')+nodes.join(''),'Quotient graph of '+plain(A.quotient(h).type),'',geo.bounds(pts,46).join(' '));
-    return frame(lines.join('')+nodes.join(''),'Action graph on the right cosets of '+plain(name(h,s)));
-  }
-  function collapsed(s,h) {
-    if(geo)return h.id==='e'?cayley(s,h):actionGraph(s,h);
-    // Keep coset names compact, with full permutation labels in the element views.
-    if(n>3 && s.notation==='perm' && h.id!=='e')s={...s,notation:'rf'};
-    if(!h.normal)return actionGraph(s,h);
-    const q=A.quotient(h);
-    if(h.id==='e') return cayley(s,h);
-    const pts=quotientPositions(h);
-    const cs=palette(s.gens), edges=new Map();
-    if(h.index===6||q.type==='C_4'){
-      const arrows=[];
-      for(const g of s.gens)q.sets.forEach((_,i)=>{
-        const j=q.table[i][q.of[g]];
-        if(i===j)return;
-        const directed=q.table[j][q.of[g]]!==i;
-        if(!directed && i>j)return;
-        const code=i+','+j;
-        const bend=(edges.get(code)||0)*28;
-        edges.set(code,(edges.get(code)||0)+1);
-        arrows.push(directed&&!bend?arc(pts[i],pts[j],cs[g],27):edge(pts[i],pts[j],cs[g],bend,directed,27));
-      });
-      return frame(arrows.join('')+q.sets.map((c,i)=>`<g class="quotient-node" role="button" tabindex="0" data-coset="${i}" transform="translate(${pts[i]})" aria-label="${plain(set(c,s))}"><circle r="27" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>${label(0,0,i?word(c[0],s.notation)+'N':'N',s.notation==='st'?15:18)}</g>`).join(''),'Quotient graph of '+plain(q.type));
-    }
-    // Parallel colors may have the same image. Retain both, but omit identity loops.
-    for (const g of s.gens) q.sets.forEach((_,i)=>{
-      const j=q.table[i][q.of[g]];
-      if (i>=j) return;
-      const key=i+','+j;
-      if (!edges.has(key)) edges.set(key,[]);
-      edges.get(key).push(g);
+    const nodes=sets.map((c,i)=>{
+      const v=word(c[0],s.notation),txt=h.normal?(i?v+(additive(s.notation)?'+N':'N'):'N'):(i?'H'+v:'H');
+      const font=radius*Math.min(.76,2.75/txt.replace(/[_^]/g,'').length);
+      const list=set(c,s);
+      return `<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0"
+        aria-label="Right coset ${plain(list)}. Drag or use arrow keys to move.">
+        <circle r="${radius}" fill="${fills[i]}" stroke="#213441" stroke-width="1.6"/>
+        ${label(0,0,txt,font)}
+        ${members?label(0,(pts[i][1]<196?-1:1)*(radius+21),list,Math.min(16,170/list.length)*Math.min(1,s.cosetScale||1)):''}</g>`;
     });
-    let lines='';
-    for(const [key,list] of edges) {
-      const [i,j]=key.split(',').map(Number);
-      list.forEach((g,k)=>{lines+=edge(pts[i],pts[j],cs[g],(k-(list.length-1)/2)*19)});
-    }
-    return frame(lines+q.sets.map((set,i)=>`<g transform="translate(${pts[i]})" data-coset="${i}" class="quotient-node" role="button" tabindex="0" aria-label="Coset ${plain('{'+set.map(x=>word(x,s.notation)).join(', ')+'}')}">
-      <circle r="37" stroke="#213441" stroke-width="1.6" fill="${fills[i]}"/>
-      ${label(0,0,i ? word(set[0],s.notation)+'N' : 'N',23)}
-      ${label(0,pts[i][1]<196?-62:62,'{'+set.map(x=>word(x,s.notation)).join(', ')+'}',Math.min(18,Math.floor(200/set.length*0.5)))}
-    </g>`).join(''),'Quotient graph, '+plain(q.type));
+    const title=h.normal?'Quotient graph of '+plain(typeLabel(A.quotient(h).type,s)):'Action graph on the right cosets of '+plain(name(h,s));
+    return frame(lines.join('')+nodes.join(''),title,'coset-graph',[270-w,196-height,w*2,height*2].join(' '));
   }
   // Calculate box spans from element positions, independent of how words are printed.
   const elementHTML=(x,notation)=>notation==='perm'&&n>3?
@@ -667,6 +664,11 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,2,2,2,2,2,11':['abbccddeeff','ggggggggggg'],
+      '1,3,3,7,7':['abbbccc','ddddddd','eeeeeee'],
+      '1,1,1,3,3,3,3,3,3,3,3':['adefghijk','bdefghijk','cdefghijk'],
+      '1,1,1,1,2,2,2,2,3,3,3,3':['abeeff','cdgghh','iiijjj','kkklll'],
+      '1,1,1,1,1,1,2,2,2,2,2,2,2,2,2':['abcdef','gghhii','jjkkll','mmnnoo'],
       '1,3,4,4':['abbb','cccc','dddd'],
       '1,2,2,2,7':['abbccdd','eeeeeee'],
       '1,1,2,2,2,4,4':['acde','bcde','ffgg','ffgg'],
@@ -740,7 +742,7 @@ function diagramsFor(A) {
     }).join('')}</tr>`).join('');
     return `<div class="table-wrap"><table aria-label="Cayley table, row ${add?'plus':'times'} column"><thead><tr><th>${add?'+':'·'}</th>${order.map((x,i)=>head(x,i,true)).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   }
-  return {math,plain,name,word,set,actions,fills,palette,cayley,cycle,axes,collapsed,lattice,table,layout,appearance,quotientPositions,shoebox,classPartition};
+  return {math,plain,typeLabel,name,word,set,actions,fills,palette,cayley,cycle,axes,collapsed,lattice,table,layout,appearance,quotientPositions,shoebox,classPartition};
 }
 const Diagrams=diagramsFor(Algebra);
 Diagrams.forGroup=diagramsFor;

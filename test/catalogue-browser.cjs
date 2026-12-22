@@ -12,7 +12,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const url=process.argv[2]||pathToFileURL('index.html').href;
   await p.goto(url);
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),68);
+  assert.equal(await count('#popup [data-do^="group-"]'),81);
   await click('compare16');
   assert.equal(new URL(p.url()).hash,'#compare16');
   await p.reload();
