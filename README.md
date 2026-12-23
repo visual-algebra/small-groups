@@ -8,12 +8,14 @@ In the group menu, choose **By order** and a listed order, or **By family**. The
 
 ## Reading products
 
-Open **Left to right** in the header to see both conventions and switch between them. The choice stays in effect when you change groups, open a comparison or reset a diagram. Links ending in `/rtl` open in right-to-left mode, as in [D₃ with left actions](https://visual-algebra.github.io/small-groups/#D3/rtl).
+Open **Left-to-right** in the header to see both conventions and switch between them. The choice stays in effect when you change groups, open a comparison or reset a diagram. Links ending in `/rtl` open in right-to-left mode, as in [D₃ with left actions](https://visual-algebra.github.io/small-groups/#D3/rtl).
 
 | Reading order | Cayley step by g | Quotient G-set | Components when the generators span H |
 | --- | --- | --- | --- |
-| Left to right (default) | x ↦ xg | Hx ↦ Hxg | Left cosets xH |
-| Right to left | x ↦ gx | xH ↦ gxH | Right cosets Hx |
+| Left-to-right (default) | x ↦ xg | Hx ↦ Hxg | Left cosets xH |
+| Right-to-left | x ↦ gx | xH ↦ gxH | Right cosets Hx |
+
+The default generator words follow the reading order. For dihedral groups, try rⁱfʲ and fʲrⁱ. For [Dic₆](https://visual-algebra.github.io/small-groups/#Dic6/rtl) and [SA₈](https://visual-algebra.github.io/small-groups/#SA8/rtl), try rⁱsʲ and sʲrⁱ. You can choose either form in **Labels** without changing the graph. In the right-to-left view of SA₈, each blue edge joins rⁱ and srⁱ, the two elements of the right coset ⟨s⟩rⁱ.
 
 Try **Permutations** in the triangle group and open **Cayley table**. In row (123) and column (23), the product (123)(23) gives (13) when you apply (123) first and (12) when you apply (23) first. The table uses row times column in both conventions. Switching conventions keeps the abstract group, its generators and the selected subgroup fixed.
 
@@ -126,7 +128,11 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 
 ## Graph layouts and cosets
 
-Open **Generators** and use **Layout**. The seven dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
+Open **Layout** beside **Generators**. A layout that needs a different generating pair lists the pair before you choose it. For example, the 12-gon in D₆ alternates two reflections. It keeps any generating pair of reflections you have selected and otherwise offers ⟨f, r⁵f⟩ = ⟨s, t⟩.
+
+For a nonabelian semidirect product of two cyclic groups, try the two alignments. With right multiplication, **Align b in columns** places aⁱbʲ in column i, row j. The red steps within a row reveal the action. **Align a in rows** places bʲaⁱ there instead, so the blue edges between rows reveal the action. With left multiplication the two words exchange roles. Both views use the same multiplication and preserve the selected pair when it generates the two factors.
+
+The seven dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
 
 **Cyclic factors** appears whenever an abelian group has more than one decomposition into nontrivial cyclic factors, up to reordering. Each option selects generators of the specified orders. The original vertex labels stay attached to the same elements. In [C₃₀](https://visual-algebra.github.io/small-groups/#C30), try C₁₅ × C₂, C₁₀ × C₃, C₆ × C₅ or C₅ × C₃ × C₂.
 
@@ -164,7 +170,9 @@ For AGL₁(ℤ₅), the generator matrices act on columns by r(x) = x + 1 and s(
 
 For SL₂(ℤ₃), write elements as q uʲ, where q is a signed quaternion unit and u = (−1−i−j−k)/2. The default generators are a = −u and b = ku as in Section 4.5. **Labels** and **Group properties** let you write matrix entries modulo three using either 0, 1, 2 or 0, 1, −1. The alternate generator preset uses the Chapter 2 pair −u and i. In DQ₈ the presentation follows the selected labels. The Pauli generators are involutions whose pairwise products have the same square, −I. The matrix caption gives XY = iZ, YZ = iX and ZX = iY. These products represent the quaternion units i, k and j, respectively.
 
-For Q₈ use ±1, ±i, ±j, ±k or generator words with r = i and s = j. For Dic₆ use words or quaternion labels with r = ζ₆ and s = j. Choose **Cycles of s** in the generator layout menu to arrange the elements in concentric 4-cycles. In both examples s² = −1. In the dihedral examples the optional rⁱsʲ notation uses s = f, so s² = 1.
+For Q₈ use ±1, ±i, ±j, ±k or generator words with r = i and s = j. For Dic₆ use words or quaternion labels with r = ζ₆ and s = j. Choose **Cycles of s** in **Layout** to arrange the elements in concentric 4-cycles. In both examples s² = −1. In the dihedral examples the optional rⁱsʲ notation uses s = f, so s² = 1.
+
+For C₉ ⋊ C₃, follow the red arrows from the outside inward. The default steps are +1, −2 and +4 modulo 9. In the right Cayley graph the rings are rⁱ, rⁱs² and rⁱs, since sr = r⁴s and s²r = r⁷s². In the left Cayley graph the rings are rⁱ, srⁱ and s²rⁱ. Under **Layout** choose **Ring steps +1, +4, −2** for the alternate arrangement.
 
 For polygons, choose words with the rotation or reflection on the left, the adjacent reflections s and t, or the action on the corners in cycle notation. Changing the reading order preserves the counterclockwise rotation r and the vertical reflection f. In the square, rf and fr exchange diagonal axes. For the triangle all subgroup labels can use permutations. For the other polygons subgroup and quotient names retain their shorter r, f words. The large permutation tables scroll with fixed row and column headings.
 
@@ -172,7 +180,7 @@ For polygons, choose words with the rotation or reflection on the left, the adja
 
 These examples start in the default left-to-right convention.
 
-- Choose **Three views**. Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. The views stack on smaller screens.
+- Choose **Three views**. Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. Open a panel title to change the view, or pick an already visible view to swap panels. Try the Cayley table between the graph and the lattice. The subgroup lattice and subgroup diagram are two modes of the same panel. The views stack on smaller screens.
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
 - Choose **Two reflections** under Generators, then open **Square**. Chapter 2 uses s = f and t = fr. The four dashed axes are s, t, sts and tst. The quarter-turn is st = r. Use **Labels** to switch between words independently of the generator choices.
 - Hover over a vertex to see its centralizer. Click a vertex or a reflection axis and select the subgroup in the **Centralizer** row to highlight all elements that commute with it.

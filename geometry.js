@@ -80,8 +80,12 @@ function groupGeometry(A,polar){
     if(geometry==='truncated')return truncatedCube();
     if(geometry==='metacyclic'){
       const n=A.kernel;
+      // sr = r⁴s gives right r-steps 1,4,7 and left r-steps 1,7,4
+      // in the corresponding word orders. Put step 7 (−2) in the middle.
+      const swap=key==='C9rtC3' && (A.side==='right')!==(s.layout==='fourFirst');
+      const layer=j=>swap?(3-j)%3:j;
       return {pts:elements.map(x=>n===3?polar(x/3|0,8,277-(x%3)*86):
-        polar(x%n,n,Math.max(98,n*13)+86*(2-(x/n|0))))};
+        polar(x%n,n,Math.max(98,n*13)+86*(2-layer(x/n|0))))};
     }
     if(geometry==='diquaternion'){
       // Two concentric 16-cycles, alternating X = F and Y₈ = r⁻¹F.

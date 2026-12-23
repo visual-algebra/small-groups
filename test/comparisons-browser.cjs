@@ -155,6 +155,25 @@ const {pathToFileURL}=require('node:url');
     await click('menu-group');await click('group-SA8');
     assert.equal(await count('.class-blocks .boxes .box'),10);
     const group=async key=>{await click('menu-group');await click('group-'+key)};
+    await group('C7rtC3');
+    const layout=async name=>{await click('menu-layout');await click('layout-'+name)};
+    await layout('circle');
+    const red=p.locator('.link[data-from="20"][data-gen="1"]');
+    assert.equal(await red.getAttribute('data-to'),'17');
+    assert.equal(await red.locator('path[transform]').count(),1);
+    assert.match(await red.locator('path').first().getAttribute('d'),/ Q/);
+    const site=v=>p.locator('#left [data-v="'+v+'"]').getAttribute('transform');
+    await layout('alignB');const aligned=await site(8);
+    await layout('alignA');assert.notEqual(await site(8),aligned);
+    await group('6');await click('menu-layout');
+    assert.match(await p.locator('[data-do="layout-polygon"]').textContent(),/12-gon.*Also selects/);
+    await click('layout-polygon');
+    assert.equal(await count('.link[data-gen="6"],.link[data-gen="11"]'),12);
+    await click('menu-gens');await click('toggle-11');await click('done');
+    assert.equal(await count('.link'),6);
+    await click('menu-layout');
+    assert.equal(await count('[data-do="layout-auto"].chosen'),1);
+    await p.keyboard.press('Escape');
     await group('V4');
     assert.deepEqual(await p.locator('#left .vertex text').allTextContents(),['e','h','v','hv']);
     await click('menu-notation');await click('labels-coords');
@@ -162,21 +181,20 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('#right .subnode:has-text("ℤ")'),5);
     await group('C12xC2');
     await click('menu-gens');await click('basis-1');
-    assert.equal(await p.locator('#layout').inputValue(),'factor');
-    await click('done');
+    await click('done');await click('menu-layout');
+    assert.equal(await count('[data-do="layout-factor"].chosen'),1);
+    await p.keyboard.press('Escape');
     assert.equal(await count('#left .vertex'),24);
     for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']){
       await group(key);
-      await click('menu-gens');
       const positions=()=>p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
       const initial=await positions();
       for(const shape of ['offset','octagon']){
-        await p.selectOption('#layout',shape);
+        await click('menu-layout');await click('layout-'+shape);
         const pts=await positions();
         assert.equal(new Set(pts).size,initial.length);
         assert.notDeepEqual(pts,initial);
       }
-      await click('done');
     }
     await group('DQ8');
     const pres=()=>p.locator('.presentation').textContent();
@@ -188,16 +206,14 @@ const {pathToFileURL}=require('node:url');
     assert.match(await pres(),/⟨X,Y,Z/);
     assert.match(await p.locator('#caption').textContent(),/XY = iZ.*YZ = iX.*ZX = iY/);
     await group('SL23');
-    await click('menu-gens');
     const layouts=new Set();
     for(const shape of ['hexagons','matrix','quaternion']){
-      await p.selectOption('#layout',shape);
+      await click('menu-layout');await click('layout-'+shape);
       const sites=await p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
       assert.equal(new Set(sites).size,24);
       layouts.add(sites.join());
     }
     assert.equal(layouts.size,3);
-    await click('done');
     for(const key of ['S4','A4xC2']){
       await group(key);
       if(key==='S4'){

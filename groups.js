@@ -77,6 +77,28 @@ const Catalogue=(()=>{
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
   const range=n=>Array.from({length:n},(_,i)=>i);
   const pow=(v,i)=>i===0?'':i===1?v:v+'^'+i;
+  // Build the other normal form by multiplying the factors in reverse
+  // order. The exponents for a given element can change in the process.
+  function reverseProducts(model,letters,gens,lengths,id='reverse'){
+    let words=new Map([[0,'']]);
+    for(let i=0;i<gens.length;i++){
+      const next=new Map();
+      for(const [x,suffix] of words){
+        let value=x;
+        for(let j=0;j<lengths[i];j++){
+          next.set(value,pow(letters[i],j)+suffix);
+          value=model.mul(gens[i],value);
+        }
+      }
+      words=next;
+    }
+    if(words.size!==lengths.reduce((a,b)=>a*b,1))throw Error('Nonunique normal forms for '+letters);
+    const original=model.word;
+    if(id==='reverse')model.productLetters=letters;
+    model.notation[id]=[...letters].reverse().join(', ')+' · Generator words';
+    model.word=(x,t)=>t===id?words.get(x)||'1':original(x,t);
+    return model;
+  }
   const root=(n,k)=>{
     k=(k+n)%n;
     if(!k)return '1';
@@ -175,7 +197,7 @@ const Catalogue=(()=>{
       }
       return range(9).map(p=>(p%3)===(Math.floor(p/3)+j)%3?root(n,i*k**Math.floor(p/3)):'0');
     };
-    return {gens:[1,n],alternate:[1,(m-1)*n],geometry:'metacyclic',kernel:n,notation:{products:a+' on the left',reverse:b+' on the left'},
+    return {gens:[1,n],alternate:[1,(m-1)*n],geometry:'metacyclic',kernel:n,productLetters:a+b,notation:{products:a+' on the left',reverse:b+' on the left'},
       mul,word,matrix,matrixNames:[a.toUpperCase(),b.toUpperCase()],modulus:key==='C9rtC3'?9:undefined,root:m===8?24:n,alias,aut,outer,
       presentation:`⟨${a},${b} | ${pow(a,n)} = ${pow(b,m)} = 1, ${a}${b} = ${b}${pow(a,k**(m-1)%n)}⟩`,
       tip:`Compare a red arrow from the identity with one from {${b}}. Use the relation {${b}${a} = ${a}^${k}${b}} to explain the different steps.`};
@@ -287,7 +309,7 @@ const Catalogue=(()=>{
     const action=direct?1:key.startsWith('SD')?n/2-1:key.startsWith('SA')?n/2+1:n-1;
     const a=four?'a':'r',b=four?'b':d?'f':'s';
     const notation={[four?'ab':d?'rf':'rs']:a+' on the left',reverse:b+' on the left'};
-    if(d)Object.assign(notation,{rs:'r on the left · s = f',st:'Two reflections',perm:'Permutations'});
+    if(d)Object.assign(notation,{rs:'r on the left · s = f',sr:'s on the left · s = f',st:'Two reflections',perm:'Permutations'});
     if(direct)notation.coords='Coordinates';
     if(q)notation.quat='Quaternions';
     if(key==='Dic10')notation.ab='Semidirect product · a, b';
@@ -301,7 +323,7 @@ const Catalogue=(()=>{
         const z=['','ζ','i','ζ^3'][i%4];
         return (i>=4?'−':'')+((z+(j?'j':''))||'1');
       }
-      if(t==='reverse')return pow(b,j)+pow(a,(i*(j%2?action:1))%n)||'1';
+      if(t==='reverse'||t==='sr')return pow(t==='sr'?'s':b,j)+pow(a,(i*(j%2?action:1))%n)||'1';
       return pow(a,i)+pow(t==='rs'?'s':b,j)||'1';
     };
     const matrix=x=>{
@@ -330,7 +352,7 @@ const Catalogue=(()=>{
         return parts.join('')||'1';
       }
     }:{};
-    return {gens:[1,n],alternate:d?[n,2*n-1]:key==='Dic10'?[2,10]:[1,n+1],notation,word,mul,matrix,alias,tip,presentation,
+    return {gens:[1,n],alternate:d?[n,2*n-1]:key==='Dic10'?[2,10]:[1,n+1],productLetters:a+b,notation,word,mul,matrix,alias,tip,presentation,
       matrixNames:[a.toUpperCase(),b.toUpperCase()],root:n,geometry:four?'grid':'rings',...polygonView,
       aut:({SD16:'D_8 ⋊ C_4',SA16:'C_2 × DQ_8',C16xC2:'C_2 × DQ_8',D16:'C_16 ⋊ (C_4 × C_2)',Q32:'C_16 ⋊ (C_4 × C_2)',D13:'AGL_1(ℤ_13)',D14:'C_2 × Fr_42',Dic14:'C_2 × Fr_42',D15:'S_3 × Fr_20',C14xC2:'C_6 × S_3',D11:'AGL_1(ℤ_11)',D12:'S_3 × D_4',C12xC2:'C_2 × D_4',D7:'AGL_1(ℤ_7)',D9:'C_9 ⋊ C_6',D10:'C_2 × Fr_20',C10xC2:'C_4 × S_3',Dic12:'S_3 × D_4',Dic10:'C_2 × Fr_20',C6xC2:'C_2 × S_3',C4xC2:'D_4',C8xC2:'C_2 × D_4',C4xC4:'GL_2(ℤ_4)'})[key],outer:n===16&&!direct?({D16:'C_4 × C_2',Q32:'C_4 × C_2',SD16:'C_4',SA16:'C_2^3'})[key]:key==='D15'?'C_4':['D13','D14','Dic14'].includes(key)?'C_6':key==='D11'?'C_5':d&&n%2?'C_3':q||d?'V_4':undefined};
   }
@@ -467,7 +489,7 @@ const Catalogue=(()=>{
     // The order-four generator c acts on V4 by swapping a and b.
     const swap=[0,2,1,3];
     return {gens:[4,1],alternate:[4,2],geometry:'swap',alias:'V_4 ⋊ C_4',
-      notation:{letters:'Products',reverse:'c on the left'},aut:'V_4 ≀ C_2',outer:'D_4',
+      productLetters:'abc',notation:{letters:'Products',reverse:'c on the left'},aut:'V_4 ≀ C_2',outer:'D_4',
       word:(x,t)=>{
         const c=pow('c',x>>2),v=['','a','b','ab'];
         return (t==='reverse'?c+v[x&4?swap[x%4]:x%4]:v[x%4]+c)||'1';
@@ -557,6 +579,26 @@ const Catalogue=(()=>{
       ['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
       key==='A4'?alternating():key==='SL23'?binary():split(key);
+    if(key==='AGL15'){
+      reverseProducts(model,'rs',model.gens,[5,4]);
+      reverseProducts(model,'ab',model.gens,[5,4],'ba');
+    }
+    if(key==='Dic10')reverseProducts(model,'ab',model.alternate,[5,4],'ba');
+    if(key==='V4')reverseProducts(model,'rs',model.gens,[2,2],'sr');
+    if(key==='DQ16')reverseProducts(model,'rsf',model.gens,[8,2,2]);
+    if(model.geometry==='direct'||key==='D4xC2'){
+      const n=(model.baseSize||8)/2;
+      const letters=key==='D3xV4'?'rfcd':key==='Dic6xC2'||key==='Q8xC3'?'rsc':'rfc';
+      reverseProducts(model,letters,[1,n,2*n,...(letters.length===4?[4*n]:[])],
+        letters.length===4?[n,2,2,2]:[n,2,entry.size/(2*n)]);
+    }
+    if(model.geometry==='plane'&&key!=='C6xC3')reverseProducts(model,'rcf',model.gens,[3,3,2]);
+    if(key==='C3rtD4')reverseProducts(model,'arf',model.gens,[3,4,2]);
+    if(model.geometry==='triples')reverseProducts(model,'abc',[1,3,9],[3,3,3]);
+    if(model.notation.ab&&model.notation.coords&&!model.notation.reverse){
+      const m=key==='C5xC5'?5:3;
+      reverseProducts(model,'ab',model.gens,[entry.size/m,m]);
+    }
     const group=algebra.finiteGroup({...entry,...model,custom:true,n:entry.size/2});
     const preferred=model.preferred||({D8:[[4,13]],SD8:[[10,4]],DQ8:[[8,10],[11,9],[12,14],[1,4],[8,11],[8,12],[11,12],[13,8],[13,11],[13,12],[11]]})[key]||[];
     for(const gs of preferred)group.generated(gs).gens=gs;
@@ -569,8 +611,9 @@ const Catalogue=(()=>{
     const target=['','C20','AGL15','AGL15','Dic10'][k];
     const mul=(x,y)=>(x%5+k**(x/5|0)*(y%5))%5+5*(((x/5|0)+(y/5|0))%4);
     const word=x=>pow('a',x%5)+pow('b',x/5|0)||'1';
-    return algebra.finiteGroup({key:'action'+k,geometry:'action20',custom:true,n:10,
-      type:'C_5 ⋊_'+k+' C_4',size:20,gens:[1,5],target,k,mul,word,notation:{ab:'Products'}});
+    const model={key:'action'+k,geometry:'action20',custom:true,n:10,
+      type:'C_5 ⋊_'+k+' C_4',size:20,gens:[1,5],target,k,mul,word,notation:{ab:'Products'}};
+    return algebra.finiteGroup(reverseProducts(model,'ab',model.gens,[5,4],'ba'));
   }
   // Grow direct factors only when the new cyclic subgroup meets the
   // existing product trivially. Keep one basis for each list of orders.

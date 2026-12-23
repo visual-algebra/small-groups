@@ -6,6 +6,7 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   const errors=[];
   const p=await browser.newPage({viewport:{width:1320,height:850},reducedMotion:'reduce'});
   const click=id=>p.locator('[data-do="'+id+'"]:visible').first().click();
+  const panel=async(i,view)=>{await click('menu-panel'+i);await click('panel-'+i+'-'+view)};
   const count=sel=>p.locator(sel).count();
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(5000);
@@ -143,11 +144,11 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
     await click('menu-gens');await click('gens-alt');await click('done');
     await click('menu-types');await click('type-mini');
     assert.equal(await count('.miniature'),a.subgroups.length);
-    await click('view-table');
+    await panel(0,'table');
     assert.equal(await count('td'),a.size*a.size);
     await click('menu-sort');await click('sort-'+h.id);
     await responsive(key,'table');
-    if(key==='D8'){await click('view-square');assert.equal(await count('.axis-choice'),9)}
+    if(key==='D8'){await panel(0,'square');assert.equal(await count('.axis-choice'),9)}
     console.log('Verified',key);
   }
   if(errors.length)console.log(errors);

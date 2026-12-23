@@ -197,7 +197,19 @@ function finiteGroup(data){
         if(y!==undefined)return {g,y,end:step(y,g)};
       }
     }
-    const view={...group,side,opposite,step,sites,action,orbitCount,obstruction};
+    // Match the order of factors to the reading direction. Each pair
+    // names two spellings of the same elements, independent of the action.
+    const first=data.custom?Object.keys(data.notation)[0]:data.quaternion?'quat':data.dic?'rs':'rf';
+    const pairs=data.custom?[]:[['rf','fr'],['rs','sr']];
+    if(data.notation?.reverse)pairs.push([first,'reverse']);
+    if(data.notation?.sr)pairs.push(['rs','sr']);
+    if(data.notation?.ba)pairs.push(['ab','ba']);
+    function notationFor(id=first){
+      const pair=pairs.find(p=>p.includes(id));
+      return pair?pair[left?1:0]:id;
+    }
+    const view={...group,side,opposite,step,sites,action,orbitCount,obstruction,
+      notationFor,defaultNotation:notationFor()};
     if(left){
       for(const key of ['cycles','permutation','square']){
         if(data[key])view[key]=x=>data[key](sites[x]);
@@ -330,6 +342,18 @@ function finiteGroup(data){
   const complements = subgroups.filter(n => n.normal && n.index > 1 && n.index < size)
     .flatMap(n => subgroups.filter(k => k.members.length === n.index &&
       k.members.every(x => !x || !n.members.includes(x))).map(k => [n,k]));
+  // Prefer the chosen generators when they already exhibit a split
+  // extension with two cyclic factors. The normal factor comes first.
+  function cyclicFactors(pair){
+    if(center.id==='G'||pair.length!==2)return null;
+    for(const [h,k] of complements)for(const [a,b] of [pair,[pair[1],pair[0]]]){
+      if(h.members.includes(a)&&k.members.includes(b)&&
+         order(a)===h.members.length&&order(b)===k.members.length)return [a,b];
+    }
+    return null;
+  }
+  const split=cyclicFactors(gens) || (center.id!=='G'&&complements
+    .find(([h,k])=>h.gens.length===1&&k.gens.length===1)?.map(h=>h.gens[0]));
   const productClasses=[];
   const conjugateSub=(g,h)=>find(h.members.map(x=>conjugate(g,x)));
   for(const [n,k] of complements) {
@@ -344,7 +368,7 @@ function finiteGroup(data){
   }
   const group={...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,withAction,elementClasses,shoeboxes,quotient,center,centralizers,
-    automorphisms,derived,complements,productClasses};
+    automorphisms,derived,complements,productClasses,cyclicFactors,split};
   return withAction('right');
 }
 const Algebra=dihedral(4);
