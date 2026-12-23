@@ -279,17 +279,20 @@ function diagramsFor(A) {
   }
   function vertex(x,p,s,look,cycle=false) {
     const w=s.bookLabels?.[x]||word(x,s.notation);
+    const showOrder=s.showOrder&&!cycle;
     const target=s.compare?'data-do="trace-'+(s.traceIds?.[x]??x)+'"':'data-v="'+x+'"';
     const description=s.byOrder?'Compare elements of this order.':s.compare?'Choose this starting vertex.':'Centralizer '+plain(name(A.centralizers[x],s))+'. Select its cyclic subgroup.';
     const active=look.focus[x], byClass=s.colorClasses && s.mode==='elements';
     const bg=byClass ? symColors[x] : look.colors[x] || (cycle && s.cycleColor?symColors[x]:'#dfe1e3');
     return `<g transform="translate(${p})" ${target} ${s.byOrder&&A.center.members.includes(x)?'data-central':''} tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
-      aria-label="${plain(w)}, ${actions[x]}. ${description}">
+      aria-label="${plain(w)}, ${showOrder?'Order '+A.order(x):actions[x]}. ${description}">
       ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="${disc(s)+5}"/><circle r="${disc(s)}" class="disc" fill="${bg}"/>
-      ${s.matrices?matrixLabel(x,s):s.bare?'':elementLabel(0,0,w,vertexFont(w,s))}`}
+      ${s.matrices?matrixLabel(x,s):s.bare?'':showOrder?label(0,0,String(A.order(x))):elementLabel(0,0,w,vertexFont(w,s))}`}
     </g>`;
   }
   function cayley(s,h) {
+    // Override only this drawing. Keep the selected notation for hover and linked views.
+    if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     const {pts,rings,quarters,dicRings,grid,split,polygon}=layout(s), look=appearance(s,h), cs=palette(s.gens);
     const failure = h && s.mode==='failure' ? A.obstruction(h,s.gens) : null;
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;

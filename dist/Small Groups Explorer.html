@@ -3039,17 +3039,20 @@ function diagramsFor(A) {
   }
   function vertex(x,p,s,look,cycle=false) {
     const w=s.bookLabels?.[x]||word(x,s.notation);
+    const showOrder=s.showOrder&&!cycle;
     const target=s.compare?'data-do="trace-'+(s.traceIds?.[x]??x)+'"':'data-v="'+x+'"';
     const description=s.byOrder?'Compare elements of this order.':s.compare?'Choose this starting vertex.':'Centralizer '+plain(name(A.centralizers[x],s))+'. Select its cyclic subgroup.';
     const active=look.focus[x], byClass=s.colorClasses && s.mode==='elements';
     const bg=byClass ? symColors[x] : look.colors[x] || (cycle && s.cycleColor?symColors[x]:'#dfe1e3');
     return `<g transform="translate(${p})" ${target} ${s.byOrder&&A.center.members.includes(x)?'data-central':''} tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
-      aria-label="${plain(w)}, ${actions[x]}. ${description}">
+      aria-label="${plain(w)}, ${showOrder?'Order '+A.order(x):actions[x]}. ${description}">
       ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="${disc(s)+5}"/><circle r="${disc(s)}" class="disc" fill="${bg}"/>
-      ${s.matrices?matrixLabel(x,s):s.bare?'':elementLabel(0,0,w,vertexFont(w,s))}`}
+      ${s.matrices?matrixLabel(x,s):s.bare?'':showOrder?label(0,0,String(A.order(x))):elementLabel(0,0,w,vertexFont(w,s))}`}
     </g>`;
   }
   function cayley(s,h) {
+    // Override only this drawing. Keep the selected notation for hover and linked views.
+    if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     const {pts,rings,quarters,dicRings,grid,split,polygon}=layout(s), look=appearance(s,h), cs=palette(s.gens);
     const failure = h && s.mode==='failure' ? A.obstruction(h,s.gens) : null;
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
@@ -3714,7 +3717,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
   useGroup(initialComparison?comparisons[page].keys?.[0]||'C20':
     ['D3','D4','D5','D6','Q8','Dic6',...Catalogue.entries.map(e=>e.key)].includes(page)?page:4);
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph', panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
+  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
     types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size===32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s=fresh();
@@ -3973,6 +3976,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
     return forms[id]?m(forms[id]):'';
   }
   function labelTitle(){
+    if(s.view==='graph'&&s.showOrder&&!s.collapsed)return 'Order';
     if(s.matrices)return 'Matrices';
     if(s.bare)return 'Hidden';
     if(s.squares)return 'Squares';
@@ -4080,6 +4084,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
       additive()?'Row + column · Select a cell to see the sum':['perm','maps'].includes(s.notation)?
         'Row × column · Apply the '+(leftAction()?'column':'row')+' first':'Row × column · Select a cell to see the product';
     if(s.mode==='normalizer'||s.mode==='compare') return 'Blue cosets are both left and right cosets.';
+    if(view==='graph'&&s.showOrder)return 'Element orders · Hover over a vertex to see its label.';
     if(s.matrices&&A.custom)return matrixNote();
     if(s.matrices)return 'Complex matrices · '+rootLegend();
     if(view==='cycle' && !h) return cycleSummary();
@@ -4335,7 +4340,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
   let browseOrder=0;
   function layoutChoices(){
     const dic=A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key);
-    const items=dic?[['auto','Aligned rings'],['offset','Offset rings'],['octagon','Cycles of s · Chapter 2']]:
+    const items=dic?[['auto','Aligned rings ('+m('r')+'-cycles)'],['octagon','Cycles of '+m('s')],['offset','Offset rings']]:
       A.key==='C9rtC3'?[['auto','Ring steps +1, −2, +4'],['fourFirst','Ring steps +1, +4, −2']]:[['auto','Automatic']];
     if(A.shape&&!A.dic){
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
@@ -4425,7 +4430,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
         if(A.key==='D4')words.push(['labels-square','Square configurations',s.squares]);
         words.push(['labels-hide','Hide labels',s.bare]);
       }
-      return '<h3>Element labels</h3>'+options(words)+(graph?toggle('colors','Color by conjugacy class',classColorsOn()):'');
+      return '<h3>Element labels</h3>'+(s.view==='graph'?toggle('showorder','Show order',s.showOrder):'')+options(words)+(graph?toggle('colors','Color by conjugacy class',classColorsOn()):'');
     }
     if(key==='types') return options([['type-gen','Generators',!s.types&&!s.mini],['type-iso','Isomorphism types',s.types],['type-mini','Cycle graphs',s.mini]]);
     if(key==='axis') return '<h3>Level labels</h3>'+['index','order'].map(k=>
@@ -4569,7 +4574,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
       <h3>Follow the blue arrows</h3>
       <p>Start at 1. Two steps by ${m('s = j')} take you to ${m('−1')}, the same destination as ${n/2} steps by ${m(A.quaternion?'r = i':'r = ζ_6')}. Two more blue steps take you home.</p>
       <h3>See the shared center</h3>
-      <p>Open Layout and choose Cycles of s. Turn on Three views and select ${m(N(A.center))} in the lattice. Every maximal cycle contains both highlighted elements.</p>
+      <p>Open Layout and choose Cycles of ${m('s')}. Turn on Three views and select ${m(N(A.center))} in the lattice. Every maximal cycle contains both highlighted elements.</p>
       <h3>Compare labels</h3>
       <p>Choose quaternions, generator words or matrices under Labels. The vertices stay in place. In Group properties, compare the matrices for ${m('r')} and ${m('s')} with those for ${m('r')} and ${m('f')} in ${m('D_'+n)}.</p>
       <h3>Try a quotient</h3>
@@ -4831,7 +4836,7 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
       const previous=s, previousDefault=A.defaultNotation, wasCustom=A.custom, wasDic=A.dic, twoReflections=!A.custom&&!A.dic&&A.same(s.gens,[n,size-1]);
       useGroup(v);
       s=fresh();
-      for(const key of ['triple','panels','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','classNormalizers','individual','colorClasses','cycleColor'])s[key]=previous[key];
+      for(const key of ['triple','panels','showOrder','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','classNormalizers','individual','colorClasses','cycleColor'])s[key]=previous[key];
       if(!A.custom&&!wasCustom&&previous.notation!==previousDefault&&(wasDic===A.dic||['rs','sr'].includes(previous.notation)))s.notation=previous.notation;
       if((!A.shape||A.dic) && s.view==='square')s.view='graph';
       if((!A.shape||A.dic)&&s.panels.includes('square')){
@@ -4894,7 +4899,12 @@ if (typeof module !== 'undefined') module.exports = Diagrams;
       s.types=v==='iso';s.mini=v==='mini';
       if(s.mini)s.collapsed=false;
     }
+    if(action==='showorder'){
+      s.showOrder=!s.showOrder;
+      if(s.showOrder)s.collapsed=false;
+    }
     if(action==='labels'){
+      s.showOrder=false;
       s.bare=v==='hide';s.squares=v==='square';
       s.matrices=v==='matrix'||v==='signed';
       if((A.key==='SL23'||A.modulus===3)&&s.matrices)s.signed=v==='signed';
