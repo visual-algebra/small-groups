@@ -428,3 +428,14 @@ test('a shared order scale preserves all subgroups and their conjugacy classes',
     }
   }
 });
+
+test('Dic12 places the D6 quotient over its center with vertical rotation and reflection chains',()=>{
+  const a=C.create('Dic12'),p=geometry(a).lattice(false);
+  const x=(...gens)=>p.xs[a.generated(gens).id];
+  assert.equal(a.quotient(a.center).type,'D_6');
+  assert.equal(x(1),x(2));
+  assert.equal(x(2),x(4));
+  assert.equal(x(3),x(6));
+  for(let i=0;i<3;i++)assert.equal(x(3,12+i),x([15,13,17][i]));
+  assert.ok(p.width<1100);
+});

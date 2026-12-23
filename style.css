@@ -1001,3 +1001,8 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 #right[data-group=S4] .axis text{font-size:36px}
 #right[data-group=S4] .axis text:first-child{font-size:25px}
 #right[data-group=S4] .class-ring{stroke-width:2.4;stroke-dasharray:7 5}
+
+/* Keep the taller homework lattices legible at their natural aspect ratio. */
+body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:has(.zoomed)) .viewport:has(.hex-lattice){height:clamp(360px, min(43vw, 59vh), 580px)}
+#right .hex-lattice .axis text{font-size:34px}
+#right .hex-lattice .axis text:first-child{font-size:28px}
