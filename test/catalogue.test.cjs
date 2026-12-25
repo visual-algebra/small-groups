@@ -442,8 +442,46 @@ test('Dic12 places the D6 quotient over its center with vertical rotation and re
   assert.ok(x(3,13)-x(3,12)>=140);
 });
 
+test('prime and prime-square cyclic lattices give each inclusion a longer vertical step',()=>{
+  for(const n of [2,3,4,5,7,9,11,13,17,19,23,25,29,31]){
+    const {xs,ys}=geometry(C.create('C'+n)).lattice(false);
+    assert.equal(new Set(Object.values(xs)).size,1);
+    assert.ok(ys.slice(1).every((y,i)=>y-ys[i]===165));
+  }
+  const g=geometry(C.create('C2x4'));
+  assert.ok(g.lattice(false,true).height>2500);
+});
+
+test('Chapter 4 centers the three maximal subgroups and involutions around the Klein four group',()=>{
+  const a=C.create('C4rtC4'),{xs,width}=geometry(a).lattice(false);
+  const sites=n=>a.subgroups.filter(h=>h.members.length===n).map(h=>xs[h.id]).sort((x,y)=>x-y);
+  const [left,middle,right]=sites(8);
+  assert.equal(left+right,width);
+  assert.deepEqual(sites(2),sites(8));
+  for(const id of ['G','center','e'])assert.equal(xs[id],middle);
+  const unit=(right-middle)/1.5;
+  const expected=[-3,-2,-4/3,-2/3,0,1.5,3];
+  sites(4).forEach((x,i)=>assert.ok(Math.abs(x-middle-unit*expected[i])<1e-6));
+});
+
+test('matching product lattices keep the end covers and reflection pairs vertical',()=>{
+  for(const key of ['C6xC2','C10xC2','C12xC2','C14xC2']){
+    const a=C.create(key),{xs}=geometry(a).lattice(false);
+    assert.ok(a.subgroups.some(h=>h.index===2&&xs[h.id]===xs.G),key);
+    assert.ok(a.subgroups.some(h=>h.members.length===2&&xs[h.id]===xs.e),key);
+  }
+  for(const key of ['D10','D14']){
+    const a=C.create(key),{xs}=geometry(a).lattice(false);
+    for(const v of a.subgroups.filter(h=>h.members.length===4)){
+      assert.ok(a.subgroups.some(h=>h.members.length===2&&h.over.includes(v.id)&&xs[h.id]===xs[v.id]));
+    }
+  }
+});
+
 test('the revised lattices leave labels clear of unrelated covers',()=>{
-  for(const key of ['S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14']){
+  for(const key of ['S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14',
+    'C12','C24','C30','C6xC3','C12xC2','C4rtC4','C4xV4','D4xC2','Q8xC2','C3rtC8','Q8xC3','SL23',
+    'D7','D8','SD8','C7rtC3','D10','D11','D13','D14']){
     const a=key==='Dic6'?Algebra.dicyclic(6):C.create(key),d=D.forGroup(a);
     const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true});
     const nodes=[...svg.matchAll(/data-sub="(\w+)"[^>]+translate\(([^,]+),([^)]+)\)[\s\S]*?<ellipse rx="([^"]+)" ry="([^"]+)"/g)];

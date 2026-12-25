@@ -587,11 +587,23 @@
       ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div>
       ${titled('classes','Close conjugacy classes','close')}`;
   }
-  // Move the scales outside the horizontal scroller. Their vertical units
-  // match the lattice even when its SVG is letterboxed or the panel resizes.
+  // Keep the two scales against the sides of the panel, including when a
+  // tall lattice leaves space between its viewBox and the panel edges.
   function alignScales(){
     const scroller=$('right').querySelector('.lattice-zoom');
-    if(!scroller||!scroller.clientWidth)return;
+    if(!scroller){
+      const svg=$('right').querySelector('.lattice');
+      if(!svg?.clientHeight)return;
+      const {width,height}=svg.viewBox.baseVal;
+      const extra=Math.max(0,(svg.clientWidth*height/svg.clientHeight-width)/2);
+      for(const axis of svg.querySelectorAll('.axis.scaled')){
+        const left=axis.firstElementChild.textContent==='Index';
+        axis.setAttribute('transform',`translate(${left?-extra:extra} 0)`);
+      }
+      return;
+    }
+    // Zoomed lattices use separate rails outside the horizontal scroller.
+    if(!scroller.clientWidth)return;
     const svg=scroller.querySelector('.figure'),scale=svg.getScreenCTM().a;
     const offset=(svg.clientHeight-svg.viewBox.baseVal.height*scale)/2-scroller.scrollTop;
     for(const axis of $('right').querySelectorAll('.scale-rail .axis')){
@@ -686,6 +698,7 @@
         ${A.subgroups.length>=98&&h&&h.id!=='G'&&h.id!=='e'?toggle('focus','Focus on subgroup',s.focus):s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div></div>`;
     scaleObserver.disconnect();
     if(subgroups&&s.zoom)zoomLattice(right,oldScroll,h);
+    else if(subgroups)scaleObserver.observe(right.querySelector('.lattice'));
     emphasizeCovers(h);
     $('explore').innerHTML=explorer(h);
     $('explore').hidden=s.showClasses && !h;

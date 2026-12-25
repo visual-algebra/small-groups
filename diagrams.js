@@ -686,6 +686,13 @@ function diagramsFor(A) {
     const custom=(geo||A.key==='Dic6'||A.key==='D6'&&!diagram)?geometry.lattice(diagram,overview,groups):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
+    // The same SVG can appear in a catalog tile or a full-size panel.
+    // Keep the scales proportional to it, with a cap for close order levels.
+    const scales=custom&&!s.chart;
+    const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
+    const numberSize=overview?96:scales?Math.round(Math.min(48,spacing*.8,Math.max(28,custom.width*.041))):0;
+    const titleSize=overview?61:Math.min(31,Math.round(numberSize*.74));
+    const inset=Math.ceil(1.55*titleSize);
     // On narrow portrait screens the 35 order-four subgroups run down
     // the page. Keep their labels horizontal and transpose both scales.
     const level=m=>180+rows.indexOf(m)*438;
@@ -708,16 +715,22 @@ function diagramsFor(A) {
     }
     // Adapt the label to its own row rather than the densest row.
     // The remaining space keeps outlines, hover targets and scales apart.
-    const fitRow=custom&&!s.chart&&!s.mini&&['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
-      'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32'].includes(A.key);
+    const fitRow=scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+      'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
+      'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
+    const rowLimit=A.geometry==='circle'?(rows.length>=6?42:34):({
+      A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
+    })[A.key]||33;
     const slots={};
     if(fitRow){
+      const rail=inset+numberSize*.66;
       for(const n of rows){
         const row=groups.filter(k=>k.members.length===n&&key(k.id)===k.id).sort((a,b)=>column(a)-column(b));
         row.forEach((k,i)=>{
           const x=column(k);
-          slots[k.id]=Math.min(i?x-column(row[i-1]):2*x-110,
-            i+1<row.length?column(row[i+1])-x:2*(custom.width-x)-110)-6;
+          slots[k.id]=Math.min(i?x-column(row[i-1]):2*(x-rail),
+            i+1<row.length?column(row[i+1])-x:2*(custom.width-x-rail))-6;
         });
       }
     }
@@ -749,14 +762,13 @@ function diagramsFor(A) {
       if(A.key==='DQ8'&&!diagram)width=k.members.length===2?74:Math.max(width,115);
       if(A.key==='Dic12'&&diagram)width=k.gens.length>1?120:82;
       if(hexagon)width=k.gens.length>1?(k.members.length===size/2?134:96):k.members.length===size/6?80:106;
-      if(A.key==='C4rtC4')width=k.id==='G'?134:96;
       if(overview)width=vertical?(k.members.length===4||k.members.length===8?363:265):k.members.length===4?100:204;
       if(compact)width=k.id==='G'?190:custom.compact?
         (A.key==='C4xV4'&&k.members.length!==4||A.key==='D4xC2'&&k.members.length===8?126:
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
       if(s.mini)width=80;
-      const maxFont=({A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38})[A.key]||33;
+      const maxFont=!diagram&&['D10','D14'].includes(A.key)&&k.members.length<=4&&k.members.length>1?23:rowLimit;
       if(fitRow)width=Math.min(slots[k.id],Math.max(64,em(str)*maxFont+9));
       if(chart)width=Math.min(chart.space[k.id],Math.max(29,em(str)*21+10));
       const pair=str.startsWith('⟨')&&str.includes(', ');
@@ -764,9 +776,9 @@ function diagramsFor(A) {
       const words=stacked?str.split(', '):[];
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
-      const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:custom?.compact?16:14;
-      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact||A.key==='C4rtC4'?23:20;
-      const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:compact?35:A.key==='C4rtC4'?32:28;
+      const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
+      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
       const font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       const special=look.secondary.map(key).includes(k.id);
       const factorClass=k===complement?'complement':k===normal?'kernel':'';
@@ -830,7 +842,7 @@ function diagramsFor(A) {
         if(s.dots)return v;
         const radius=radii[node];
         const dy=Math.abs(other[1]-v[1]), dx=Math.abs(diff);
-        const gap=fitRow||hexagon||chart||compact||groups.length>=98?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
+        const gap=fitRow||hexagon||chart||compact||groups.length>=98?heights[node]+1:overview?47:s.normal||s.subClasses&&!diagram||q||h?23:18;
         const fraction=s.mini?Math.min(43/dy,42/dx):
           1/Math.hypot(dx/(radius+2),dy/gap);
         return v.map((z,i)=>z+(other[i]-z)*fraction);
@@ -842,14 +854,15 @@ function diagramsFor(A) {
         class="cover ${q?(active(k)?'strong':'dim'):''}" data-bottom="${id}" data-top="${target}"/>`);
     }
     const divisor=q && s.collapsed ? h.members.length : 1;
-    const scale=(title,x,value)=>`<g class="axis"><text x="${x}" y="${overview?32:fitRow?23:custom?26:A.key==='D6'?22:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
-      `<text x="${x}" y="${y(n)+(custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
+    const sizes=scales?` style="--numbers:${numberSize}px;--heading:${titleSize}px"`:'';
+    const scale=(title,x,value)=>`<g class="axis${scales?' scaled':''}"${sizes}><text x="${x}" y="${scales?titleSize+1:custom?26:A.key==='D6'?22:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
+      `<text x="${x}" y="${y(n)+(scales?numberSize*.35:custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
     let orderX=n===5?598:514, viewBox=n===5?'0 0 628 392':'0 0 540 392';
     if(n===6){
       orderX=diagram?617:796;
       viewBox=diagram?'-10 0 662 592':'-12 0 842 592';
     }
-    if(custom){orderX=custom.width-custom.margin/2+(compact?14:22);viewBox='0 0 '+custom.width+' '+custom.height}
+    if(custom){orderX=custom.width-inset;viewBox='0 0 '+custom.width+' '+custom.height}
     if(chart)viewBox='0 0 '+chart.width+' '+chart.height;
     if(vertical){
       const rail=(title,y,value)=>`<g class="axis"><text x="180" y="${y}">${title}</text>${rows.map(m=>
@@ -857,7 +870,7 @@ function diagramsFor(A) {
       const axis=(s.index?rail('Index',-22,m=>size/m):'')+(s.order?rail('Order',custom.width-30,m=>m):'');
       return frame(links.join('')+nodes.join('')+axis,'Subgroup lattice of '+plain(A.type),'lattice portrait',`0 -90 2112 ${custom.width+165}`);
     }
-    const axis=(s.index?scale('Index',custom?custom.margin/2-(compact?14:22):n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
+    const axis=(s.index?scale('Index',custom?inset:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
     return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',
       diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),hexagon?'lattice hex-lattice':'lattice',viewBox);
   }

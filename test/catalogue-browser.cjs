@@ -93,6 +93,17 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
       assert.ok(coverage.fit&&coverage.height>.8);
       assert.equal(await count('#right .lattice-zoom'),0);
     }
+    if(['C12','C24','C30','Q8xC3','C3rtC8','SL23'].includes(key)){
+      for(const width of [1360,390]){
+        await p.setViewportSize({width,height:850});
+        await p.waitForFunction(()=>{
+          const svg=document.querySelector('#right .lattice'),box=svg.getBoundingClientRect();
+          const [index,order]=Array.from(svg.querySelectorAll('.axis'),g=>g.getBoundingClientRect());
+          return index.left>=box.left-1&&index.left<box.left+12&&order.right<=box.right+1&&order.right>box.right-12;
+        });
+      }
+      await p.setViewportSize({width:1320,height:850});
+    }
     assert.equal(await count('.vertex .disc[fill="#dfe1e3"]'),a.size);
     if(key==='C2x4'){
       assert.equal(await count('.scale-rail .axis'),2);

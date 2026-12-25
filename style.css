@@ -103,6 +103,8 @@ g.dim:is(:hover,:focus-visible,.preview){opacity:1}
 .subnode.picked text{fill:white}
 .axis text{font:500 14px system-ui;fill:#79898e;text-anchor:middle}
 .axis text:first-child{font-size:12px;font-weight:550}
+.figure.lattice .axis.scaled text{font-size:var(--numbers);fill:#52686e}
+.figure.lattice .axis.scaled text:first-child{font-size:var(--heading)}
 .caption{justify-content:center;gap:12px;min-height:54px;padding:10px 14px;border-top:1px solid #e8eeee;color:var(--soft);font-size:13px;line-height:1.45;text-align:center}
 .caption>span:not(.math,.key){color:#8ca3a5}
 .caption .key+.key{margin-left:18px}
@@ -788,14 +790,10 @@ body[data-n="4"]{--cells:9}
 }
 
 /* The larger groups have room for larger level numbers in SVG coordinates. */
-#right[data-group=D6] .axis text{font-size:22px;fill:#52686e}
-#right[data-group=D6] .axis text:first-child{font-size:18px}
+#right[data-group=D6] .axis:not(.scaled) text{font-size:22px;fill:#52686e}
+#right[data-group=D6] .axis:not(.scaled) text:first-child{font-size:18px}
 .catalogue .axis text{font-size:21px;fill:#52686e}
 .catalogue .axis text:first-child{font-size:17px}
-body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text{font-size:25px}
-body:is([data-group=D8],[data-group=DQ8],[data-group=SD8],[data-group=C4rtC4],[data-group=AGL15],[data-group=Dic10]) .axis text:first-child{font-size:20px}
-#right.overview .axis text{font-size:46px}
-#right.overview .axis text:first-child{font-size:31px}
 #right.overview .portrait .axis text{font-size:65px}
 #right.overview .portrait .axis text:first-child{font-size:60px}
 #right.overview .portrait .cover:not(.strong){stroke-width:4}
@@ -810,8 +808,6 @@ body:has(#right.wide.full) main.wrap{width:100%;max-width:none;padding:0}
 #right.wide.full{height:100dvh;min-height:340px;border-radius:0}
 #right.wide.full .viewport{height:0;min-height:0}
 #right.wide.full .lattice-foot{min-height:64px}
-body[data-group=SL23] .axis text{font-size:32px}
-body[data-group=SL23] .axis text:first-child{font-size:24px}
 .auto-pages{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px}
 .auto-pages button:disabled{opacity:.45;cursor:default}
 .tabs [data-do=zoom]+.icon-btn{margin-left:-14px}
@@ -893,9 +889,8 @@ body[data-group=SL23] .axis text:first-child{font-size:24px}
 #right.dense .cover.dim{opacity:.08}
 #right .cover.incident:not(.dim){stroke:var(--green);stroke-width:3;opacity:1}
 .lattice-zoom .figure{overflow:hidden}
+#right .scale-rail .axis text{font-size:26px}
 #right .scale-rail .axis text:first-child{font-size:19px}
-body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[data-group=C3rtD3],[data-group=D3xC3],[data-group=S4],[data-group=A4xC2]) .axis text{font-size:30px}
-body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[data-group=C3rtD3],[data-group=D3xC3],[data-group=S4],[data-group=A4xC2]) .axis text:first-child{font-size:23px}
 #right.full .scale-rail{width:60px}
 #right .lattice-zoom{overscroll-behavior:contain}
 #right.dense .subnode:not(.picked,.normal,.secondary,.preview,.class-cyclic,.class-centralizer,:hover,:focus-visible) .outline{fill:white}
@@ -976,8 +971,6 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 #right .subnode.class-cyclic text{fill:white}
 #right .subnode.class-centralizer .outline{stroke:#9231cd;stroke-width:5;stroke-dasharray:none}
 #right .subnode.class-centralizer:not(.class-cyclic) .outline{fill:#f4e6ff}
-#right:is([data-group=C4xV4],[data-group=D4xC2],[data-group=Heis3],[data-group=C3x3],[data-group=C6xV4],[data-group=D3xV4]) .axis text{font-size:30px}
-#right:is([data-group=C4xV4],[data-group=D4xC2],[data-group=Heis3],[data-group=C3x3],[data-group=C6xV4],[data-group=D3xV4]) .axis text:first-child{font-size:22px}
 .class-key{display:inline-flex;gap:5px;align-items:center;margin:2px 4px}
 .class-key:before{content:"";display:inline-block;height:11px;width:15px;border-radius:50%;box-sizing:border-box}
 .cyclic-key:before{background:var(--green)}
@@ -1003,14 +996,10 @@ body:is([data-group=D7],[data-group=D9],[data-group=D10],[data-group=Dic12],[dat
 .norm-mark{display:none;pointer-events:none}
 .class-normalizer .norm-mark{display:block;stroke:#1465d4;stroke-width:5;stroke-linecap:round}
 #right[data-group=S4] .cover:not(.incident,.dim,.strong){stroke:#526373;opacity:.62;stroke-width:2}
-#right[data-group=S4] .axis text{font-size:36px}
-#right[data-group=S4] .axis text:first-child{font-size:25px}
 #right[data-group=S4] .class-ring{stroke-width:2.4;stroke-dasharray:7 5}
 
 /* Keep the taller homework lattices legible at their natural aspect ratio. */
 body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:has(.zoomed)) .viewport:has(.hex-lattice){height:clamp(360px, min(43vw, 59vh), 580px)}
-#right .hex-lattice .axis text{font-size:34px}
-#right .hex-lattice .axis text:first-child{font-size:28px}
 
 /* Shared entry point for examples, comparisons and the full catalogue. */
 #home-link{color:var(--forest);padding:7px;gap:5px;border-radius:7px}
@@ -1092,11 +1081,6 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 .detached main.wrap{width:100%;max-width:none;padding:0}
 .detached .sheet.full{height:100dvh;min-height:360px;border-radius:0}
 .detached .sheet.full .viewport{height:0;min-height:0}
-#right:is([data-group=Dic6],[data-group=Dic10],[data-group=Dic14],[data-group=AGL15],[data-group=A4],[data-group=C2x3],[data-group=Q32]) .axis text{font-size:29px;fill:#52686e}
-#right:is([data-group=Dic6],[data-group=Dic10],[data-group=Dic14],[data-group=AGL15],[data-group=A4],[data-group=C2x3],[data-group=Q32]) .axis text:first-child{font-size:23px}
-#right:is([data-group=Dic14],[data-group=A4]) .axis text{font-size:34px}
-#right[data-group=Dic12] .hex-lattice .axis text{font-size:39px}
-#right[data-group=Dic12] .hex-lattice .axis text:first-child{font-size:29px}
 body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .boxes{container-type:inline-size}
 body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .math{font-size:clamp(10px,calc(30cqw / var(--cols)),20px)}
 @media(min-width:901px){
@@ -1143,8 +1127,9 @@ body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .
 .vc-art .figure{pointer-events:none;overflow:hidden}
 .vc-art .sub-dot{fill:#203a42}
 .vc-art .cover{stroke-width:2}
+.vc-grid .subnode .outline{fill:white}
 .vc-art .axis text{font-size:24px}
-.vc-art .hex-lattice .axis text{font-size:36px}
+.vc-art .axis text:first-child{font-size:18px}
 .vc-layout{text-align:center;min-height:22px}
 #directory .vc-layout .math{font-size:16px}
 .vc-row-head{padding:13px 18px;border-bottom:1px solid var(--line)}

@@ -4,7 +4,15 @@ Add new observations under **Open suggestions**. Include the group, view, label 
 
 ## Open suggestions
 
-No open items from the first review.
+No open items from the lattice review.
+
+## Visual Catalog lattice review
+
+- [x] Increase vertical spacing for prime and prime-square cyclic groups and the 67-subgroup lattice of C₂⁴.
+- [x] Size the index and order columns to the drawing and the space between rows. Keep the columns near the panel edges when the window changes size.
+- [x] Line up the end covers for C₆ × C₂, C₁₀ × C₂ and C₁₄ × C₂. Align the Klein four groups with their reflections in D₁₀ and D₁₄ as in D₆.
+- [x] Center the conjugate subgroups in D₇, D₁₁, D₁₃ and C₇ ⋊ C₃. Give the rotation branch room on the left.
+- [x] Follow the Chapter 4 drawing for C₄ ⋊ C₄. Improve label spacing on the other order-16 lattices, the cyclic groups, C₃ ⋊ C₈, Q₈ × C₃ and SL₂(ℤ₃).
 
 ## First review
 
