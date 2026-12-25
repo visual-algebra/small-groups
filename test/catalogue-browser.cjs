@@ -11,9 +11,9 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(5000);
   const url=process.argv[2]||pathToFileURL('index.html').href;
-  await p.goto(url);
+  await p.goto(url+'#D4');
   await click('menu-group');
-  assert.equal(await count('#popup [data-do^="group-"]'),105);
+  assert.equal(await count('#popup [data-do^="group-"]'),106);
   assert.equal(await count('#popup [data-do^="preset-"]'),0);
   assert.deepEqual(await p.locator('#popup .cyclic-grid button').evaluateAll(xs=>xs.map(x=>x.dataset.do)),
     Array.from({length:32},(_,i)=>'group-C'+(i+1)));

@@ -45,7 +45,7 @@ function diagramsFor(A) {
   function name(h,s) {
     if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
-      const t=s.notation==='perm'&&A.shape?A.defaultNotation:s.notation==='perm'&&A.geometry==='truncated'?'words':s.notation;
+      const t=s.notation==='perm'&&A.shape?A.defaultNotation:s.notation==='perm'&&['truncated','octahedral'].includes(A.geometry)?'words':s.notation;
       return '⟨'+(h.gens.map(x=>word(x,t)).join(', ')||word(0,t))+'⟩';
     }
     const pairs=n===4?{sides:[4,6],corners:[7,5]}:
@@ -109,6 +109,9 @@ function diagramsFor(A) {
       gens.forEach((x,i)=>{if(i<4)c[x]=[red,blue,'#3cac13','#D287FF'][i]});
       return c;
     }
+    if(A.key==='S4xC2'&&gens&&A.same(gens,A.alternate)){
+      return colors.map((c,x)=>({4:red,13:blue,24:green})[x]||c);
+    }
     if((A.key==='S4'&&gens?.length>1&&!A.same(gens,A.gens))||(radial&&gens?.[0]===n&&gens[1]===2)){
       const c=colors.slice();
       gens.forEach((x,i)=>{if(i<3)c[x]=[red,blue,green][i]});
@@ -168,7 +171,7 @@ function diagramsFor(A) {
       if(s.relabel)return bookLayout({...s,relabel:false});
     }
     const plan=bookLayout({...s,gens:s.gens?.map(x=>sites[x])});
-    return {...plan,pts:sites.map(x=>plan.pts[x]),...(plan.sites?{sites:plan.sites.map(x=>sites[x])}:{})};
+    return {...plan,pts:sites.map(x=>plan.pts[x]),...(plan.depth?{depth:sites.map(x=>plan.depth[x])}:{}),...(plan.sites?{sites:plan.sites.map(x=>sites[x])}:{})};
   }
   function bookLayout(s) {
     if(A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)){
@@ -296,6 +299,7 @@ function diagramsFor(A) {
     if(s.radius&&s.notation==='perm')return Math.min(22,s.radius*1.7/(.5*w.length-.2));
     if(s.radius)return Math.min(s.radius*1.02,1.68*s.radius/em(w));
     if(s.notation==='maps'&&w.length>=3)return 14;
+    if(A.key==='S4xC2')return Math.min(23,38/em(w));
     if(s.notation==='perm')return 16;
     if(/^[a-zA-Z]+(?:\^\d+[a-zA-Z]*)+$/.test(w))return Math.min(23,Math.floor(37/(em(w)-0.08*(w.match(/[rs]/g)?.length||0))));
     if(A.geometry==='action20'&&w.length>3)return 18;
@@ -319,7 +323,7 @@ function diagramsFor(A) {
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height}=layout(s), look=appearance(s,h), cs=palette(s.gens);
+    const {pts,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth}=layout(s), look=appearance(s,h), cs=palette(s.gens);
     const failure = h && s.mode==='failure' ? A.obstruction(h,s.gens) : null;
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
     let lines='',gridPad=disc(s)+12,sidePad=gridPad;
@@ -359,7 +363,7 @@ function diagramsFor(A) {
       const jump=single&&Math.acos(Math.cos(angle(a)-angle(b)))>2*Math.PI/size+.001;
       const circle=geo&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01 && (A.geometry!=='rings'||g===1||g===n-1);
-      if(geo&&!split&&!spokes){
+      if(geo&&!split&&!spokes&&!depth&&s.layout!=='prism'){
         if(jump&&!reverse&&Math.acos(Math.cos(angle(a)-angle(b)))<1.2){
           bend=Math.sign(Math.sin(angle(b)-angle(a)))*65;
         }
@@ -402,11 +406,17 @@ function diagramsFor(A) {
         const r=Math.abs(a[0]-270),level=Math.round((r-82)/86);
         bend=(level%2?1:-1)*Math.sign(a[0]-b[0])*r*1.25;
       }
-      const around = circle || layers&&primary&&width>2 || spokes&&g===n ||
+      const around = circle&&!depth&&s.layout!=='prism' || layers&&primary&&width>2 || spokes&&g===n ||
         (quarters ? g===n||g===1.5*n : (rings||dicRings) && (g===1||g===n-1));
       const radius=disc(s);
       const line = around && !reverse ? arc(a,b,cs[g],radius) : edge(a,b,cs[g],bend,arrow,radius);
-      lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${faded?'dim':''}">${line}</g>`;
+      const far=depth&&depth[x]+depth[y]<0;
+      lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${far?'rear ':''}${faded?'dim':''}">${line}</g>`;
+    }
+    if(depth){
+      const nodes=[...elements].sort((x,y)=>depth[x]-depth[y]).map(x=>
+        `<g class="${depth[x]<0?'rear':''}">${vertex(x,pts[x],s,look)}</g>`).join('');
+      return frame(lines+nodes,'Truncated cuboctahedron · Drag to rotate','cube-solid','-235 -309 1010 1010');
     }
     if(quarters||dicRings||spokes||layers){
       const r=Math.max(...pts.map(([x,y])=>Math.hypot(x-270,y-196)))+41;
@@ -683,18 +693,18 @@ function diagramsFor(A) {
       if(compact)width=k.id==='G'?190:custom.compact?
         (A.key==='C4xV4'&&k.members.length!==4||A.key==='D4xC2'&&k.members.length===8?126:
         A.key==='Heis3'&&k.members.length===9?154:84):92;
-      if(groups.length>=100)width=k.gens.length>1?146:94;
+      if(groups.length>=98)width=k.gens.length>1?146:94;
       if(s.mini)width=80;
       const maxFont=({A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38})[A.key]||33;
       if(fitRow)width=Math.min(slots[k.id],Math.max(64,em(str)*maxFont+9));
       if(chart)width=Math.min(chart.space[k.id],Math.max(29,em(str)*21+10));
       const pair=str.startsWith('⟨')&&str.includes(', ');
-      const stacked=pair&&!fitRow&&(hexagon?(width===96&&str.includes('N'))||em(str)*24>width:chart?em(str)*15>width-4:groups.length>=100&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/(A.key==='S4'?34:27));
+      const stacked=pair&&!fitRow&&(hexagon?(width===96&&str.includes('N'))||em(str)*24>width:chart?em(str)*15>width-4:groups.length>=98&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/(A.key==='S4'?34:27));
       const words=stacked?str.split(', '):[];
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:custom?.compact?16:14;
-      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=100&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact||A.key==='C4rtC4'?23:20;
+      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact||A.key==='C4rtC4'?23:20;
       const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:compact?35:A.key==='C4rtC4'?32:28;
       const font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       const special=look.secondary.map(key).includes(k.id);
@@ -739,7 +749,7 @@ function diagramsFor(A) {
       const trim=(v,other,node)=>{
         const radius=radii[node];
         const dy=Math.abs(other[1]-v[1]), dx=Math.abs(diff);
-        const gap=fitRow||hexagon||chart||compact||groups.length>=100?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
+        const gap=fitRow||hexagon||chart||compact||groups.length>=98?heights[node]+1:overview?47:A.key==='C4rtC4'?24:s.normal||s.subClasses&&!diagram||q||h?23:18;
         const fraction=s.mini?Math.min(43/dy,42/dx):
           1/Math.hypot(dx/(radius+2),dy/gap);
         return v.map((z,i)=>z+(other[i]-z)*fraction);
@@ -773,6 +783,8 @@ function diagramsFor(A) {
     if(geo){
       if(h.id==='e')return layout({gens:A.gens,layout:'auto'}).pts;
       if(h.index===1)return [[270,196]];
+      if(A.key==='S4xC2'&&h.id==='h23')return geo.cubeFaces(h);
+      if(A.key==='S4xC2'&&h.index===24)return elements.slice(0,24).map(i=>polar(i,24,266));
       const q=A.quotient(h),points=[];
       if(q?.type==='A_4'){
         // u and i descend to the generators of the tetrahedral group.
@@ -825,7 +837,8 @@ function diagramsFor(A) {
       let body;
       if(i===j){
         if(s.hideLoops||h.normal)return;
-        const angle=Math.atan2(a[1]-196,a[0]-270)*180/Math.PI;
+        const loops=s.gens.filter(k=>permutations[k][i]===i);
+        const angle=Math.atan2(a[1]-196,a[0]-270)*180/Math.PI+95*(loops.indexOf(g)-(loops.length-1)/2);
         body=`<g transform="translate(${a}) rotate(${angle}) scale(${radius/31})">
           ${path('M28 -15 C82 -53 82 53 28 15',color)}
           <path transform="translate(28 15) rotate(215)" fill="${color}" d="M1 0 -14 -5 -10 0 -14 5Z"/></g>`;
@@ -905,6 +918,7 @@ function diagramsFor(A) {
       '1,1,2,2,2,2,5,5':['acdef','bcdef','ggggg','hhhhh'],
       '1,4,5,5,5':['abbbb','ccccc','ddddd','eeeee'],
       '1,1,2,2,2,2,2,6,6':['acdefg','bcdefg','hhhhhh','iiiiii'],
+      '1,1,3,3,6,6,6,6,8,8':['accddd','bccddd','bcceee','bcceee','fhhiii','ghhiii','ghhjjj','ghhjjj'],
       '1,3,6,6,8':['accddd','bccddd','bcceee','bcceee'],
       '1,1,3,3,4,4,4,4':['abeeff','cdeeff','cdgghh','cdgghh'],
       '1,1,4,4,4,4,6':['abccdd','ggccdd','ggeeff','ggeeff']

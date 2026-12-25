@@ -2,9 +2,21 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 105 examples covering every isomorphism type through order 31 and twelve groups of order 32. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 106 examples covering every isomorphism type through order 31, twelve groups of order 32, and the full symmetry group of the cube of order 48. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+
+The home page offers five starting examples, comparisons, and a complete catalogue sorted by family or order. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
+
+## Cube symmetries
+
+Choose **By order** and **48**, or open [the full cube group](index.html#S4xC2). The 24 rotations form S₄. Multiplying each by central inversion c gives the 24 orientation-reversing symmetries. Together they form S₄ × C₂, also called Oₕ.
+
+The three mirror generators s, t, u negate the first coordinate, exchange the first two coordinates, and exchange the last two coordinates, respectively. Switch to **Signed coordinates** or matrices to see the transformations. In product labels x, y, z are half-turns about the coordinate axes, a cycles the coordinates, d sends (x,y,z) to (−x,−z,−y), and b = xd. The subgroup ⟨s,t⟩ fixes a face and ⟨t,u⟩ fixes a vertex. Their indices are 6 and 8.
+
+The default mirror graph is the skeleton of a truncated cuboctahedron. **Layout** lets you put an octagon, a hexagon or a square on the outside, or rotate the solid in 3D by dragging or using Turn and Tilt. **Color faces** partitions the vertices into cosets of a two-mirror subgroup. The 12 squares use ⟨s,u⟩, the 8 hexagons use ⟨t,u⟩ and the 6 octagons use ⟨s,t⟩. These correspond to the edges, vertices and faces of the original cube.
+
+**Truncated cube prism** switches to a, b and c. The first two generate the rotation subgroup, giving two copies of its truncated cube graph. Central inversion joins corresponding vertices. The prism is four-dimensional.
 
 ## Reading products
 

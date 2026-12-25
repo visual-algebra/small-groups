@@ -5,6 +5,7 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  S4xC2:[98,9,10,48],
   C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
   C4xC4xC2:[54,54,32,1536],C4xC2x3:[118,118,32,21504],C2x5:[374,374,32,9999360],
   D16:[36,8,11,128],SD16:[28,8,11,64],SA16:[14,12,20,32],DQ16:[46,20,14,64],Q32:[20,8,11,128],
@@ -455,6 +456,51 @@ test('the revised lattices leave labels clear of unrelated covers',()=>{
       const dx=(u-p)/w,dy=(v-q)/h,r=(x-p)/w,t=(y-q)/h;
       const f=Math.min(1,Math.max(0,(r*dx+t*dy)/(dx*dx+dy*dy)));
       assert.ok(Math.hypot(r-f*dx,t-f*dy)>.98,key+' '+id+' on '+from+'–'+to);
+    }
+  }
+});
+
+test('the three cube mirrors give the six faces and eight vertices',()=>{
+  const g=C.create('S4xC2'),[s,t,u]=g.gens;
+  assert.deepEqual(g.gens.map(x=>g.word(x,'axes')),['(−x,y,z)','(y,x,z)','(x,z,y)']);
+  assert.equal(g.generated([s,t]).index,6);
+  assert.equal(g.generated([t,u]).index,8);
+  assert.equal(g.quotient(g.center).type,'S_4');
+  assert.equal(g.subgroups.filter(h=>h.rep===h.id).length,33);
+  assert.equal(g.generated([4,13]).type,'S_4');
+  for(const view of [geometry(g).cayley({layout:'auto',gens:g.gens}),geometry(g).cycles()]){
+    const {pts}=view;
+    for(const [i,[x,y]] of pts.entries())for(const [a,b] of pts.slice(0,i))
+      assert(Math.hypot(x-a,y-b)>56);
+  }
+});
+
+test('cube mirror projections and the truncated cube prism',()=>{
+  const cube=C.create('S4xC2');
+  for(const side of ['left','right']){
+    const a=cube.withAction(side),d=D.forGroup(a),gens=a.gens;
+    const edges=a.elements.flatMap(x=>gens.map(g=>[x,a.step(x,g)]).filter(([x,y])=>x<y));
+    assert.equal(edges.length,72);
+    for(const layout of ['auto','hexFace','squareFace']){
+      const {pts}=d.layout({layout,gens});
+      const turn=(i,j,k)=>{
+        const [x,y]=pts[i],[u,v]=pts[j],[p,q]=pts[k];
+        return (u-x)*(q-y)-(v-y)*(p-x);
+      };
+      for(const [x,y] of edges)for(const [u,v] of edges)
+        assert.ok(turn(x,y,u)*turn(x,y,v)>=0||turn(u,v,x)*turn(u,v,y)>=0,layout);
+    }
+    const {pts,depth}=d.layout({layout:'solid',gens});
+    for(const [x,y] of edges){
+      const distance=Math.hypot(pts[x][0]-pts[y][0],pts[x][1]-pts[y][1],96*(depth[x]-depth[y]));
+      assert.ok(Math.abs(distance-192)<1e-7);
+    }
+    const prism=d.layout({layout:'prism',gens:a.alternate}).pts;
+    assert.equal(new Set(prism.map(p=>p.join())).size,48);
+    for(let x=0;x<24;x++){
+      const y=a.step(x,24);
+      assert.equal(y,x+24);
+      assert.ok(Math.hypot(prism[y][0]-prism[x][0]-78,prism[y][1]-prism[x][1]-36)<1e-7);
     }
   }
 });

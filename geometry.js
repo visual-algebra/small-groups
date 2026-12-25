@@ -28,9 +28,9 @@ function groupGeometry(A,polar){
   }
   // Flatten the cube into two squares of four triangles. Walk the red
   // and blue edges to label each site from the group's own multiplication.
-  function truncatedCube(){
+  function truncatedCube(pair=gens){
     const pts=[],sites=[0];
-    for(const i of elements){
+    for(let i=0;i<24;i++){
       const face=i/3|0,j=i%3,outer=face>=4;
       let [x,y]=(outer?[[-2.25,-2.25],[-3.25,-2.25],[-2.25,-3.25]]:
         [[-1.5,-1.5],[-.5,-1.5],[-1.5,-.5]])[j];
@@ -44,13 +44,13 @@ function groupGeometry(A,polar){
       const red=3*face+(j+(flip?1:2))%3;
       const next=j===(outer?2:1)?1:-1;
       const blue=j===0?3*(face^4):3*((face+next+4)%4+(outer?4:0))+3-j;
-      for(const [dest,g] of [[red,gens[0]],[blue,gens[1]]]){
+      for(const [dest,g] of [[red,pair[0]],[blue,pair[1]]]){
         const x=mul(sites[i],g);
         if(sites[dest]===undefined){sites[dest]=x;queue.push(dest)}
         else if(sites[dest]!==x)throw Error('Inconsistent cube layout for '+key);
       }
     }
-    return {pts:elements.map(x=>pts[sites.indexOf(x)]),sites};
+    return {pts:elements.slice(0,24).map(x=>pts[sites.indexOf(x)]),sites};
   }
   // Chapter 2 uses swaps of adjacent values on the permutahedron and
   // swaps of positions with the first position on the Nauru graph.
@@ -124,6 +124,54 @@ function groupGeometry(A,polar){
     if(s.layout==='circle'||geometry==='circle')return {pts:elements.map(i=>polar(i,size,Math.max(114,size*12)))};
     if(key==='V4')return {pts:elements.map(x=>polar([0,1,3,2][x]+.5,4,170))};
     if(geometry==='truncated')return truncatedCube();
+    if(geometry==='octahedral'&&s.layout==='prism'){
+      // The two S₄ cosets are the ends of a prism over a truncated cube.
+      const layer=truncatedCube(A.alternate).pts;
+      return {pts:elements.map(x=>{
+        const [u,v]=layer[x%24];
+        // A short oblique translation pairs each rotation with its image
+        // under central inversion, transverse to the triangle edges.
+        const sign=x<24?-1:1;
+        return [270+1.8*(u-270)+sign*39,196+1.8*(v-196)+sign*18];
+      })};
+    }
+    if(geometry==='octahedral'&&['squareFace','hexFace','solid'].includes(s.layout)){
+      // The signed permutations of (1, 1+√2, 1+2√2) have equal mirror steps.
+      const orbit=elements.map(x=>{
+        const m=A.matrix(x).map(v=>Number(v.replace('−','-')));
+        return [0,3,6].map(i=>m[i]+(1+Math.SQRT2)*m[i+1]+(1+2*Math.SQRT2)*m[i+2]);
+      });
+      if(s.layout==='solid'){
+        const yaw=(s.yaw??22)*Math.PI/180,pitch=(s.pitch??16)*Math.PI/180;
+        const depth=[];
+        const pts=orbit.map(([x,y,z],i)=>{
+          const u=x*Math.cos(yaw)-y*Math.sin(yaw),v=x*Math.sin(yaw)+y*Math.cos(yaw);
+          depth[i]=v*Math.cos(pitch)+z*Math.sin(pitch);
+          return [270+96*u,196-96*(z*Math.cos(pitch)-v*Math.sin(pitch))];
+        });
+        return {pts,depth};
+      }
+      // Azimuthal projections about a cube edge midpoint or a body diagonal.
+      return {pts:orbit.map(([x,y,z])=>{
+        const u=(x-y)/Math.SQRT2;
+        const [v,w]=s.layout==='squareFace'?[z,(x+y)/Math.SQRT2]:
+          [(x+y-2*z)/Math.sqrt(6),(x+y+z)/Math.sqrt(3)];
+        const r=204*Math.atan2(Math.hypot(u,v),w);
+        // Enlarge the outside face so its straight sides clear the next ring.
+        const outer=s.layout==='squareFace'?776:610;
+        return point(Math.atan2(v,u),r>540?outer:r);
+      })};
+    }
+    if(geometry==='octahedral'){
+      // Project the orbit of (1,2,3) onto six concentric levels. The three
+      // mirror steps change the sign of 1 or exchange adjacent magnitudes.
+      return {pts:elements.map(x=>{
+        const m=A.matrix(x).map(v=>Number(v.replace('−','-')));
+        const [u,v,w]=[0,3,6].map(i=>m[i]+2*m[i+1]+3*m[i+2]);
+        const radius=[535,450,360,276,190,91][[-3,-2,-1,1,2,3].indexOf(w)];
+        return point(Math.atan2(v,u),radius);
+      })};
+    }
     if(geometry==='metacyclic'){
       const n=A.kernel;
       // sr = r⁴s gives right r-steps 1,4,7 and left r-steps 1,7,4
@@ -283,6 +331,17 @@ function groupGeometry(A,polar){
     const n=size/2;
     return {pts:elements.map(x=>polar(x%n,n,n===4?(x<n?160:75):n>=9?(x<n?Math.max(255,n*13+110):Math.max(n*13,132)):(x<n?194:101)))};
   }
+  function cubeFaces(h){
+    // Walk from +z to −z along the three mirror generators and back out
+    // in reverse order. The resulting six positions work on either side.
+    const {permutations:p}=A.action(h),[s,t,u]=gens,pts=[];
+    let j=0;
+    [u,t,s,t,u,null].forEach((g,i)=>{
+      pts[j]=polar(i+.5,6,148);
+      if(g!==null)j=p[g][j];
+    });
+    return pts;
+  }
   function cycles(){
     const paths=A.maximalCycles.map(h=>{
       // Orient the three long cycles so that their common step is r².
@@ -306,7 +365,25 @@ function groupGeometry(A,polar){
       return {paths,pts,nested:true};
     }
     if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,Math.max(114,size*12)))};
-    if(key==='C2x5'){
+    if(geometry==='octahedral'){
+      // Four six-cycles meet at inversion. The four-cycles share their
+      // half-turns in pairs. Leave the remaining involutions on the top fan.
+      pts[0]=[270,196];pts[24]=[270,620];
+      const six=paths.filter(p=>p.length===6),four=paths.filter(p=>p.length===4);
+      six.forEach((p,i)=>[1,2,4,5].forEach(j=>{
+        pts[p[j]]=[270+(i-1.5)*154+(j<3?-38:38),196+[0,170,300,0,300,170][j]];
+      }));
+      const hubs=[...new Set(four.map(p=>p[2]))];
+      hubs.forEach((h,i)=>{
+        const theta=i*Math.PI/2;
+        pts[h]=point(theta,438);
+        four.filter(p=>p[2]===h).forEach((p,j)=>[1,3].forEach(k=>{
+          pts[p[k]]=point(theta+(2*j-1+(k-2)*.5)*.30,270);
+        }));
+      });
+      const singles=paths.filter(p=>p.length===2);
+      singles.forEach((p,i)=>pts[p[1]]=point(i<8?.29+i*.14:Math.PI-.30-(i-8)*.15,515));
+    }else if(key==='C2x5'){
       pts[0]=[270,196];
       paths.forEach((p,i)=>pts[p[1]]=polar(i,31,472));
     }else if(key==='C16xC2'||key==='SA16'){
@@ -707,8 +784,20 @@ function groupGeometry(A,polar){
     diagrams.D3xC5=diagrams.D5xC3=diagrams.D15=[[0],[-2.4],[0],[2.4],[-1.7],[.1],[2.4],[0]];
     diagrams.Heis3=[[0],[-2.5,-1.3,1.3,2.5],[-2.5,-1.3,1.3,2.5,0],[0]];
     diagrams.C3rtC8=[[0],[-1.6],[1.6],[-1.6],[1],[-2],[1],[0]];
-    // For order 24, group the two possible orders at each composition
-    // length. Keep the larger order slightly higher and on the left.
+    if(geometry==='octahedral'&&rows.size===10){
+      // Orders divisible by three on the left, powers of two on the right.
+      // Pair rows by composition length, keeping conjugates together.
+      const span=(order,left,step=1)=>rows.get(order).map((_,i)=>left+i*step);
+      // Put both six-member classes of Klein groups at the left of
+      // the order-four row, under the four dihedral groups of order 12.
+      const fours=rows.get(4);
+      const first=fours.findIndex(h=>h.conjugates.length===6);
+      const ranks=diagram?[[0],[-6,-4,-2],[4],[-9,0],span(8,2),span(6,-7,1.5),span(4,-1),[-9],span(2,0,1.5),[0]]:
+        [[4.5],[-10,-9,-8],[3.25,4.5,5.75],[-21,-4,-3,-2,-1],span(8,5),
+          span(6,-17),fours.map((_,i)=>(i-first+fours.length)%fours.length),span(3,-21),span(2,2),[0]];
+      diagrams[key]=columns[key]=ranks;
+    }
+    // Pair orders of the same composition length in the order-24 groups.
     const paired=size===24&&rows.size===8&&!['Dic12','A4xC2','S4','C3rtC8'].includes(key);
     if(paired){
       const ranks=[[0]];
@@ -726,7 +815,7 @@ function groupGeometry(A,polar){
       diagram&&key==='SL23'?[[0],[-1],[1],[-1],[1],[-1],[0]]:!diagram?columns[key]:diagrams[key];
     const compact=!diagram&&['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
     const step=({C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110})[key]||(
-      hexagon?144:key==='S4'&&!diagram?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
+      geometry==='octahedral'?148:hexagon?144:key==='S4'&&!diagram?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
       if((!diagram||A.center.id==='G')&&book[key])j=book[key][i].indexOf(h.id);
@@ -736,7 +825,7 @@ function groupGeometry(A,polar){
     const margin=key==='Dic12'?148:key==='A4'?154:key==='S4'?135:compact?90:geometry==='truncated'?100:overview?160:key==='SL23'?140:116;
     const width=(max-min)*step+2*margin;
     for(const id in xs)xs[id]=margin+(xs[id]-min)*step;
-    const levels=key==='A4'&&!diagram?[0,2,3,4,6]:
+    const levels=geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'&&!diagram?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='C6xC2'?[0,1,1.7,2.55,3.25,4.25]:
       key==='C6xC3'?[0,1.6,1.9,3.8,4.1,5.7]:
@@ -749,10 +838,10 @@ function groupGeometry(A,polar){
       ['D7','D11','D13','C7rtC3'].includes(key)?[0,1.25,1.9,3.15]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
       [...rows.keys()].map((_,i)=>i);
     const gap=hexagon?(key==='Dic12'?148:step*1.299):({
-      C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:diagram?110:101,Dic6:84,C6xC2:101,D16:109,SD16:128,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,D13:195,D14:166,Dic14:166,C14xC2:166,C3x3:252,Heis3:215,D15:139,C2x4:overview?405:160,D7:150,D9:136,D10:132,Dic12:104,S4:diagram?89:169,A4xC2:89,C3rtD3:180,AGL15:132,Dic10:132,C10xC2:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:160,D4xC2:200,Q8xC2:115,C6xV4:130,D3xV4:185,V4rtC4:160})[key]||110;
+      S4xC2:155,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:diagram?110:101,Dic6:84,C6xC2:101,D16:109,SD16:128,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,D13:195,D14:166,Dic14:166,C14xC2:166,C3x3:252,Heis3:215,D15:139,C2x4:overview?405:160,D7:150,D9:136,D10:132,Dic12:104,S4:diagram?89:169,A4xC2:89,C3rtD3:180,AGL15:132,Dic10:132,C10xC2:132,D8:151,SD8:145,DQ8:184,C4rtC4:150,SA8:113,SL23:99,C4xV4:160,D4xC2:200,Q8xC2:115,C6xV4:130,D3xV4:185,V4rtC4:160})[key]||110;
     const top=overview?98:57;
     return {xs,width,margin,compact,hexagon,ys:levels.map(i=>top+i*gap),height:top+55+levels.at(-1)*gap};
   }
-  return {cayley,cycles,bounds,bend,lattice,tetra,rowGap};
+  return {cayley,cycles,bounds,bend,lattice,tetra,rowGap,cubeFaces};
 }
 if(typeof module!=='undefined')module.exports=groupGeometry;

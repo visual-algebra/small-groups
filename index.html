@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore Cayley graphs, cycle graphs, and subgroup lattices of groups of order up to 32. Compare left and right cosets, collapse cosets to see quotient groups, and select a conjugacy class to find centralizers and normalizers.">
+  <meta name="description" content="Explore Cayley graphs, cycle graphs, and subgroup lattices of groups through order 32 and the full symmetry group of the cube. Compare left and right cosets, collapse cosets to see quotient groups, and select a conjugacy class to find centralizers and normalizers.">
   <title>Small group explorer · Visual Algebra</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="algebra.js"></script>
@@ -75,6 +75,7 @@
         <span>Visual Algebra</span>
       </a>
       <h1>Small group explorer</h1>
+      <a id="home-link" href="#home" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-8 9 8v11h-6v-8H9v8H3z"/></svg>Home</a>
       <div class="tools" id="tools"></div>
     </div>
   </header>
@@ -82,6 +83,7 @@
     <div aria-live="polite"></div>
     <button type="button" aria-label="Close example instructions" title="Close instructions">×</button>
   </aside>
+  <div role="main" id="directory" class="wrap" hidden></div>
   <main class="wrap">
     <section id="comparison" aria-label="Compare groups" hidden></section>
     <div id="intro"></div>

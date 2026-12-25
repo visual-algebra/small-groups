@@ -72,6 +72,7 @@ const Catalogue=(()=>{
     ['AGL15','AGL_1(ℤ_5)',20,3,'Affine general linear group','Other named groups'],
     ['Dic12','Dic_12',24,4,'Dicyclic group','Dicyclic groups'],
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
+    ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
@@ -430,6 +431,31 @@ const Catalogue=(()=>{
       presentation:symmetric?'⟨a,b | a^3 = b^2 = (ab)^4 = 1⟩':'⟨a,x,c | a^3 = x^2 = (ax)^3 = c^2 = 1, ac = ca, xc = cx⟩, b = xc',
       tip:'Follow a red arrow and then a blue edge repeatedly. Compare how many repetitions it takes to return to your starting point on the two flattened cubes.'};
   }
+  function fullCube(){
+    // The first 24 matrices are the existing cube rotations. Multiplying
+    // by central inversion c = -I gives all orientation-reversing symmetries.
+    const rotations=cubeGroup('S4');
+    const mul=(x,y)=>rotations.mul(x%24,y%24)+24*((x>=24)^(y>=24));
+    const matrix=x=>rotations.matrix(x%24).map(v=>x<24||v==='0'?v:v==='1'?'−1':'1');
+    const word=(x,t)=>{
+      if(t==='axes'){
+        const m=matrix(x);
+        return '('+range(3).map(j=>{
+          const i=range(3).find(i=>m[3*i+j]!=='0');
+          return (m[3*i+j]==='1'?'':'−')+'xyz'[i];
+        }).join(',')+')';
+      }
+      if(t!=='perm'&&[25,40,36].includes(x))return {25:'s',40:'t',36:'u'}[x];
+      const rotation=rotations.word(x%24,t).replace('c','d');
+      return x<24?rotation:x===24?'c':rotation+'c';
+    };
+    return {mul,matrix,word,gens:[25,40,36],alternate:[4,13,24],geometry:'octahedral',
+      notation:{words:'Products',perm:'Body diagonals and inversion',axes:'Signed coordinates'},
+      preferred:[[25,40],[40,36]],matrixNames:['S','T','U'],alias:'O_h · Full octahedral group · m3̅m',
+      aut:'S_4 × C_2',outer:'C_2',
+      presentation:'⟨s,t,u | s^2 = t^2 = u^2 = (st)^4 = (tu)^3 = (su)^2 = 1⟩',
+      tip:'The three mirrors negate the first coordinate, swap the first two coordinates and swap the last two. Central inversion c pairs each cube rotation with an orientation-reversing symmetry.'};
+  }
   function affine(){
     // Section 2's matrices act by r(x)=x+1 and s(x)=2x+1.
     // The element i+5j represents r^i s^j, with s^j(x)=2^j(x+1)−1.
@@ -576,7 +602,7 @@ const Catalogue=(()=>{
       ['C7rtC3','C9rtC3','C3rtC8'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
-      ['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
+      key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
       key==='A4'?alternating():key==='SL23'?binary():split(key);
     if(key==='AGL15'){

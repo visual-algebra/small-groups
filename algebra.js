@@ -75,6 +75,9 @@ function smallType(xs,order,commute){
   if(m===9)return 'C_3^2';
   if(m===10)return 'D_5';
   if(m===14)return 'D_7';
+  // The index-two subgroups and central quotient of the full cube group.
+  if(m===24&&!orders.includes(6)&&orders.includes(4))return 'S_4';
+  if(m===24&&orders.includes(6)&&!orders.includes(4))return 'A_4 × C_2';
   if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
   if(m===16){
     const involutions=xs.filter(x=>order(x)===2).length;
@@ -214,7 +217,7 @@ function finiteGroup(data){
       for(const key of ['cycles','permutation','square']){
         if(data[key])view[key]=x=>data[key](sites[x]);
       }
-      if(data.notation?.perm)view.word=(x,t)=>data.word(t==='perm'?sites[x]:x,t);
+      if(data.notation?.perm)view.word=(x,t)=>data.word(t==='perm'||t==='axes'?sites[x]:x,t);
     }
     // The affine matrices are column maps, so the right action uses inverses.
     if(!left&&data.notation?.maps)view.word=(x,t)=>data.word(t==='maps'?inverse(x):x,t);

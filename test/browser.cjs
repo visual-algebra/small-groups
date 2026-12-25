@@ -19,6 +19,31 @@ const A=require('../algebra.js');
     const text=sel=>p.locator(sel).first().textContent();
     async function open(file){
       await p.goto(pathToFileURL(path.resolve(file)).href);
+      assert.equal(await count('#group-list a'),106);
+      assert.equal(await count('.starters a:not([data-example])'),15);
+      await p.click('[data-sort="order"]');
+      assert.equal(await count('#group-list .directory-row'),33);
+      await p.click('#group-list [data-example="S4xC2"]');
+      await p.waitForSelector('#left .vertex');
+      assert.equal(await count('#left .vertex'),48);
+      for(const [i,total] of [12,8,6].entries()){
+        await p.locator('.face-tools button').nth(i).click();
+        assert.equal(await p.locator('#left .disc').evaluateAll(ns=>new Set(ns.map(n=>n.getAttribute('fill'))).size),total);
+      }
+      await click('menu-layout');await click('layout-solid');
+      await p.locator('#pitch').press('ArrowRight');
+      assert.equal(await p.inputValue('#pitch'),'17');
+      await click('orient');
+      assert.equal(await p.inputValue('#pitch'),'16');
+      await click('menu-layout');await click('layout-prism');
+      assert.equal(await count('#left .link[data-gen="24"]'),24);
+      await p.goBack();
+      await p.waitForSelector('#directory:visible');
+      await p.click('.starter[href="#order8"]');
+      await p.waitForSelector('#comparison .vertex');
+      await p.click('#home-link');
+      await p.click('.starter[href="#D4"]');
+      await p.waitForSelector('#left .vertex');
       await p.evaluate(()=>document.fonts.ready);
       assert.equal(await count('.vertex'),8);
       assert.equal(await count('.cover'),15);
@@ -28,7 +53,6 @@ const A=require('../algebra.js');
       const links=await p.locator('footer a').evaluateAll(nodes=>nodes.map(el=>el.href));
       for(const href of ['https://www.math.clemson.edu/~macaule/','https://visual-algebra.github.io/',
         'https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html'])assert.ok(links.includes(href));
-      assert.equal(await count('a[href="https://visual-algebra.github.io/"][target="_blank"]'),0);
       assert.deepEqual(await p.locator('.axis').allTextContents(),['Index1248','Order8421']);
       assert.equal(await p.evaluate(()=>document.fonts.check('18px Book')&&document.fonts.check('18px Letter')),true);
     }
