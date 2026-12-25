@@ -437,5 +437,24 @@ test('Dic12 places the D6 quotient over its center with vertical rotation and re
   assert.equal(x(2),x(4));
   assert.equal(x(3),x(6));
   for(let i=0;i<3;i++)assert.equal(x(3,12+i),x([15,13,17][i]));
-  assert.ok(p.width<1100);
+  assert.ok(p.width<1250);
+  assert.ok(x(3,13)-x(3,12)>=140);
+});
+
+test('the revised lattices leave labels clear of unrelated covers',()=>{
+  for(const key of ['S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14']){
+    const a=key==='Dic6'?Algebra.dicyclic(6):C.create(key),d=D.forGroup(a);
+    const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true});
+    const nodes=[...svg.matchAll(/data-sub="(\w+)"[^>]+translate\(([^,]+),([^)]+)\)[\s\S]*?<ellipse rx="([^"]+)" ry="([^"]+)"/g)];
+    assert.equal(nodes.length,a.subgroups.length);
+    const edges=[...svg.matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"[^>]+data-bottom="(\w+)" data-top="(\w+)"/g)];
+    assert.equal(edges.length,a.subgroups.reduce((sum,h)=>sum+h.over.length,0));
+    for(const [,id,x,y,w,h] of nodes)for(const [,p,q,u,v,from,to] of edges){
+      if(id===from||id===to)continue;
+      // Normalize the label ellipse to the unit circle.
+      const dx=(u-p)/w,dy=(v-q)/h,r=(x-p)/w,t=(y-q)/h;
+      const f=Math.min(1,Math.max(0,(r*dx+t*dy)/(dx*dx+dy*dy)));
+      assert.ok(Math.hypot(r-f*dx,t-f*dy)>.98,key+' '+id+' on '+from+'–'+to);
+    }
+  }
 });

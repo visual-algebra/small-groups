@@ -24,8 +24,8 @@ const C=require('../groups'),assert=require('node:assert/strict'),{pathToFileURL
   await click('trace-8');
   const destinations=()=>p.locator('#comparison .destination').evaluateAll(xs=>xs.map(x=>x.dataset.do));
   assert.deepEqual(await destinations(),['trace-9','trace-15','trace-11','trace-13']);
-  await click('abstract');
-  assert.equal(await p.locator('.example-result').first().textContent(),'w · a = x');
+  assert.equal(await count('[data-do=abstract]'),0);
+  assert.match(await p.locator('.comparison-intro h2').textContent(),/Four semidirect products/);
   await click('multiplier-8');
   assert.deepEqual(await destinations(),Array(4).fill('trace-0'));
   await click('untrace');

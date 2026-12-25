@@ -132,7 +132,7 @@ const {pathToFileURL}=require('node:url');
     const positions=await p.locator('.group-title .scripts>*').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().left));
     assert.equal(positions.length,2);
     assert.equal(positions[0],positions[1]);
-    const [pop]=await Promise.all([p.context().waitForEvent('page'),p.locator('.popout').click()]);
+    const [pop]=await Promise.all([p.context().waitForEvent('page'),p.locator('#right .popout').click()]);
     await pop.waitForSelector('#right.full .subnode');
     assert.equal(await pop.locator('#right .subnode').count(),67);
     assert.equal(await pop.locator('#right .lattice-zoom').count(),0);
@@ -196,6 +196,28 @@ const {pathToFileURL}=require('node:url');
         assert.notDeepEqual(pts,initial);
       }
     }
+    await group('Dic6');
+    await layout('spokes');
+    assert.equal(await count('#left .link[data-gen="6"] [stroke="#ff0000"]'),12);
+    assert.equal(await count('#left .link[data-gen="2"] [stroke="#0000ff"]'),12);
+    await click('triple');
+    assert.equal(await count('#workspace .popout'),3);
+    await click('menu-axis');
+    assert.equal(await p.locator('[data-do="axis-index"]').textContent(),'Hide index');
+    assert.equal(await p.locator('[data-do="axis-order"]').textContent(),'Hide order');
+    await click('axis-order');await p.keyboard.press('Escape');
+    for(const [sheet,selector,total] of [['left','.link[data-gen="6"]',12],['middle','.vertex',12],['right','.axis',1]]){
+      const [pop]=await Promise.all([p.context().waitForEvent('page'),p.locator('#'+sheet+' .popout').click()]);
+      await pop.waitForSelector('.full '+selector);
+      assert.equal(await pop.locator('.full '+selector).count(),total);
+      assert.equal(await pop.locator('#workspace .sheet:visible').count(),1);
+      if(sheet==='middle')assert.equal(await pop.locator('.full').getAttribute('data-view'),'cycle');
+      await pop.keyboard.press('Escape');
+      await pop.waitForSelector('#right:not(.full):visible');
+      assert.equal(await pop.locator('#workspace .sheet:visible').count(),2);
+      await pop.close();
+    }
+    await click('reset');
     await group('DQ8');
     const pres=()=>p.locator('.presentation').textContent();
     assert.match(await pres(),/⟨X,Y,Z.*\(XY\)4 = I⟩/);
@@ -217,6 +239,13 @@ const {pathToFileURL}=require('node:url');
     for(const key of ['S4','A4xC2']){
       await group(key);
       if(key==='S4'){
+        assert.equal(await count('.generator-key .math'),6);
+        assert.equal(await count('.subnode > text'),30);
+        for(const [shape,total] of [['nauru',36],['permutahedron',36],['rhombi',48],['auto',36]]){
+          await layout(shape);
+          assert.equal(await count('#left .link'),total);
+          await checkWidth();
+        }
         const member=p.locator('#classes [data-member="4"]');
         await member.click();
         assert.equal(await count('.class-normalizer'),0);
@@ -239,7 +268,7 @@ const {pathToFileURL}=require('node:url');
         assert.ok(await p.locator('#right .subnode text').evaluateAll(texts=>
           texts.every(text=>text.getBoundingClientRect().height>=9)));
       }
-      const [lattice]=await Promise.all([p.context().waitForEvent('page'),p.locator('.popout').click()]);
+      const [lattice]=await Promise.all([p.context().waitForEvent('page'),p.locator('#right .popout').click()]);
       await lattice.waitForSelector('#right.full .subnode');
       assert.equal(await lattice.locator('#right .subnode').count(),key==='S4'?30:26);
       await lattice.close();

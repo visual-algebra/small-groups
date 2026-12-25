@@ -1019,3 +1019,33 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
   #va-example{margin-top:10px;padding:8px 6px 8px 12px;align-items:flex-start;gap:4px;font-size:14px}
   #va-example strong{display:block;margin:0 0 2px}
 }
+
+/* Shared diagram controls stay together as the panels narrow. */
+.caption:has(.caption-text){flex-wrap:wrap;gap:4px 12px}
+.sheet .caption>.caption-text{color:inherit;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-width:0}
+.sheet .popout{font-size:13px;gap:4px;white-space:nowrap;padding:5px}
+.subgroup-switches,.generator-key{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 16px}
+.subgroup-switches{margin-inline:auto}
+.generator-key{gap:4px 15px;padding:10px 12px 0;color:var(--soft)}
+.generator-key .math{font-size:16px}
+.comparison-intro .compare-back{color:var(--green);font-size:15px;padding:8px 14px}
+.comparison-intro h2{margin:0}
+.detached :is(header,footer,#intro,#classes,#explore,#va-example){display:none}
+.detached main.wrap{width:100%;max-width:none;padding:0}
+.detached .sheet.full{height:100dvh;min-height:360px;border-radius:0}
+.detached .sheet.full .viewport{height:0;min-height:0}
+#right:is([data-group=Dic6],[data-group=Dic10],[data-group=Dic14],[data-group=AGL15],[data-group=A4],[data-group=C2x3],[data-group=Q32]) .axis text{font-size:29px;fill:#52686e}
+#right:is([data-group=Dic6],[data-group=Dic10],[data-group=Dic14],[data-group=AGL15],[data-group=A4],[data-group=C2x3],[data-group=Q32]) .axis text:first-child{font-size:23px}
+#right:is([data-group=Dic14],[data-group=A4]) .axis text{font-size:34px}
+#right[data-group=Dic12] .hex-lattice .axis text{font-size:39px}
+#right[data-group=Dic12] .hex-lattice .axis text:first-child{font-size:29px}
+body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .boxes{container-type:inline-size}
+body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .math{font-size:clamp(10px,calc(30cqw / var(--cols)),20px)}
+@media(min-width:901px){
+  body:not(.expanded,.triple):is([data-group=S4],[data-group=A4],[data-group=Dic14]) #workspace{--figure:clamp(375px,min(39vw,56vh),590px)}
+}
+@media(max-width:540px){
+  .sheet .popout,#right .popout{font-size:11px;padding:4px 2px}
+  .subgroup-switches{gap:0 8px}
+  .generator-key .math{font-size:14px}
+}

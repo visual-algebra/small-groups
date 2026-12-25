@@ -35,7 +35,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare all 15 groups of order 24](https://visual-algebra.github.io/small-groups/#order24). Try order 3 in the lattices. Which groups have a unique Sylow 3-subgroup? Compare with the counts of elements of order 3 on the cycle graphs.
 
-[Compare four Cayley graphs from Chapter 2](https://visual-algebra.github.io/small-groups/#compare16). Choose **Start at s** to follow the red r-arrow in C₈ × C₂, D₈, SD₈ and SA₈. The four destinations are rs, r⁷s, r³s and r⁵s. Choose another vertex to compare the same step in every graph. **Chapter 2 labels** switches to the book’s ±1, ±a, ±b, ±c and ±w, ±x, ±y, ±z.
+[Compare four Cayley graphs from Chapter 2](https://visual-algebra.github.io/small-groups/#compare16). Choose **Start at s** to follow the red r-arrow in C₈ × C₂, D₈, SD₈ and SA₈. The four destinations are rs, r⁷s, r³s and r⁵s. Choose another vertex to compare the same step in every graph. Choose **Back** beside the comparison title to return to the group you were exploring.
 
 [Compare the four actions of C₄ on C₅](https://visual-algebra.github.io/small-groups/#compare20). Start at b and multiply by a. The destinations are ab, a²b, a³b and a⁴b. Choose **Relabel the vertices** to align the red arrows. The actions with exponents 2 and 3 give isomorphic affine groups, with inverse choices of the order-four generator.
 
@@ -128,6 +128,10 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 
 ## Graph layouts and cosets
 
+On [S₄](https://visual-algebra.github.io/small-groups/#S4), choose **Truncated cube**, **Truncated octahedron · Permutahedron**, **Nauru graph** or **Rhombicuboctahedron**. The layout selects the appropriate generators. The key above the lattice identifies the six letters used in subgroup names.
+
+For [Dic₆](https://visual-algebra.github.io/small-groups/#Dic6), Dic₁₀ and Dic₁₄, choose **Four spokes** to see the construction from the [2022 final exam, page 2](https://www.math.clemson.edu/~macaule/classes/f26_math4120/exams/f22_math4120_finalexam.pdf#page=2). Here a = s and b = r². Follow a around a red circle. The blue steps by b reverse direction on each successive spoke because a conjugates b to its inverse.
+
 Open **Layout** beside **Generators**. A layout that needs a different generating pair lists the pair before you choose it. For example, the 12-gon in D₆ alternates two reflections. It keeps any generating pair of reflections you have selected and otherwise offers ⟨f, r⁵f⟩ = ⟨s, t⟩.
 
 For a nonabelian semidirect product of two cyclic groups, try the two alignments. With right multiplication, **Align b in columns** places aⁱbʲ in column i, row j. The red steps within a row reveal the action. **Align a in rows** places bʲaⁱ there instead, so the blue edges between rows reveal the action. With left multiplication the two words exchange roles. Both views use the same multiplication and preserve the selected pair when it generates the two factors.
@@ -154,7 +158,7 @@ The [C₄ × C₂² lattice](https://visual-algebra.github.io/small-groups/#C4xV
 
 Hover over the center to see Z(G), its generators and its elements. **Subgroup conjugacy classes** outlines every class, including singletons. **Normal subgroups** independently gives the singletons dashed green outlines and pale green shading. With both switches on, each singleton keeps just one outline.
 
-Choose **Pop out** on wide lattices such as [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2) to open them separately. Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
+Choose **Pop out** on a Cayley graph, cycle graph, subgroup lattice or subgroup diagram to open that panel in a new tab. Try [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2). Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
 
 In C₂⁵ and C₄ × C₂³, select a nontrivial proper subgroup H and turn on **Focus on subgroup** to display just the subgroups contained in H or containing H. Clear the selection to return to the full lattice. In **Group properties**, enter a page number to explore the 9,999,360 automorphisms of C₂⁵ without loading them all at once.
 
@@ -184,7 +188,7 @@ These examples start in the default left-to-right convention.
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
 - Choose **Two reflections** under Generators, then open **Square**. Chapter 2 uses s = f and t = fr. The four dashed axes are s, t, sts and tst. The quarter-turn is st = r. Use **Labels** to switch between words independently of the generator choices.
 - Hover over a vertex to see its centralizer. Click a vertex or a reflection axis and select the subgroup in the **Centralizer** row to highlight all elements that commute with it.
-- The **Conjugacy classes** panel opens by default with vertex coloring off. Use its color switch to color both graphs by element class. Select a purple singleton or an orange pair in the partition to see its elements. Use **Subgroup conjugacy classes** under the lattice for dashed outlines around each class of subgroups. The independent index and order scales are on by default.
+- The **Conjugacy classes** panel opens by default with vertex coloring off. Use its color switch to color both graphs by element class. Select a purple singleton or an orange pair in the partition to see its elements. Use **Subgroup conjugacy classes** under the lattice for dashed outlines around each class of subgroups. Both scales are visible by default. Choose **Hide index** or **Hide order** in the lattice settings.
 - Switch element labels from rotation first to flip first, or follow the numbered square configurations. The positions of the group elements stay fixed.
 - Select **Cycle graphs** in the subgroup label menu. Each miniature uses the symmetry colors from Chapter 3. In the subgroup diagram, a miniature represents one subgroup in its conjugacy class.
 - Open the table and sort by left or right cosets. Selecting another subgroup changes the sort while keeping the chosen side. Each cell colors the coset containing its product. Compare the center with a reflection subgroup.
@@ -203,6 +207,8 @@ The dihedral and dicyclic models use i + nj for the word rⁱfʲ or rⁱsʲ. The
 - **diagrams.js** draws native SVG graphs and lattices, shoebox partitions and an HTML multiplication table. It keeps labels independent of the underlying elements.
 - **app.js** coordinates selections, controls and transitions. Group selection updates the URL so a link can open directly on a particular group.
 - **style.css** contains desktop and mobile layouts. The Main and Math Italic fonts are from KaTeX 0.16.22. See **fonts/LICENSE**.
+
+See the [visual suggestion box](SUGGESTIONS.md) for drawing references and the review log.
 
 ## Rebuild and test
 

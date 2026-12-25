@@ -191,7 +191,9 @@ test('both cyclic-factor grids align the named generator and preserve every edge
           }else{
             const q=pts[a.step(v,y)];
             assert.equal(q[0],i);
-            assert.ok(q[1]-j===116||q[1]-j===116*(1-a.order(y)));
+            const gap=pts[y][1]-pts[0][1];
+            assert.ok(gap>=116);
+            assert.ok(q[1]-j===gap||q[1]-j===gap*(1-a.order(y)));
           }
           for(const g of a.split){
             const w=a.step(v,g);
@@ -211,4 +213,72 @@ test('single circle uses chords for jumps and an individual arrow for a⁶b² �
   assert.equal(a.step(20,1),17);
   assert.match(html,/data-from="20" data-to="17" data-gen="1"[^>]*><path d="M[^"]+ Q[^"]+"[^>]*stroke="#ff0000"[^>]*\/><path transform=/);
   assert.equal((html.match(/data-gen="1"/g)||[]).length,21);
+});
+
+test('four-spoke words and steps reproduce the exam construction on either side',()=>{
+  for(const group of [A.dicyclic(6),C.create('Dic10'),C.create('Dic14')]){
+    for(const side of ['left','right']){
+      const a=group.withAction(side),d=D.forGroup(a),m=a.n/2;
+      const state={layout:'spokes',gens:[a.n,2],notation:'exam',mode:'elements'};
+      const pts=d.layout(state).pts;
+      const r=x=>Math.hypot(pts[x][0]-270,pts[x][1]-196);
+      assert.equal(a.generated(state.gens).id,'G');
+      assert.equal(a.order(a.n),4);
+      assert.equal(a.order(2),m);
+      assert.equal(a.conjugate(a.n,2),a.inverse(2));
+      assert.equal(new Set(pts.map(String)).size,a.size);
+      for(const x of a.elements){
+        const w=d.word(x,'exam');
+        assert.match(w,/^(?:1|[ab](?:\^\d+)?(?:[ab](?:\^\d+)?)?)?$/);
+        let value=0;
+        for(const [,letter,power] of w.matchAll(/([ab])(?:\^(\d+))?/g)){
+          for(let j=0;j<Number(power||1);j++)value=a.mul(value,letter==='a'?a.n:2);
+        }
+        assert.equal(value,x,w);
+        assert.equal(r(x),r(a.step(x,a.n)));
+        assert.notEqual(r(x),r(a.step(x,2)));
+      }
+      const svg=d.cayley(state);
+      assert.equal((svg.match(/ A[\d.]+ /g)||[]).length,a.size);
+      assert.equal((svg.match(/stroke="#ff0000"/g)||[]).length,a.size);
+    }
+  }
+});
+
+test('S4 projections realize the intended edges for both reading conventions',()=>{
+  for(const side of ['right','left']){
+    const a=C.create('S4').withAction(side),d=D.forGroup(a);
+    for(const [layout,gens,edgeCount] of [['nauru',[19,22,13],36],['permutahedron',[12,16,13],36],['rhombi',[4,23],48]]){
+      const state={layout,gens,mode:'elements',notation:'perm'},pts=d.layout(state).pts;
+      assert.equal(a.generated(gens).id,'G');
+      assert.equal(new Set(pts.map(String)).size,24);
+      const edges=[...d.cayley(state).matchAll(/data-from="(\d+)" data-to="(\d+)" data-gen="(\d+)"/g)];
+      assert.equal(edges.length,edgeCount);
+      const spans=[];
+      for(const [,i,j,g] of edges){
+        assert.equal(a.step(+i,+g),+j);
+        const [x,y]=pts[i],[u,v]=pts[j];
+        const length=Math.hypot(x-u,y-v);
+        for(const k of a.elements){
+          if(k===+i||k===+j)continue;
+          const [p,q]=pts[k],t=Math.max(0,Math.min(1,((p-x)*(u-x)+(q-y)*(v-y))/length**2));
+          assert.ok(Math.hypot(p-x-t*(u-x),q-y-t*(v-y))>33,layout+' edge '+[i,j]+' near '+k);
+        }
+        if(layout==='nauru'){
+          const angle=(a,b)=>Math.atan2(b-196,a-270);
+          spans.push(Math.round(Math.acos(Math.cos(angle(x,y)-angle(u,v)))*6/Math.PI));
+        }
+      }
+      if(layout==='nauru')for(const step of [0,1,5])assert.equal(spans.filter(x=>x===step).length,12);
+    }
+  }
+});
+
+test('concentric triangles use arcs on every ring in one direction',()=>{
+  const a=C.create('C3xC3'),d=D.forGroup(a);
+  const svg=d.cayley({layout:'layers',notation:a.defaultNotation,gens:a.gens,mode:'elements'});
+  const arcs=[...svg.matchAll(/ A([\d.]+) [\d.]+ 0 0 (\d)/g)];
+  assert.equal(arcs.length,9);
+  assert.equal(new Set(arcs.map(m=>Math.round(+m[1]))).size,3);
+  assert.equal(new Set(arcs.map(m=>m[2])).size,1);
 });
