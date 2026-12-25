@@ -1227,7 +1227,7 @@
           });
           drawComparison();
         }
-        $('home-link').href=linkTo('home');
+        document.querySelector('.app-home').href=$('home-link').href=linkTo('home');
         history.replaceState(null,'',linkTo(comparisonId||A.key));
         $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
       }
@@ -1832,7 +1832,7 @@
     main.hidden=atHome||!!catalogView;
     directory.hidden=!main.hidden;
     $('home-link').hidden=atHome;
-    $('home-link').href=linkTo('home');
+    document.querySelector('.app-home').href=$('home-link').href=linkTo('home');
     window.scrollTo(0,0);
     if(main.hidden){
       document.body.classList.remove('catalogue','large-table','permutations');

@@ -1236,6 +1236,9 @@ body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .
 }
 @media(max-height:550px){.vc-bar{position:static}}
 
+h1 .app-home{display:inline;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;margin:0;border:0;white-space:inherit;text-decoration:none;cursor:pointer}
+h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em}
+
 </style>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -1299,7 +1302,7 @@ body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .
 </svg>
         <span>Visual Algebra</span>
       </a>
-      <h1>Small group explorer</h1>
+      <h1><a href="#home" class="app-home" title="Home">Small group explorer</a></h1>
       <a id="home-link" href="#home" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-8 9 8v11h-6v-8H9v8H3z"/></svg>Home</a>
       <div class="tools" id="tools"></div>
     </div>
@@ -6001,7 +6004,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
           });
           drawComparison();
         }
-        $('home-link').href=linkTo('home');
+        document.querySelector('.app-home').href=$('home-link').href=linkTo('home');
         history.replaceState(null,'',linkTo(comparisonId||A.key));
         $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
       }
@@ -6606,7 +6609,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     main.hidden=atHome||!!catalogView;
     directory.hidden=!main.hidden;
     $('home-link').hidden=atHome;
-    $('home-link').href=linkTo('home');
+    document.querySelector('.app-home').href=$('home-link').href=linkTo('home');
     window.scrollTo(0,0);
     if(main.hidden){
       document.body.classList.remove('catalogue','large-table','permutations');
