@@ -8,6 +8,14 @@ The home page offers five starting examples, comparisons, and a complete catalog
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 
+## Visual Catalog
+
+Start on the home page with [Cayley graphs](index.html#catalog-graph), [cycle graphs](index.html#catalog-cycle), [subgroup lattices](index.html#catalog-lattice) or [subgroup diagrams](index.html#catalog-diagram). Sort by order or family, jump to a group, resize the drawings or hide the labels. Switch views to compare the same group. **Show alternate layouts** includes the generators that go with each Cayley graph. Open a drawing to explore it, then choose **← Visual Catalog** to return.
+
+The [direct products](index.html#catalog-direct) and [semidirect products](index.html#catalog-semidirect) views find decompositions from actual complementary subgroups. Each row shows the same generators on two Cayley graphs and their factors in the subgroup lattice. Choose a panel to enlarge it. In the product layout, blue edges stay in a row and red edges stay in a column. In the lattice, blue traces the subgroups of the normal factor N. Red traces the interval from N up to G, which represents G/N, and marks the chosen complement. Dashed outlines enclose only the conjugacy classes of those two factors.
+
+Choose **Compare decompositions** on any group with multiple decompositions. For example, [D₆](index.html#catalog-semidirect?group=D6&include=1) has D₃ × C₂, D₃ ⋊ C₂, C₆ ⋊ C₂ and C₃ ⋊ V₄. Uncheck **Include direct products** to see only nontrivial actions. The catalog identifies pairs carried to each other by a single automorphism of G and ignores the order of direct factors. The existing **Group properties** list uses the finer relation of simultaneous conjugacy.
+
 ## Cube symmetries
 
 Choose **By order** and **48**, or open [the full cube group](index.html#S4xC2). The 24 rotations form S₄. Multiplying each by central inversion c gives the 24 orientation-reversing symmetries. Together they form S₄ × C₂, also called Oₕ.
@@ -146,7 +154,7 @@ For [Dic₆](https://visual-algebra.github.io/small-groups/#Dic6), Dic₁₀ and
 
 Open **Layout** beside **Generators**. A layout that needs a different generating pair lists the pair before you choose it. For example, the 12-gon in D₆ alternates two reflections. It keeps any generating pair of reflections you have selected and otherwise offers ⟨f, r⁵f⟩ = ⟨s, t⟩.
 
-For a nonabelian semidirect product of two cyclic groups, try the two alignments. With right multiplication, **Align b in columns** places aⁱbʲ in column i, row j. The red steps within a row reveal the action. **Align a in rows** places bʲaⁱ there instead, so the blue edges between rows reveal the action. With left multiplication the two words exchange roles. Both views use the same multiplication and preserve the selected pair when it generates the two factors.
+For a nonabelian semidirect product of two cyclic groups, try the two alignments. With right multiplication, **Align b in columns** places aⁱbʲ in column i, row j. The red steps within a row reveal the action. **Semidirect product** places bʲaⁱ there instead, so the blue edges between rows reveal the action. With left multiplication the two words exchange roles. Both views use the same multiplication and preserve the selected pair when it generates the two factors.
 
 The seven dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
 
@@ -217,6 +225,7 @@ The dihedral and dicyclic models use i + nj for the word rⁱfʲ or rⁱsʲ. The
 - **algebra.js** implements dihedral and dicyclic groups, matrix representations, closure, cosets, conjugation, normalizers, quotient multiplication, left and right actions and complements. The preferred generating lists and ordering of the subgroups follow Chapter 3.
 - **groups.js** defines the cyclic groups and the other catalogue examples, their matrices and label conventions. **geometry.js** contains the corresponding Cayley, cycle and lattice layouts.
 - **diagrams.js** draws native SVG graphs and lattices, shoebox partitions and an HTML multiplication table. It keeps labels independent of the underlying elements.
+- **catalog.js** builds the Visual Catalog with the same models and diagrams used in the explorer.
 - **app.js** coordinates selections, controls and transitions. Group selection updates the URL so a link can open directly on a particular group.
 - **style.css** contains desktop and mobile layouts. The Main and Math Italic fonts are from KaTeX 0.16.22. See **fonts/LICENSE**.
 
@@ -230,6 +239,7 @@ Run these commands in the project directory with Node.js.
 node portable.cjs
 node --test test/*.test.cjs
 node test/browser.cjs
+node test/catalog-browser.cjs
 node test/catalogue-browser.cjs
 node test/comparisons-browser.cjs
 ```

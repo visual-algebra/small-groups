@@ -193,7 +193,8 @@
         if(lattice){
           if(a.key==='A4')state.notation='words';
           state.subClasses=compareClasses;
-          charts.push(width=>d.lattice({...state,chart:{width,height:chartHeight,levels}}));
+          const height=comparisonId==='polyhedra'&&a.key==='S4xC2'?chartHeight+120:chartHeight;
+          charts.push(width=>d.lattice({...state,chart:{width,height,levels}}));
         }
         const sites=comparisonId==='compare24'?d.layout(state).sites:a.elements;
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
@@ -223,6 +224,7 @@
           panel.dataset.width=width;
           panel.innerHTML=charts[i](width);
           const svg=panel.querySelector('svg');
+          panel.style.setProperty('--chart-height',svg.viewBox.baseVal.height+'px');
           svg.style.width=svg.viewBox.baseVal.width+'px';
           if(!panel.dataset.ready)panel.scrollLeft=(panel.scrollWidth-width)/2;
           panel.dataset.ready='1';
@@ -305,7 +307,7 @@
     $('intro').innerHTML=`<div class="identity">
       ${menu('group',m(displayType(A))+'<span>'+groupName()+'</span>','Choose a group example','group-title')}
       <span class="presentation">${presentation()}</span>
-      </div><div class="tools">${lmfdb()}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
+      </div><div class="tools">${catalog.backLink()}${catalog.compareLink(A)}${lmfdb()}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
   }
   const legend=(g,cs)=>`<span class="legend"><svg width="25" height="13" viewBox="0 0 25 13" aria-hidden="true" style="color:${cs[g]}">
     <path d="M1 6.5H23" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>${A.order(g)>2?'<path d="M25 6.5 14 2l2 4.5-2 4.5Z" fill="currentColor"/>':''}</svg>${m(W(g))}</span>`;
@@ -394,7 +396,7 @@
     const href=linkTo(view+'-'+A.key)+(params.size?'?'+params:'');
     return `<a class="outlink popout" href="${href}" target="_blank" rel="noopener" aria-label="Pop out ${viewNames()[view]}">Pop out ${icon('external',14)}</a>`;
   }
-  function openPanel(view,query){
+  function openPanel(view,query,detached=true){
     const p=new URLSearchParams(query);
     const lattice=panelKind(view)==='subgroups';
     if(!lattice)s.view=view;
@@ -408,7 +410,7 @@
       const gens=p.get('gens').split(',').filter(Boolean).map(Number);
       if(gens.every(x=>x&&A.elements.includes(x))&&new Set(gens).size===gens.length)s.gens=gens;
     }
-    const layout=p.get('layout');
+    const layout=A.key==='SL23'&&p.get('layout')==='hexagons'?'auto':p.get('layout');
     if(layoutChoices().some(([id,,pair])=>id===layout&&(!pair||A.same(pair,s.gens)))||
       layout==='factor'&&bases.some(b=>A.same(b.gens,s.gens)))s.layout=layout;
     const h=A.subgroups.find(k=>k.id===p.get('sub'));
@@ -417,6 +419,14 @@
       if(['left','right','quotient','compare','normalizer'].includes(p.get('mode')))s.mode=p.get('mode');
     }
     if(s.mode!=='quotient')s.collapsed=false;
+    if(!detached){
+      const pair=A.decompositions().find(([n,k])=>n.id===p.get('normalFactor')&&k.id===p.get('complement'));
+      if(pair){
+        s.selected=pair[0].id;s.complement=pair[1].id;s.mode='product';
+        s.gens=pair.flatMap(h=>h.gens);
+      }
+      return;
+    }
     document.body.classList.add('detached');
     expand(lattice?'right':'left');
   }
@@ -761,11 +771,14 @@
   const choice=(key,txt,on=false,hint='')=>btn(key,`<span>${txt}${hint?'<small>'+hint+'</small>':''}</span>${on?icon('check',16):''}`,'item'+(on?' chosen':''),key.startsWith('convention-')?`aria-pressed="${on}"`:'');
   const options=(arr)=>arr.map(v=>choice(...v)).join('');
   let browseOrder=0;
-  const hasSpokes=()=>['Dic6','Dic10','Dic14'].includes(A.key);
-  function layoutChoices(){
+  const hasSpokes=(a=A)=>['Dic6','Dic10','Dic14'].includes(a.key);
+  const layoutChoices=()=>layoutsFor(A,D,s);
+  function layoutsFor(A,D,s){
+    const {n,size}=A;
+    const stepLabel=g=>m(D.word(g,s.notation));
     const dic=A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key);
     const items=dic?[['auto','Aligned rings ('+m('r')+'-cycles)'],['octagon','Cycles of '+m('s')],['offset','Offset rings']]:
-      A.key==='C9rtC3'?[['auto','Ring steps +1, −2, +4'],['fourFirst','Ring steps +1, +4, −2']]:[['auto','Automatic']];
+      A.key==='C9rtC3'?[['auto','Ring steps +1, −2, +4'],['fourFirst','Ring steps +1, +4, −2']]:[['auto','Default']];
     if(A.shape&&!A.dic){
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
@@ -781,12 +794,15 @@
       items.push(['permutahedron','Truncated octahedron · Permutahedron',[12,16,13]],
         ['nauru','Nauru graph',[19,22,13]],['rhombi','Rhombicuboctahedron',[4,23]]);
     }
-    if(hasSpokes()){
+    if(hasSpokes(A)){
       if(s.layout==='spokes')items.forEach(item=>item[2]=A.gens);
       items.push(['spokes','Four spokes · '+m('C_'+n/2+' ⋊ C_4'),[n,2],'2022 final exam · '+m('a = s, b = r^2')]);
     }
     if(A.key==='Dic10')items.push(['pentagons','Four pentagons',A.alternate]);
-    if(A.key==='SL23')items.push(['hexagons','Hexagons · a, b',A.gens],['matrix','Hexagons · R, S',A.alternate],['quaternion','Quaternion cosets']);
+    if(A.key==='SL23'){
+      items[0]=['auto','Hexagons · a, b',A.gens];
+      items.push(['matrix','Hexagons · R, S',A.alternate],['quaternion','Quaternion cosets']);
+    }
     if(s.layout==='factor')items.push(['factor','Cyclic factors']);
     if(A.custom&&!dic){
       if(size>2)items.push(['rows','Rows of cycles'],['layers','Concentric cycles']);
@@ -795,17 +811,18 @@
     if(A.split){
       const pair=A.cyclicFactors(s.gens)||A.split;
       const [a,b]=pair,cs=D.palette(pair);
-      items.push(['alignB','Align '+legend(b,cs)+' in columns',pair],
-        ['alignA','Align '+legend(a,cs)+' in rows',pair]);
+      const step=g=>s.thumbnail?stepLabel(g):legend(g,cs);
+      items.push(['alignB','Align '+step(b)+' in columns',pair],
+        ['alignA','Semidirect product '+m('C_'+A.order(a)+' ⋊ C_'+A.order(b)),pair]);
     }
     return items;
   }
   function popupBody(key) {
     if(key==='layout'){
-      return '<h3>Cayley graph layout</h3>'+layoutChoices().map(([id,title,pair,hint])=>{
+      return '<h3>Cayley graph layout</h3>'+distinctLayouts(D,s,layoutChoices()).map(([id,title,pair,hint])=>{
         const change=pair&&!A.same(pair,s.gens);
         const note=change?'Also selects '+m('⟨'+pair.map(W).join(', ')+'⟩'):hint;
-        return (id==='alignB'?'<h3>Semidirect product</h3>':'')+choice('layout-'+id,title,s.layout===id,note);
+        return choice('layout-'+id,title,s.layout===id,note);
       }).join('');
     }
     if(key.startsWith('panel')){
@@ -1711,6 +1728,7 @@
   }
 
   const directory=$('directory');
+  const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon});
   let orderMode=false;
   function groupDirectory(){
     const groups=new Map();
@@ -1751,7 +1769,7 @@
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');
-    directory.innerHTML=`<div class="starters">
+    directory.innerHTML=`${catalog.home()}<div class="starters">
       <section><h2>Start with an example</h2>${samples}</section>
       <section><h2>Compare groups</h2>${featured.map(([id,desc])=>row(id,mTitle(comparisons[id].title),desc)).join('')}
       <details><summary>More comparisons</summary>${Object.entries(comparisons).filter(([id])=>!featured.some(([key])=>id===key)).map(([id,c])=>`<a href="${linkTo(id)}">${mTitle(c.title)}</a>`).join('')}</details></section>
@@ -1795,16 +1813,20 @@
     if(starter?.hash===location.hash)history.replaceState({starter},'');
     starter=null;
     const picked=history.state?.starter;
+    catalog.stop();
+    const catalogView=catalog.view(page);
     const atHome=!page||page==='home';
-    main.hidden=atHome;
-    directory.hidden=!atHome;
+    main.hidden=atHome||!!catalogView;
+    directory.hidden=!main.hidden;
     $('home-link').hidden=atHome;
     $('home-link').href=linkTo('home');
     window.scrollTo(0,0);
-    if(atHome){
+    if(main.hidden){
       document.body.classList.remove('catalogue','large-table','permutations');
       delete document.body.dataset.group;
       delete document.body.dataset.n;
+      $('tools').replaceChildren();
+      if(catalogView)return catalog.show(catalogView,new URLSearchParams(query));
       return home();
     }
     directory.replaceChildren();
@@ -1819,6 +1841,10 @@
     if(comparing)return;
     $('intro').hidden=$('workspace').hidden=false;
     if(popped)openPanel(popped,query);
+    else if(query){
+      const params=new URLSearchParams(query),view=params.get('view');
+      if(['graph','cycle','lattice','diagram'].includes(view))openPanel(view,query,false);
+    }
     groupBar();draw();
   }
   window.addEventListener('hashchange',route);

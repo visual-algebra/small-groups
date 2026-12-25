@@ -369,9 +369,36 @@ function finiteGroup(data){
     }
     productClasses.push(orbit);
   }
+  // For direct products, any isomorphisms between the two pairs of
+  // factors extend componentwise to an automorphism of the whole group.
+  // This also avoids enumerating GL(5,2) on the elementary abelian group.
+  // For a nontrivial action, transport BOTH subgroups by the same map.
+  let representatives;
+  function decompositions(){
+    if(representatives)return representatives;
+    const direct=new Set(),seen=new Set(),rows=[];
+    for(const [n,k] of complements){
+      if(k.normal){
+        const types=[n.type,k.type].sort().join('|');
+        if(direct.has(types))continue;
+        direct.add(types);
+        rows.push(n.members.length>=k.members.length?[n,k]:[k,n]);
+      }else{
+        if(seen.has(n.id+':'+k.id))continue;
+        rows.push([n,k]);
+        for(const {images} of automorphisms){
+          const image=h=>find(h.members.map(x=>images[x])).id;
+          seen.add(image(n)+':'+image(k));
+        }
+      }
+    }
+    representatives=rows.sort((a,b)=>Number(b[1].normal)-Number(a[1].normal)||
+      b[0].members.length-a[0].members.length);
+    return representatives;
+  }
   const group={...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,withAction,elementClasses,shoeboxes,quotient,center,centralizers,
-    automorphisms,derived,complements,productClasses,cyclicFactors,split};
+    automorphisms,derived,complements,productClasses,decompositions,cyclicFactors,split};
   return withAction('right');
 }
 const Algebra=dihedral(4);

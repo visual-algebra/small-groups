@@ -644,6 +644,38 @@ function groupGeometry(A,polar){
     }
     return result;
   }
+  // Changing generators can send a chord across a dense projection.
+  // Also move the control point along the chord, so a curve can dodge
+  // a vertex close to just one end without a large symmetric detour.
+  function productBend(pts,i,j,radius,initial){
+    const [x,y]=pts[i],dx=pts[j][0]-x,dy=pts[j][1]-y,len=Math.hypot(dx,dy);
+    const near=[];
+    for(const [a,b] of pts){
+      const d=((a-x)*dx+(b-y)*dy)/(len*len);
+      if(d>1e-8&&d<1-1e-8)near.push([d,((b-y)*dx-(a-x)*dy)/len]);
+    }
+    let result=[initial,.5],best=0;
+    function test(b,f){
+      const shift=2*f-1;
+      let min=Infinity;
+      for(const [d,h] of near){
+        // Solve d = t + shift*t*(1-t), then measure perpendicular
+        // distance to the tangent at that point on the quadratic.
+        const slope=Math.sqrt((1+shift)**2-4*shift*d);
+        const t=2*d/(1+shift+slope);
+        const gap=Math.abs(h-2*b*t*(1-t))/Math.hypot(1,2*b*(1-2*t)/(len*slope));
+        min=Math.min(min,gap);
+        if(min<=best)return false;
+      }
+      best=min;result=[b,f];
+      return best>=radius+6;
+    }
+    if(test(initial,.5))return result;
+    for(let b=0;b<=Math.min(500,len*.85);b+=10){
+      for(const f of [.5,.32,.68,.15,.85])if(test(b,f)||test(-b,f))return result;
+    }
+    return result;
+  }
   function lattice(diagram,overview=false,groups=A.subgroups){
     const rows=new Map(),xs={};
     for(const h of groups){
@@ -842,6 +874,6 @@ function groupGeometry(A,polar){
     const top=overview?98:57;
     return {xs,width,margin,compact,hexagon,ys:levels.map(i=>top+i*gap),height:top+55+levels.at(-1)*gap};
   }
-  return {cayley,cycles,bounds,bend,lattice,tetra,rowGap,cubeFaces};
+  return {cayley,cycles,bounds,bend,productBend,lattice,tetra,rowGap,cubeFaces};
 }
 if(typeof module!=='undefined')module.exports=groupGeometry;

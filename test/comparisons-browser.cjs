@@ -56,6 +56,12 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('#comparison .vertex'),14*16);
     await click('menu-comparisons');await click('polyhedra');
     assert.deepEqual(await rowCounts('.vertex'),[12,24,24,48]);
+    await click('compareview-lattice');
+    const cube=p.locator('#comparison [data-example=S4xC2]');
+    assert.equal(await cube.locator('.subnode').count(),98);
+    assert.ok(await cube.evaluate(card=>card.clientWidth>=card.parentElement.clientWidth-3&&
+      card.querySelector('.example-graph').clientHeight>card.previousElementSibling.querySelector('.example-graph').clientHeight));
+    await checkWidth();
     await click('menu-comparisons');await click('compare20');
     assert.equal(new URL(p.url()).hash,'#compare20');
     await p.reload();
@@ -231,8 +237,10 @@ const {pathToFileURL}=require('node:url');
     assert.match(await p.locator('#caption').textContent(),/XY = iZ.*YZ = iX.*ZX = iY/);
     await group('SL23');
     const layouts=new Set();
-    for(const shape of ['hexagons','matrix','quaternion']){
-      await click('menu-layout');await click('layout-'+shape);
+    for(const shape of ['auto','matrix','quaternion']){
+      await click('menu-layout');
+      if(shape==='auto')assert.match(await p.locator('[data-do=layout-auto]').textContent(),/Hexagons · a, b/);
+      await click('layout-'+shape);
       const sites=await p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
       assert.equal(new Set(sites).size,24);
       layouts.add(sites.join());
