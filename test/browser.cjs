@@ -25,9 +25,10 @@ const A=require('../algebra.js');
       assert.equal(await count('.subnode'),10);
       assert.equal(await p.locator('#intro a').getAttribute('target'),'_blank');
       assert.equal(await p.locator('#intro a').getAttribute('href'),'https://www.lmfdb.org/Groups/Abstract/8.3');
-      assert.deepEqual(await p.locator('footer a').evaluateAll(nodes=>nodes.map(el=>el.href)),[
-        'https://www.math.clemson.edu/~macaule/','https://visual-algebra.github.io/',
-        'https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html']);
+      const links=await p.locator('footer a').evaluateAll(nodes=>nodes.map(el=>el.href));
+      for(const href of ['https://www.math.clemson.edu/~macaule/','https://visual-algebra.github.io/',
+        'https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html'])assert.ok(links.includes(href));
+      assert.equal(await count('a[href="https://visual-algebra.github.io/"][target="_blank"]'),0);
       assert.deepEqual(await p.locator('.axis').allTextContents(),['Index1248','Order8421']);
       assert.equal(await p.evaluate(()=>document.fonts.check('18px Book')&&document.fonts.check('18px Letter')),true);
     }

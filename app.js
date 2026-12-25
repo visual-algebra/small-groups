@@ -1,5 +1,15 @@
 (() => {
   'use strict';
+  // Use the same fixed content as the example chooser.
+  const exampleNote=document.getElementById('va-example');
+  function showExample(title,description){
+    exampleNote.hidden=!title;
+    exampleNote.firstElementChild.innerHTML=title?'<strong>'+title+'</strong> '+description:'';
+  }
+  exampleNote.querySelector('button').addEventListener('click',event=>{
+    event.stopPropagation();
+    showExample();
+  });
   const {math:m,plain}=Diagrams;
   let A,D,n,size,G,bases;
   const [page,reading]=location.hash.slice(1).replace(/^lattice-/,'').split('/');
@@ -159,6 +169,7 @@
       rings?(alternateView?'Here '+m('a = r')+' and '+m('w = s')+'.':'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'.')+' Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
       'Compare the directions of the eight red triangles. Alternate red and blue from the identity to test the order of '+m(leftAction()?'ba':'ab')+'.';
+    if(!helpClosed)showExample('Try this',help);
     const orders=byOrder?[...new Set(groups.flatMap(a=>lattice?a.subgroups.map(h=>h.members.length):a.elements.map(a.order)))].sort((a,b)=>a-b):[];
     // Share one scale across the cards, including orders missing in a group.
     const levels=orders.slice().reverse(),charts=[];
@@ -166,7 +177,7 @@
     const controls=byOrder?(lattice?'Subgroup order ':'Element order ')+orders.map(x=>btn('trace-'+x,x,'pick')).join(''):
       'Multiply on the '+side+' by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
     comparison.innerHTML=`<div class="comparison-intro">
-      <div><h2>${mTitle(config.title)}</h2><p>${help}</p></div>
+      <div><h2>${mTitle(config.title)}</h2></div>
       </div>
       <div class="comparison-tools"><div role="group" class="view-picker" aria-label="Compare views">
         ${comparisonViews.map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
@@ -260,7 +271,11 @@
         comparisonId==='compare24'?m('a^3 = b^2 = 1'):m('k = '+(a.mul(a.size/2,1)-a.size/2));
     }
   }
+  let helpClosed=false;
+  exampleNote.querySelector('button').addEventListener('click',()=>{helpClosed=true});
   function compare(id){
+    helpClosed=false;
+    showExample();
     comparisonId=id;
     comparison.hidden=!id;
     for(const name of ['intro','workspace','explore','classes'])$(name).hidden=!!id;
