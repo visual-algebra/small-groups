@@ -19,7 +19,7 @@ function distinctLayouts(d,state,items){
 
 // The catalog shares the explorer's models and SVG renderers. Each group
 // keeps its own display state, independent of the active explorer panels.
-function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}){
+function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon}){
   const {math:m,plain}=Diagrams;
   const views={
     graph:'Cayley graphs',cycle:'Cycle graphs',lattice:'Subgroup lattices',
@@ -81,7 +81,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const ticket=run;
     const products=product(v),semi=v==='semidirect';
     const filtered=products&&entries.find(e=>e.key===p.get('group'));
-    const family=p.get('sort')==='family',hide=p.has('hide'),alternate=v==='graph'&&p.has('alt');
+    const canAlternate=v==='graph'||v==='lattice'||v==='diagram';
+    const family=p.get('sort')==='family',hide=p.has('hide'),alternate=canAlternate&&p.has('alt');
     const sizes=['Small','Medium','Large'];
     const size=sizes.includes(p.get('size'))?p.get('size'):'Medium';
     const include=semi&&p.has('include');
@@ -93,7 +94,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const orderSelect=`<label>Sort by <select name="sort"><option value="order">Order</option><option value="family" ${family?'selected':''}>Family</option></select></label>`;
     const scale=`<label>Size <select name="size">${sizes.map(s=>`<option ${s===size?'selected':''}>${s}</option>`).join('')}</select></label>`;
     const options=`${!filtered?orderSelect:''}${!products?scale:''}${check('hide','Hide labels',hide)}
-      ${v==='graph'?check('alt','Show alternate layouts',alternate):''}
+      ${canAlternate?check('alt','Show alternate layouts',alternate):''}
       ${semi?check('include','Include direct products',include):''}`;
     document.title=views[v]+' · Visual Catalog · Small group explorer';
     directory.classList.add('vc');
@@ -223,6 +224,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
       if(pair){
         params.set('normalFactor',pair[0].id);
         params.set('complement',pair[1].id);
+      }else if(state.latticeLayout){
+        params.set('latticeLayout',state.latticeLayout);
       }else if(state.layout!=='auto'){
         params.set('layout',state.layout);
         params.set('gens',state.gens.join(','));
@@ -242,7 +245,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
       }else{
         card.href=href;
         card.innerHTML=`<div class="vc-card-head">${m(e.type)}${order}</div>
-          <div class="vc-art" inert></div>${alternate?`<div class="vc-layout">${state.label}</div>`:family?`<div class="vc-layout">${e.family}</div>`:''}`;
+          <div class="vc-art" inert></div>${state.label?`<div class="vc-layout">${state.label}</div>`:family?`<div class="vc-layout">${e.family}</div>`:''}`;
       }
       items.set(card,item);
       list.append(card);
@@ -256,7 +259,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
         if(ticket!==run)return;
         // Ordinary views only need the group name to reserve a card.
         // Construct expensive subgroup models when that card approaches.
-        const item=products||alternate?model(e.key):{key:e.key,state:{layout:'auto'}};
+        const layouts=alternate&&v!=='graph'?groupGeometry.latticeLayouts(e.key):[];
+        const item=products||layouts.length||alternate&&v==='graph'?model(e.key):{key:e.key,state:{layout:'auto'}};
         if(products){
           const pairs=item.a.decompositions().filter(([,k])=>semi?!k.normal||include:k.normal);
           if(!pairs.length)continue;
@@ -264,7 +268,9 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
             add(e,{...item,pair},e.key+'-'+pair.map(h=>h.id).join('-'));
           }
         }else{
-          const states=alternate?variants(item):[item.state];
+          const states=layouts.length?layouts.map(latticeLayout=>({
+            ...item.state,latticeLayout,label:latticeLayoutName(latticeLayout)
+          })):alternate&&v==='graph'?variants(item):[item.state];
           states.forEach((state,i)=>add(e,{...item,state},e.key+(i?'-'+i:'')));
         }
         count++;

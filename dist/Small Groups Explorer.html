@@ -3217,17 +3217,24 @@ function groupGeometry(A,polar){
     }
     return result;
   }
-  function lattice(diagram,overview=false,groups=A.subgroups){
+  function lattice(diagram,overview=false,groups=A.subgroups,layout){
+    // Focusing the cube diagram hides classes. Keep the two branches
+    // in place so an unrelated cover cannot run through a retained label.
+    if(diagram&&key==='S4xC2'&&groups!==A.subgroups){
+      const full=lattice(true,overview,A.subgroups,layout);
+      const orders=[...new Set(A.subgroups.map(h=>h.members.length))];
+      const visible=new Set(groups.map(h=>h.members.length));
+      return {...full,ys:full.ys.filter((_,i)=>visible.has(orders[i]))};
+    }
     const rows=new Map(),xs={};
     for(const h of groups){
-      if(diagram&&h.rep!==h.id)continue;
       if(!rows.has(h.members.length))rows.set(h.members.length,[]);
       rows.get(h.members.length).push(h);
     }
     // Use actual subgroup identities for the book layouts, independent
     // of the current label mode. Each row runs left to right as in the TikZ.
     // Math 4120 HW 10: D₆ and its preimages in Dic₁₂ share these sites.
-    const hexagon=!diagram&&(key==='D6'||key==='Dic12');
+    const hexagon=key==='D6'||key==='Dic12';
     const rightBranch=key==='Dic12'?[2.5,3.5,4.5]:[2.4,3.1,3.8];
     const hexRows=[[0],[-2,-1,0],rightBranch,[-2],[0,.6,1.2,1.8,...rightBranch]];
     const book={
@@ -3256,23 +3263,20 @@ function groupGeometry(A,polar){
         ['h8','h9','h13','h11','h12','h10','h14'],['h15'],['center'],['e']],
       Dic10:[['G'],['rot'],['h2'],['h3','h4','h5','h6','h7'],['center'],['e']],
       AGL15:[['G'],['h1'],['rot'],['h3','h4','h5','h6','h7'],['h8','h11','h9','h12','h10'],['e']],
-      C4xC2:[['G'],['h3','h2','rot'],['h5','h6','h4'],['e']],
       C6xC2:[['G'],['rot','h3','h2'],['h4'],['h5'],['h6','h7','h8'],['e']],
       D8:[['G'],['h2','rot','h3'],['h5','h7','h4','h8','h6'],
         ['h10','h14','h12','h16','center','h17','h13','h15','h11'],['e']],
       SD8:[['G'],['h2','rot','h3'],['h7','h8','h4','h5','h6'],
         ['h10','h12','h11','h13','center'],['e']],
-      SA8:[['G'],['h3','h2','rot'],['h6','h5','center'],['h8','h9','h7'],['e']],
       C4rtC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','center','rot','h9'],['h12','h13','h11'],['e']],
       DQ8:[['G'],['h3','h2','h5','h4','h6','h7','h1'],['h12','h13','h14','center','h8','h9','h10'],
         ['rot','h18','h19','h17','h20','h21','h15'],['e']],
       SL23:[['G'],['h1'],['rot','h5','h4','h2'],['h7','h6','h8'],['h9','h12','h11','h10'],['center'],['e']],
       C4xC4:[['G'],['h1','h3','h2'],['rot','h9','h6','h8','h10','h5','h7'],['h11','h13','h12'],['e']]
     };
-    book.C8xC2=book.SA8.map(row=>row.map(id=>id==='center'?'h4':id));
     const symmetric=[[0],[-1.7,0,1.7],[-3.4,-1.7,0,1.7,3.4]];
     const columns={
-      D9:[[0],[-5.2],[-2.5,.5,3.5],[-5.2],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-3.3]],
+      D9:[[0],[-5.2],[-2.5,.5,3.5],[-5.2],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-.65]],
       D6:[...hexRows,[0]], Dic12:[...hexRows,[-2],[0],[0]],
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
       D3xC3:[[-1],[-4.3],[1.4,2.6,3.8,.2],[-2.1,-1,-4.3,-3.2],[.2,1.4,2.6],[0]],
@@ -3288,19 +3292,18 @@ function groupGeometry(A,polar){
       // The three cyclic groups at upper left map in order to their
       // involutions at lower right, as in the Chapter 5 Sylow figure.
       C6xC2:[[-.25],[-2.25,-1.25,-.25],[1.25],[-1.25],[.25,1.25,2.25],[.25]],
-      C6:[[0],[-1],[1],[0]],C4xC2:[[.5],[-.5,.5,1.5],[-1.5,-.5,.5],[-.5]],
+      C6:[[0],[-1],[1],[0]],
       // Use the same positions and convention as example-actions.
-      A4:[[0],[2.4],[-4.4,...(A.side==='left'?[-1.92,-.68]:[-.68,-1.92]),-3.16],
-        [.7,...(A.side==='left'?[4.1,2.4]:[2.4,4.1])],[0]],
+      A4:[[0],[2.2],[-4.4,...(A.side==='left'?[-1.7,-.35]:[-.35,-1.7]),-3.05],
+        [.85,...(A.side==='left'?[4.35,2.6]:[2.6,4.35])],[0]],
       D8:[...symmetric,[-4,-3,-2,-1,0,1,2,3,4],[0]],
       SD8:[...symmetric,[-4,-3,-2,-1,0],[0]],
-      SA8:[[1],[0,1,2],[-1,0,1],[-2,-1,0],[-1]],
       Q16:[[0],[0,-1.5,1.5],[0,-2,-1,1,2],[0],[0]],
       // Chapter 4. The three maximal subgroups and three involutions
       // line up around the central V₄. Four C₄s share the left square.
       C4rtC4:[[0],[-1.5,0,1.5],[-3,-2,-4/3,-2/3,0,1.5,3],[-1.5,0,1.5],[0]],
       DQ8:[[0],[-3,-2,-1,0,1,2,3],[-3,-2,-1,0,1,2,3],
-        [-3.25,-2.75,-2.25,-1.75,-1.25,-.75,1],[0]],
+        [-3.25,-2.65,-2.05,-1.45,-.85,-.25,1.1],[-1]],
       SL23:[[0],[-2.5],[.4,1.5,2.6,3.8],[-3.75,-2.5,-1.25],[.85,1.95,3.05,4.25],[-2.5],[0]],
       C4xC4:[[0],[-2,0,2],[-3,-2,-1,1,0,2,3],[-2,0,2],[0]]
     };
@@ -3315,20 +3318,22 @@ function groupGeometry(A,polar){
     // Like D₆, each Klein four group sits above its odd reflection.
     // For p > 3 the order-p row precedes the order-four row.
     const evenDihedral=key==='D10'||key==='D14';
-    if(evenDihedral&&!diagram&&groups===A.subgroups){
+    if(evenDihedral&&groups===A.subgroups){
       const p=size/4,kleins=rows.get(4);
       const reflections=parity=>kleins.map(v=>rows.get(2).find(h=>
         h.id!=='center'&&h.gens[0]%2===parity&&h.over.includes(v.id)).id);
       book[key]=[['G'],['rot','h2','h3'],['h4'],kleins.map(v=>v.id),
         ['center',...reflections(0),...reflections(1)],['e']];
-      const right=spread(p,p+2,1.15);
-      columns[key]=[[0],[-3,-1.5,0],[-3],right,[0,...spread(p,1.2),...right],[0]];
+      // In the diagram each block of p conjugates needs just one slot.
+      const right=diagram?Array(p).fill(4):spread(p,p+2,1.15);
+      const left=diagram?Array(p).fill(2):spread(p,key==='D10'?1.85:1.2);
+      columns[key]=[[0],[-3,-1.5,0],[-3],right,[0,...left,...right],[0]];
     }
     // Spread the shorter rows over the full width of the middle row.
     columns.D16=[[0],[-4.5,0,4.5],[-6.5,-2.5,0,2.5,6.5],
       [-7.5,-5.5,-3.5,-1.5,0,1.5,3.5,5.5,7.5],spread(17,-8),[0]];
     columns.Q32=[[0],[-2.5,0,2.5],[-3.5,-1.5,0,1.5,3.5],spread(9,-4),[0],[0]];
-    columns.SD16=[...columns.Q32.slice(0,4),spread(9,-8),[0]];
+    columns.SD16=[...columns.Q32.slice(0,4),spread(9,-8),[-2]];
     // Pair the elementary abelian subgroups with the order-four
     // subgroups they contain, instead of following enumeration order.
     book.C4xV4=[['G'],['h1','h4','h2','h5','h3','h6','h7'],
@@ -3343,11 +3348,10 @@ function groupGeometry(A,polar){
     columns.C3x3=[[0],spread(13,-6),spread(13,-6),[0]];
     columns.Heis3=[[0],[-5,-2,2,5],[...spread(6,-6),...spread(6,1),0],[0]];
     columns.Dic14=[[0],[-3.7],[-4.05],spread(7,-1.35,1.02),[-.65],[-.65]];
-    columns.D3xC5=[[0],[-2],[-.3,1,2.25],[3.7],[-1.05],[-3.45],[-.15,1,2.3],[-.05]];
-    columns.D5xC3=[[-.1],[-2.4],[-4.4],spread(5,-.5),[-3.45],[-1.65],spread(5,-.5),[0]];
+    columns.D3xC5=[[0],[-2],[-.3,.9,2.1],[3.98],[-1.05],[-3.7],[-.15,1,2.3],[-.05]];
+    columns.D5xC3=[[-.1],[-2.1],[-4.4],spread(5,-.5),[-3.45],[-1.65],spread(5,-.5),[0]];
     columns.D15=[[0],[-7.75],[-3,-1.5,0],spread(5,2),[-8.5],[-7.05],spread(15,-6),[-5.05]];
-    columns.C8xC2=columns.SA8;
-    columns.C10xC2=[[-.86],[-2.86,-1.86,-.86],[-1.86],[1.86],[.86,1.86,2.86],[.86]];
+    columns.C10xC2=[[-.86],[-2.86,-1.86,-.86],[-2.06],[1.86],[.86,1.86,2.86],[.86]];
     columns.C3rtC8=[[0],[-1.8],[.2,1.5,2.8],[-1.8],[.3],[-2.4],[.3],[0]];
     if(key==='C2x4'){
       const row=(n,gap)=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*gap);
@@ -3367,25 +3371,6 @@ function groupGeometry(A,polar){
     }
     columns['2O']=[[0],[-3.5],[1,3,5],[-5,-3.8,-2.6,-1.4],
       [-1,1,3,4,5,6,7],[-6,-5,-4,-3],[-1.5,-.5,.5,1.5,2.5,3.5,5,6,7],[-6,-5,-4,-3],[2],[0]];
-    const diagrams={
-      '2O':[[0],[-.75],[1.6],[-3],[3.2,1.6,0],[-3],[2.4,.8],[-3],[1.6],[0]],
-      Dic6:[[0],[-1.5],[1.4],[-1.8],[0],[0]],
-      D7:[[0],[-1.4],[1.4],[0]],
-      D9:[[0],[-1.5],[1.5],[-1.5],[1.5],[0]],
-      D10:[[0],[-1.4,-2.7,0],[-3.6],[2.5],[0,1.4,2.7],[0]],
-      Dic12:[[0],[-2.4,-1.2,0],[2.6],[-2.4],[0,1.3,2.6],[-2.4],[0],[0]],
-      D3xC3:[[0],[-2.4],[2.5,1],[-.5,1,-2.4],[2.5],[0]],
-      C3rtD3:[[0],[-3],[-1.5,0,1.5,3],[-2.5,-1,.5,2],[3.5],[0]],
-      S4:[[0],[1.25],[-2],[3.25],[-3.5,-2,-.5],[2.2],[-2,0],[0]],
-      A4xC2:[[0],[.75],[-2],[3.5],[-.5,-2,-3.5],[3.5],[-.5,1.4,-2.5],[0]]
-    };
-    diagrams.D16=diagrams.SD16=diagrams.Q32=[[0],[0,-1.55,1.55],[0,-1.55,1.55],
-      [0,-1.55,1.55],[0,-1.55,1.55],[0]];
-    diagrams.D13=diagrams.D11=diagrams.C7rtC3=diagrams.D7;
-    diagrams.D14=diagrams.D10;
-    diagrams.D3xC5=diagrams.D5xC3=diagrams.D15=[[0],[-2.4],[0],[2.4],[-1.7],[.1],[2.4],[0]];
-    diagrams.Heis3=[[0],[-2.5,-1.3,1.3,2.5],[-2.5,-1.3,1.3,2.5,0],[0]];
-    diagrams.C3rtC8=[[0],[-1.6],[1.6],[-1.6],[1],[-2],[1],[0]];
     if(geometry==='octahedral'&&rows.size===10){
       // Orders divisible by three on the left, powers of two on the right.
       // Pair rows by composition length, keeping conjugates together.
@@ -3394,10 +3379,17 @@ function groupGeometry(A,polar){
       // the order-four row, under the four dihedral groups of order 12.
       const fours=rows.get(4);
       const first=fours.findIndex(h=>h.conjugates.length===6);
-      const ranks=diagram?[[0],[-6,-4,-2],[4],[-9,0],span(8,2),span(6,-7,1.5),span(4,-1),[-9],span(2,0,1.5),[0]]:
-        [[4.5],[-10,-9,-8],[3.25,4.5,5.75],[-21,-4,-3,-2,-1],span(8,5),
+      const ranks=[[4.5],[-10,-9,-8],[3.25,4.5,5.75],[-21,-4,-3,-2,-1],span(8,5),
           span(6,-17),fours.map((_,i)=>(i-first+fours.length)%fours.length),span(3,-21),span(2,2),[0]];
-      diagrams[key]=columns[key]=ranks;
+      if(diagram){
+        // Pack the 98 sites into 33 class positions in the same row order.
+        const starts=[0,-6,0,-8,1,-7,0,-8,0,0];
+        columns[key]=[...rows.values()].map((row,i)=>{
+          const sites=row.map((h,j)=>({rep:h.rep,x:ranks[i][j]}));
+          const classes=[...new Set(sites.sort((a,b)=>a.x-b.x).map(site=>site.rep))];
+          return row.map(h=>starts[i]+classes.indexOf(h.rep)*(i===3?5:i===6?1:1.4));
+        });
+      }else columns[key]=ranks;
     }
     // Pair orders of the same composition length in the order-24 groups.
     const paired=size===24&&rows.size===8&&!['Dic12','A4xC2','S4','C3rtC8'].includes(key);
@@ -3414,52 +3406,90 @@ function groupGeometry(A,polar){
         ranks[0][0]=ranks[1].at(-1);
         ranks[7][0]=ranks[6][0];
       }
-      diagrams[key]=columns[key]=ranks;
+      columns[key]=ranks;
     }
-    const axis=A.center.id==='G'?columns[key]:diagram&&['AGL15','Dic10','Dic14'].includes(key)?
-      [[0],[-1.15],[-1.55],[1.1],[key==='AGL15'?1.1:0],[0]]:diagram&&key==='A4'?[[0],[-1],[1],[-1],[0]]:
-      diagram&&key==='SL23'?[[0],[-1],[1],[-1],[1],[-1],[0]]:!diagram?columns[key]:diagrams[key];
-    const compact=!diagram&&['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=({C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
+    // Chapter 3, Exercise 3.66, Figure 3.70. Each proper row centers
+    // on the leftmost subgroup of the preceding row. In the columns
+    // layout the powers of r run straight down the left instead.
+    const choices=groupGeometry.latticeLayouts(key);
+    const staircase=(choices.includes(layout)?layout:choices[0])==='staircase';
+    if(choices.length){
+      const levels=[...rows.values()],last=levels.length-2,shift=(levels[1].length-1)/2;
+      const ranks=levels.map((row,i)=>{
+        if(!staircase)return row.map((_,j)=>j-(row.length-1)/2);
+        const center=((last+1)/2-Math.min(last,Math.max(1,i)))*shift;
+        if(i===0||i>last)return [center];
+        // The rotation subgroup comes first in enumeration order.
+        // The last row puts the complements together on the left.
+        return row.map((_,j)=>center+(i===last&&j?j-1-shift:shift-j));
+      });
+      columns[key]=ranks;
+    }
+    const axis=columns[key];
+    const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
+    const step=staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
       C4rtC4:154,C3rtC8:128,Q8xC3:150,C24:184,C30:143})[key]||(
-      geometry==='circle'&&rows.size===6?139:evenDihedral&&!diagram?72:
-      geometry==='octahedral'?148:hexagon?144:key==='S4'&&!diagram?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
+      geometry==='circle'&&rows.size===6?139:evenDihedral?(diagram?144:72):
+      geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
-      if((!diagram||A.center.id==='G')&&book[key])j=book[key][i].indexOf(h.id);
+      if(book[key])j=book[key][i].indexOf(h.id);
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const margin=key==='Dic12'?148:key==='A4'?154:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
-    const levels=key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'&&!diagram?[0,2,3,4,6]:
+    const margin=['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
+    const levels=key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
+      key==='D9'?[0,.85,1.85,3.05,3.45,5.15]:
+      key==='D16'?[0,.65,1.3,2.2,3.6,5]:
+      key==='SD16'?[0,.74,1.48,2.3,3.45,5]:
       key==='C6xC2'?[0,1,1.7,2.55,3.25,4.25]:
-      key==='C6xC3'?[0,1.45,1.95,3.75,4.25,5.7]:
+      key==='C6xC3'?[0,1.52,1.88,3.82,4.18,5.7]:
       key==='C4xV4'||key==='D4xC2'?[0,.78,2,3.22,4]:
       ['D10','Dic10','AGL15','C10xC2','D14','Dic14','C14xC2'].includes(key)?[0,1.15,2,2.34,3.5,4.7]:
       size===30&&geometry!=='circle'?[0,1.2,1.7,2.2,4,4.5,5,6.3]:
       paired?[0,1.55,2.05,3.65,4.15,5.75,6.25,7.8]:
       key==='Dic12'?[0,1,2,3,4,4.65,5.45,6.45]:
-      key==='S4'&&!diagram?[0,1.25,2,2.36,3.5,4.45,4.95,6.6]:
-      ['S4','A4xC2'].includes(key)?[0,1.5,1.86,2.24,3.12,4.94,6.58,7.85]:
-      fan&&!diagram?[0,1.55-1/fan,1.55+1/fan,3.1]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
+      key==='S4'?[0,1.25,2,2.36,3.5,4.45,4.95,6.6]:
+      key==='A4xC2'?[0,1.5,1.86,2.24,3.12,4.94,6.58,7.85]:
+      fan?[0,1.55-1/fan,1.55+1/fan,3.1]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
       [...rows.keys()].map((_,i)=>i);
-    const gap=geometry==='circle'&&[2,3].includes(rows.size)?165:
-      fan&&!diagram?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      S4xC2:155,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:diagram?110:101,Dic6:84,C6xC2:130,C6xC3:126,
-      D16:109,SD16:128,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,
-      D14:diagram?166:239,Dic14:166,C14xC2:192,C3x3:252,Heis3:215,D15:139,C2x4:overview?620:195,D9:136,D10:175,
-      Dic12:104,S4:diagram?89:169,A4xC2:89,C3rtD3:180,AGL15:175,Dic10:175,C10xC2:175,
-      D8:151,SD8:145,DQ8:184,C4rtC4:190,SA8:113,SL23:99,C4xV4:218,D4xC2:275,Q8xC2:147,C6xV4:130,D3xV4:185,V4rtC4:160})[key]||110;
+    const gap=staircase&&size===27?154:geometry==='circle'&&[2,3].includes(rows.size)?165:
+      fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
+      S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
+      D16:285,SD16:201,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,
+      D14:239,Dic14:166,C14xC2:192,C3x3:252,Heis3:215,D15:139,C2x4:overview?620:195,D9:184,D10:175,
+      Dic12:104,S4:169,A4xC2:89,C3rtD3:180,AGL15:175,Dic10:175,C10xC2:175,
+      D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:218,D4xC2:275,Q8xC2:147,C6xV4:130,D3xV4:185,V4rtC4:160,
+      D3xC3:151,D3xC4:146,D4xC3:117,D5xC3:120})[key]||110;
     const top=overview?160:groups.length>300?110:77;
-    const height=top+(overview?84:55)+levels.at(-1)*gap;
+    // Wide diagrams have room to separate the levels without moving
+    // any class horizontally or changing the relative order heights.
+    const stepY=diagram&&A.center.id!=='G'&&levels.at(-1)?
+      Math.max(gap,((max-min)*step/1.4-top)/levels.at(-1)):gap;
+    const height=top+(overview?84:55)+levels.at(-1)*stepY;
     // Tall lattices can use the empty space on either side for the scales.
     const width=Math.max((max-min)*step+2*margin,1.14*height);
     for(const id in xs)xs[id]=width/2+(xs[id]-(max+min)/2)*step;
-    return {xs,width,margin,compact,hexagon,ys:levels.map(i=>top+i*gap),height};
+    // Collapse each class in place, keeping the lattice's order levels,
+    // normal subgroups and left-to-right orientation in both views.
+    if(diagram){
+      for(const h of groups){
+        if(h.id!==h.rep||h.conjugates.length===1)continue;
+        const sites=h.conjugates.map(id=>xs[id]).filter(x=>x!==undefined);
+        xs[h.id]=(Math.min(...sites)+Math.max(...sites))/2;
+      }
+    }
+    return {xs,width,margin,compact,hexagon,ys:levels.map(i=>top+i*stepY),height};
   }
   return {cayley,cycles,bounds,bend,productBend,lattice,tetra,rowGap,cubeFaces};
 }
+// The first layout is the default in the explorer and Visual Catalog.
+groupGeometry.latticeLayouts=key=>{
+  if(['C4xC2','C8xC2','SA8','C16xC2','SA16'].includes(key))return ['staircase','columns'];
+  if(['C9xC3','C9rtC3'].includes(key))return ['columns','staircase'];
+  return [];
+};
 if(typeof module!=='undefined')module.exports=groupGeometry;
 
 </script>
@@ -4168,12 +4198,19 @@ function diagramsFor(A) {
     const both=s.index && s.order;
     const key=id=>diagram?byId[id].rep:id;
     const active = k => !q || A.contains(k.members,h.members);
-    const groups=s.focus&&h?A.subgroups.filter(k=>A.contains(k.members,h.members)||A.contains(h.members,k.members)):A.subgroups;
+    let groups=A.subgroups;
+    if(s.focus&&h){
+      groups=groups.filter(k=>A.contains(k.members,h.members)||A.contains(h.members,k.members));
+      if(diagram){
+        const visible=new Set(groups.map(k=>k.rep));
+        groups=A.subgroups.filter(k=>visible.has(k.rep));
+      }
+    }
     const rows=[...new Set(groups.map(k=>k.members.length))];
     // Hand-placed columns follow Chapter 3, with vertical levels by order.
     const overview=A.key==='C2x4'&&!s.zoom&&!s.chart;
     const vertical=overview&&s.portrait;
-    const custom=(geo||A.key==='Dic6'||A.key==='D6'&&!diagram)?geometry.lattice(diagram,overview,groups):null;
+    const custom=(geo||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
     // The same SVG can appear in a catalog tile or a full-size panel.
@@ -4193,39 +4230,57 @@ function diagramsFor(A) {
         const xs=[270,135,270,405,270,270];
         return xs[groups.filter(t=>key(t.id)===t.id).indexOf(k)];
       }
-      if(n===6){
-        const xs=[315,105,235,375,540,105,235,375,540,315];
-        return xs[groups.filter(t=>key(t.id)===t.id).indexOf(k)];
-      }
       if(n===4)return 270+(Number(!!s.index)-Number(!!s.order))*22+
-        (diagram&&k.conjugates.length>1?Math.sign(k.col):k.col)*(both?90:(s.index||s.order)?96:103);
+        (diagram&&k.conjugates.length>1?1.5*Math.sign(k.col):k.col)*(both?90:(s.index||s.order)?96:103);
       if(k.id==='rot')return n===5?83:103;
       if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
-      return diagram?396:n===5?176+87*(k.gens[0]-n):211+114*(k.gens[0]-n);
+      const i=diagram?(n-1)/2:k.gens[0]-n;
+      return n===5?176+87*i:211+114*i;
     }
-    // Adapt the label to its own row rather than the densest row.
-    // The remaining space keeps outlines, hover targets and scales apart.
-    const fitRow=scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+    // Set a target size relative to the rendered width. The widest
+    // rows still have to fit between their neighbors and the scales.
+    const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','D12','C7rtC3','S4','S4xC2','Q32','D4xC2','D3xV4','DQ16'].includes(A.key)||[
+      'A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
+      'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3',
+      'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
+    ].includes(A.key));
+    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
       'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
       'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
-    const rowLimit=A.geometry==='circle'?(rows.length>=6?42:34):({
+    const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
       A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
     if(fitRow){
-      const rail=inset+numberSize*.66;
       for(const n of rows){
+        const left=inset+numberSize*(largeLabels&&size/n<10?.36:.66);
+        const right=inset+numberSize*(largeLabels&&n<10?.36:.66);
         const row=groups.filter(k=>k.members.length===n&&key(k.id)===k.id).sort((a,b)=>column(a)-column(b));
         row.forEach((k,i)=>{
           const x=column(k);
-          slots[k.id]=Math.min(i?x-column(row[i-1]):2*(x-rail),
-            i+1<row.length?column(row[i+1])-x:2*(custom.width-x-rail))-6;
+          slots[k.id]=Math.min(i?x-column(row[i-1]):2*(x-left),
+            i+1<row.length?column(row[i+1])-x:2*(custom.width-x-right))-6;
         });
       }
     }
     const chart=s.chart&&comparisonLayout(s.chart,groups,rows,column,s.types);
     const y = n => chart?chart.y(n):custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
+    // In dense lattices a diagonal cover can pass closer to a label
+    // than its row neighbors do. Measure distance in units of the label
+    // ellipse, then shrink just that label and its outline to clear it.
+    const covers=largeLabels?groups.flatMap(k=>k.over.filter(id=>groups.includes(byId[id])).map(id=>[byId[key(k.id)],byId[key(id)]])):[];
+    function clearance(node,rx,ry){
+      let scale=1;
+      for(const [a,b] of covers){
+        if(node===a||node===b)continue;
+        const x=(column(node)-column(a))/rx,t=(y(node.members.length)-y(a.members.length))/ry;
+        const dx=(column(b)-column(a))/rx,dy=(y(b.members.length)-y(a.members.length))/ry;
+        const f=Math.max(0,Math.min(1,(x*dx+t*dy)/(dx*dx+dy*dy)));
+        scale=Math.min(scale,Math.hypot(x-f*dx,t-f*dy)*.95);
+      }
+      return scale;
+    }
     for(const k of groups) {
       if(key(k.id)!==k.id) continue;
       const multi=diagram && k.conjugates.length>1;
@@ -4258,8 +4313,11 @@ function diagramsFor(A) {
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
       if(s.mini)width=80;
-      const maxFont=!diagram&&['D10','D14'].includes(A.key)&&k.members.length<=4&&k.members.length>1?23:rowLimit;
-      if(fitRow)width=Math.min(slots[k.id],Math.max(64,em(str)*maxFont+9));
+      const maxFont=!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
+      // The Pauli generators and minus sign are wider than lowercase letters.
+      const units=em(str)+(largeLabels?(str.match(/[XYZ−×]/g)||[]).length*.27:0)
+        -(largeLabels&&A.key==='A4'?(str.match(/[()]/g)||[]).length*.15:0);
+      if(fitRow)width=Math.min(slots[k.id],Math.max(64,units*maxFont+9));
       if(chart)width=Math.min(chart.space[k.id],Math.max(29,em(str)*21+10));
       const pair=str.startsWith('⟨')&&str.includes(', ');
       const stacked=pair&&!fitRow&&(hexagon?(width===96&&str.includes('N'))||em(str)*24>width:chart?em(str)*15>width-4:groups.length>=98&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/(A.key==='S4'?34:27));
@@ -4267,18 +4325,32 @@ function diagramsFor(A) {
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
-      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
-      const font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
+      let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
+      let halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      let stretch=1;
+      if(largeLabels){
+        const natural=(width-6)/units;
+        font=Math.min(maxFont,natural*1.16);
+        stretch=Math.min(1,natural/font);
+        halfHeight=Math.ceil(font*.68);
+        const scale=clearance(k,width/2,halfHeight);
+        width*=scale;
+        halfHeight*=scale;
+        font*=scale;
+      }
       const special=look.secondary.map(key).includes(k.id);
       const factorClass=k===complement?'complement':k===normal?'kernel':'';
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ')+(factorClass?' '+factorClass:'');
       const marked=active(k) && q && !picked;
+      // Condense only labels that have run out of horizontal space.
+      const text=label(0,0,str,font);
+      const fitted=stretch<1?`<g transform="scale(${stretch} 1)">${text}</g>`:text;
       const contents = s.mini ?
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="${halfHeight}" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="${halfHeight}" class="outline"/>
-        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):label(0,0,str,font)}`;
+        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):fitted}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
       heights[k.id]=halfHeight;
@@ -4348,10 +4420,6 @@ function diagramsFor(A) {
     const scale=(title,x,value)=>`<g class="axis${scales?' scaled':''}"${sizes}><text x="${x}" y="${scales?titleSize+1:custom?26:A.key==='D6'?22:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
       `<text x="${x}" y="${y(n)+(scales?numberSize*.35:custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
     let orderX=n===5?598:514, viewBox=n===5?'0 0 628 392':'0 0 540 392';
-    if(n===6){
-      orderX=diagram?617:796;
-      viewBox=diagram?'-10 0 662 592':'-12 0 842 592';
-    }
     if(custom){orderX=custom.width-inset;viewBox='0 0 '+custom.width+' '+custom.height}
     if(chart)viewBox='0 0 '+chart.width+' '+chart.height;
     if(vertical){
@@ -4598,7 +4666,7 @@ function distinctLayouts(d,state,items){
 
 // The catalog shares the explorer's models and SVG renderers. Each group
 // keeps its own display state, independent of the active explorer panels.
-function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}){
+function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon}){
   const {math:m,plain}=Diagrams;
   const views={
     graph:'Cayley graphs',cycle:'Cycle graphs',lattice:'Subgroup lattices',
@@ -4660,7 +4728,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const ticket=run;
     const products=product(v),semi=v==='semidirect';
     const filtered=products&&entries.find(e=>e.key===p.get('group'));
-    const family=p.get('sort')==='family',hide=p.has('hide'),alternate=v==='graph'&&p.has('alt');
+    const canAlternate=v==='graph'||v==='lattice'||v==='diagram';
+    const family=p.get('sort')==='family',hide=p.has('hide'),alternate=canAlternate&&p.has('alt');
     const sizes=['Small','Medium','Large'];
     const size=sizes.includes(p.get('size'))?p.get('size'):'Medium';
     const include=semi&&p.has('include');
@@ -4672,7 +4741,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const orderSelect=`<label>Sort by <select name="sort"><option value="order">Order</option><option value="family" ${family?'selected':''}>Family</option></select></label>`;
     const scale=`<label>Size <select name="size">${sizes.map(s=>`<option ${s===size?'selected':''}>${s}</option>`).join('')}</select></label>`;
     const options=`${!filtered?orderSelect:''}${!products?scale:''}${check('hide','Hide labels',hide)}
-      ${v==='graph'?check('alt','Show alternate layouts',alternate):''}
+      ${canAlternate?check('alt','Show alternate layouts',alternate):''}
       ${semi?check('include','Include direct products',include):''}`;
     document.title=views[v]+' · Visual Catalog · Small group explorer';
     directory.classList.add('vc');
@@ -4802,6 +4871,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
       if(pair){
         params.set('normalFactor',pair[0].id);
         params.set('complement',pair[1].id);
+      }else if(state.latticeLayout){
+        params.set('latticeLayout',state.latticeLayout);
       }else if(state.layout!=='auto'){
         params.set('layout',state.layout);
         params.set('gens',state.gens.join(','));
@@ -4821,7 +4892,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
       }else{
         card.href=href;
         card.innerHTML=`<div class="vc-card-head">${m(e.type)}${order}</div>
-          <div class="vc-art" inert></div>${alternate?`<div class="vc-layout">${state.label}</div>`:family?`<div class="vc-layout">${e.family}</div>`:''}`;
+          <div class="vc-art" inert></div>${state.label?`<div class="vc-layout">${state.label}</div>`:family?`<div class="vc-layout">${e.family}</div>`:''}`;
       }
       items.set(card,item);
       list.append(card);
@@ -4835,7 +4906,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
         if(ticket!==run)return;
         // Ordinary views only need the group name to reserve a card.
         // Construct expensive subgroup models when that card approaches.
-        const item=products||alternate?model(e.key):{key:e.key,state:{layout:'auto'}};
+        const layouts=alternate&&v!=='graph'?groupGeometry.latticeLayouts(e.key):[];
+        const item=products||layouts.length||alternate&&v==='graph'?model(e.key):{key:e.key,state:{layout:'auto'}};
         if(products){
           const pairs=item.a.decompositions().filter(([,k])=>semi?!k.normal||include:k.normal);
           if(!pairs.length)continue;
@@ -4843,7 +4915,9 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
             add(e,{...item,pair},e.key+'-'+pair.map(h=>h.id).join('-'));
           }
         }else{
-          const states=alternate?variants(item):[item.state];
+          const states=layouts.length?layouts.map(latticeLayout=>({
+            ...item.state,latticeLayout,label:latticeLayoutName(latticeLayout)
+          })):alternate&&v==='graph'?variants(item):[item.state];
           states.forEach((state,i)=>add(e,{...item,state},e.key+(i?'-'+i:'')));
         }
         count++;
@@ -4932,7 +5006,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     {family:'Dicyclic groups',key:'Dic6',type:'Dic_6',size:12,title:'Dicyclic group'},
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
+  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
     types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
@@ -5259,6 +5333,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const params=new URLSearchParams(),defaults=fresh();
     for(const flag of viewFlags)if(s[flag]!==defaults[flag])params.set(flag,+s[flag]);
     if(s.notation!==defaults.notation)params.set('labels',s.notation);
+    if(panelKind(view)==='subgroups'&&s.latticeLayout!==defaults.latticeLayout)params.set('latticeLayout',s.latticeLayout);
     if(view==='graph'){
       if(s.layout!=='auto')params.set('layout',s.layout);
       if(s.gens.join()!==defaults.gens.join())params.set('gens',s.gens.join());
@@ -5272,6 +5347,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const lattice=panelKind(view)==='subgroups';
     if(!lattice)s.view=view;
     s.diagram=view==='diagram';
+    const latticeLayout=p.get('latticeLayout');
+    if(lattice&&groupGeometry.latticeLayouts(A.key).includes(latticeLayout))s.latticeLayout=latticeLayout;
     for(const flag of viewFlags)if(p.has(flag))s[flag]=p.get(flag)==='1';
     s.squares=s.squares&&A.key==='D4';
     const labels=A.custom?Object.keys(A.notation):A.dic?['rs','sr','quat']:['rf','fr','rs','sr','st','perm'];
@@ -5307,7 +5384,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
   function toolbar(side,view=s.view) {
     const h=H();
     if(side==='right'&&panelKind(view)==='subgroups') return `<div class="options">
-       <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}</div>
+       <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}
+       ${s.latticeLayout?menu('ranks','Layout','Subgroup lattice layout','layout-select'):''}</div>
        <div class="end">${popout(view)}
        ${titled('menu-axis','Order and index settings','settings')}</div>
       </div>`;
@@ -5768,6 +5846,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
       }
       return '<h3>Element labels</h3>'+(s.view==='graph'?toggle('showorder','Show order',s.showOrder):'')+options(words)+(graph?toggle('colors','Color by conjugacy class',classColorsOn()):'');
     }
+    if(key==='ranks')return '<h3>Subgroup lattice layout</h3>'+groupGeometry.latticeLayouts(A.key).map((id,i)=>
+      choice('ranks-'+id,latticeLayoutName(id),s.latticeLayout===id,i?'':'Default')).join('');
     if(key==='types') return options([['type-gen','Generators',!s.types&&!s.mini],['type-iso','Isomorphism types',s.types],['type-mini','Cycle graphs',s.mini]]);
     if(key==='axis') return '<h3>Level labels</h3>'+['index','order'].map(k=>
       toggle('axis-'+k,'Hide '+k,!s[k])).join('');
@@ -6231,6 +6311,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     if(action==='normal')s.normal=!s.normal;
     if(action==='show'){s.normal=true;select(null)}
     if(action==='axis')s[v]=!s[v];
+    if(action==='ranks')s.latticeLayout=v;
     if(action==='type'){
       s.types=v==='iso';s.mini=v==='mini';
       if(s.mini)s.collapsed=false;
@@ -6612,7 +6693,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
   }
 
   const directory=$('directory');
-  const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon});
+  const latticeLayoutName=id=>id==='columns'?'Aligned columns':'Staircase';
+  const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon});
   let orderMode=false;
   function groupDirectory(){
     const groups=new Map();

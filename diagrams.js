@@ -702,12 +702,19 @@ function diagramsFor(A) {
     const both=s.index && s.order;
     const key=id=>diagram?byId[id].rep:id;
     const active = k => !q || A.contains(k.members,h.members);
-    const groups=s.focus&&h?A.subgroups.filter(k=>A.contains(k.members,h.members)||A.contains(h.members,k.members)):A.subgroups;
+    let groups=A.subgroups;
+    if(s.focus&&h){
+      groups=groups.filter(k=>A.contains(k.members,h.members)||A.contains(h.members,k.members));
+      if(diagram){
+        const visible=new Set(groups.map(k=>k.rep));
+        groups=A.subgroups.filter(k=>visible.has(k.rep));
+      }
+    }
     const rows=[...new Set(groups.map(k=>k.members.length))];
     // Hand-placed columns follow Chapter 3, with vertical levels by order.
     const overview=A.key==='C2x4'&&!s.zoom&&!s.chart;
     const vertical=overview&&s.portrait;
-    const custom=(geo||A.key==='Dic6'||A.key==='D6'&&!diagram)?geometry.lattice(diagram,overview,groups):null;
+    const custom=(geo||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
     // The same SVG can appear in a catalog tile or a full-size panel.
@@ -727,39 +734,57 @@ function diagramsFor(A) {
         const xs=[270,135,270,405,270,270];
         return xs[groups.filter(t=>key(t.id)===t.id).indexOf(k)];
       }
-      if(n===6){
-        const xs=[315,105,235,375,540,105,235,375,540,315];
-        return xs[groups.filter(t=>key(t.id)===t.id).indexOf(k)];
-      }
       if(n===4)return 270+(Number(!!s.index)-Number(!!s.order))*22+
-        (diagram&&k.conjugates.length>1?Math.sign(k.col):k.col)*(both?90:(s.index||s.order)?96:103);
+        (diagram&&k.conjugates.length>1?1.5*Math.sign(k.col):k.col)*(both?90:(s.index||s.order)?96:103);
       if(k.id==='rot')return n===5?83:103;
       if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
-      return diagram?396:n===5?176+87*(k.gens[0]-n):211+114*(k.gens[0]-n);
+      const i=diagram?(n-1)/2:k.gens[0]-n;
+      return n===5?176+87*i:211+114*i;
     }
-    // Adapt the label to its own row rather than the densest row.
-    // The remaining space keeps outlines, hover targets and scales apart.
-    const fitRow=scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+    // Set a target size relative to the rendered width. The widest
+    // rows still have to fit between their neighbors and the scales.
+    const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','D12','C7rtC3','S4','S4xC2','Q32','D4xC2','D3xV4','DQ16'].includes(A.key)||[
+      'A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
+      'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3',
+      'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
+    ].includes(A.key));
+    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
       'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
       'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
-    const rowLimit=A.geometry==='circle'?(rows.length>=6?42:34):({
+    const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
       A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
     if(fitRow){
-      const rail=inset+numberSize*.66;
       for(const n of rows){
+        const left=inset+numberSize*(largeLabels&&size/n<10?.36:.66);
+        const right=inset+numberSize*(largeLabels&&n<10?.36:.66);
         const row=groups.filter(k=>k.members.length===n&&key(k.id)===k.id).sort((a,b)=>column(a)-column(b));
         row.forEach((k,i)=>{
           const x=column(k);
-          slots[k.id]=Math.min(i?x-column(row[i-1]):2*(x-rail),
-            i+1<row.length?column(row[i+1])-x:2*(custom.width-x-rail))-6;
+          slots[k.id]=Math.min(i?x-column(row[i-1]):2*(x-left),
+            i+1<row.length?column(row[i+1])-x:2*(custom.width-x-right))-6;
         });
       }
     }
     const chart=s.chart&&comparisonLayout(s.chart,groups,rows,column,s.types);
     const y = n => chart?chart.y(n):custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
+    // In dense lattices a diagonal cover can pass closer to a label
+    // than its row neighbors do. Measure distance in units of the label
+    // ellipse, then shrink just that label and its outline to clear it.
+    const covers=largeLabels?groups.flatMap(k=>k.over.filter(id=>groups.includes(byId[id])).map(id=>[byId[key(k.id)],byId[key(id)]])):[];
+    function clearance(node,rx,ry){
+      let scale=1;
+      for(const [a,b] of covers){
+        if(node===a||node===b)continue;
+        const x=(column(node)-column(a))/rx,t=(y(node.members.length)-y(a.members.length))/ry;
+        const dx=(column(b)-column(a))/rx,dy=(y(b.members.length)-y(a.members.length))/ry;
+        const f=Math.max(0,Math.min(1,(x*dx+t*dy)/(dx*dx+dy*dy)));
+        scale=Math.min(scale,Math.hypot(x-f*dx,t-f*dy)*.95);
+      }
+      return scale;
+    }
     for(const k of groups) {
       if(key(k.id)!==k.id) continue;
       const multi=diagram && k.conjugates.length>1;
@@ -792,8 +817,11 @@ function diagramsFor(A) {
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
       if(s.mini)width=80;
-      const maxFont=!diagram&&['D10','D14'].includes(A.key)&&k.members.length<=4&&k.members.length>1?23:rowLimit;
-      if(fitRow)width=Math.min(slots[k.id],Math.max(64,em(str)*maxFont+9));
+      const maxFont=!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
+      // The Pauli generators and minus sign are wider than lowercase letters.
+      const units=em(str)+(largeLabels?(str.match(/[XYZ−×]/g)||[]).length*.27:0)
+        -(largeLabels&&A.key==='A4'?(str.match(/[()]/g)||[]).length*.15:0);
+      if(fitRow)width=Math.min(slots[k.id],Math.max(64,units*maxFont+9));
       if(chart)width=Math.min(chart.space[k.id],Math.max(29,em(str)*21+10));
       const pair=str.startsWith('⟨')&&str.includes(', ');
       const stacked=pair&&!fitRow&&(hexagon?(width===96&&str.includes('N'))||em(str)*24>width:chart?em(str)*15>width-4:groups.length>=98&&em(str)>5||overview&&!vertical&&k.members.length===4||compact&&em(str)>width/(A.key==='S4'?34:27));
@@ -801,18 +829,32 @@ function diagramsFor(A) {
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
-      const halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
-      const font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
+      let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
+      let halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      let stretch=1;
+      if(largeLabels){
+        const natural=(width-6)/units;
+        font=Math.min(maxFont,natural*1.16);
+        stretch=Math.min(1,natural/font);
+        halfHeight=Math.ceil(font*.68);
+        const scale=clearance(k,width/2,halfHeight);
+        width*=scale;
+        halfHeight*=scale;
+        font*=scale;
+      }
       const special=look.secondary.map(key).includes(k.id);
       const factorClass=k===complement?'complement':k===normal?'kernel':'';
       const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ')+(factorClass?' '+factorClass:'');
       const marked=active(k) && q && !picked;
+      // Condense only labels that have run out of horizontal space.
+      const text=label(0,0,str,font);
+      const fitted=stretch<1?`<g transform="scale(${stretch} 1)">${text}</g>`:text;
       const contents = s.mini ?
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="${halfHeight}" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="${halfHeight}" class="outline"/>
-        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):label(0,0,str,font)}`;
+        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):fitted}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
       heights[k.id]=halfHeight;
@@ -882,10 +924,6 @@ function diagramsFor(A) {
     const scale=(title,x,value)=>`<g class="axis${scales?' scaled':''}"${sizes}><text x="${x}" y="${scales?titleSize+1:custom?26:A.key==='D6'?22:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
       `<text x="${x}" y="${y(n)+(scales?numberSize*.35:custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
     let orderX=n===5?598:514, viewBox=n===5?'0 0 628 392':'0 0 540 392';
-    if(n===6){
-      orderX=diagram?617:796;
-      viewBox=diagram?'-10 0 662 592':'-12 0 842 592';
-    }
     if(custom){orderX=custom.width-inset;viewBox='0 0 '+custom.width+' '+custom.height}
     if(chart)viewBox='0 0 '+chart.width+' '+chart.height;
     if(vertical){

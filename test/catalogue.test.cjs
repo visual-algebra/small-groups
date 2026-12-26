@@ -491,12 +491,78 @@ test('matching product lattices keep the end covers and reflection pairs vertica
   }
 });
 
+test('the order-32 lattices follow Exercise 3.66 and retain the aligned columns option',()=>{
+  for(const key of ['C16xC2','SA16']){
+    const a=C.create(key),draw=geometry(a);
+    const {xs}=draw.lattice(false);
+    const step=xs.rot-xs.G;
+    assert.ok(step>0);
+    const x=(...gens)=>(xs[a.generated(gens).id]-xs.G)/step;
+    assert.deepEqual([x(2,16),x(17),x(1)],[-1,0,1]);
+    assert.deepEqual([x(4,16),x(18),x(2)],[-2,-1,0]);
+    assert.deepEqual([x(8,16),x(20),x(4)],[-3,-2,-1]);
+    assert.deepEqual([x(16),x(24),x(8)],[-4,-3,-2]);
+    assert.equal(x(0),-3);
+    const cols=draw.lattice(false,false,a.subgroups,'columns').xs;
+    assert.equal(cols.G,cols.e);
+    for(const i of [2,4,8])assert.equal(cols.rot,cols[a.generated([i]).id]);
+    assert.equal(new Set(Object.values(cols)).size,3);
+  }
+});
+
+test('subgroup diagrams collapse conjugates in lattice order with the same vertical levels',()=>{
+  const groups=[...[3,4,5,6].map(n=>Algebra.dihedral(n)),Algebra.dicyclic(4),Algebra.dicyclic(6)];
+  for(const a of [...groups,...C.entries.map(e=>C.create(e.key))]){
+    const d=D.forGroup(a);
+    for(const latticeLayout of [undefined,...geometry.latticeLayouts(a.key).slice(1)]){
+      function positions(diagram){
+        const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true,latticeLayout,diagram});
+        return Object.fromEntries([...svg.matchAll(/data-sub="(\w+)"[^>]+translate\(([^,]+),([^)]+)\)/g)]
+          .map(([,id,x,y])=>[id,[+x,+y]]));
+      }
+      const lattice=positions(false),diagram=positions(true);
+      const classes=a.subgroups.filter(h=>h.id===h.rep);
+      assert.equal(Object.keys(diagram).length,classes.length,a.key);
+      const midpoint=h=>{
+        const sites=h.conjugates.map(id=>lattice[id][0]);
+        return (Math.min(...sites)+Math.max(...sites))/2;
+      };
+      const level=(map,id)=>a.size===1?0:(map[id][1]-map.G[1])/(map.e[1]-map.G[1]||1);
+      for(const h of classes){
+        const [x]=diagram[h.id];
+        assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
+        if(!['S4xC2','D10','D14'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
+        for(const k of classes)if(h.members.length===k.members.length&&midpoint(k)<midpoint(h)){
+          assert.ok(diagram[k.id][0]<x,a.key+' '+k.id+' before '+h.id);
+        }
+      }
+    }
+  }
+});
+
+test('focusing the full cube diagram retains readable labels for every selected subgroup',()=>{
+  const a=C.create('S4xC2'),d=D.forGroup(a);
+  const state={gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true,diagram:true,focus:true};
+  for(const h of a.subgroups){
+    const svg=d.lattice(state,h);
+    assert.ok(svg.includes('data-sub="'+h.id+'"'),h.id);
+    assert.doesNotMatch(svg,/NaN|Infinity/);
+    for(const [,font] of svg.matchAll(/class="math" font-size="([^"]+)"/g))assert.ok(+font>10,h.id);
+  }
+});
+
 test('the revised lattices leave labels clear of unrelated covers',()=>{
   for(const key of ['S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14',
     'C12','C24','C30','C6xC3','C12xC2','C4rtC4','C4xV4','D4xC2','Q8xC2','C3rtC8','Q8xC3','SL23',
-    'D7','D8','SD8','C7rtC3','D10','D11','D13','D14']){
+    'D7','D8','SD8','C7rtC3','D10','D11','D13','D14','D9','DQ8','D3xC3','D3xC4','D4xC3','D5xC3','D3xC5',
+    'C9xC3','C9rtC3','SA16','C16xC2','D16','SD16']){
     const a=key==='Dic6'?Algebra.dicyclic(6):C.create(key),d=D.forGroup(a);
-    const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true});
+    for(const latticeLayout of [undefined,...geometry.latticeLayouts(key).slice(1)]){
+      const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,index:true,order:true,latticeLayout});
+      checkClearance(a,svg,key);
+    }
+  }
+  function checkClearance(a,svg,key){
     const nodes=[...svg.matchAll(/data-sub="(\w+)"[^>]+translate\(([^,]+),([^)]+)\)[\s\S]*?<ellipse rx="([^"]+)" ry="([^"]+)"/g)];
     assert.equal(nodes.length,a.subgroups.length);
     const edges=[...svg.matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"[^>]+data-bottom="(\w+)" data-top="(\w+)"/g)];

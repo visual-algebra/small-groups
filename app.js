@@ -61,7 +61,7 @@
     {family:'Dicyclic groups',key:'Dic6',type:'Dic_6',size:12,title:'Dicyclic group'},
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
+  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
     types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
@@ -388,6 +388,7 @@
     const params=new URLSearchParams(),defaults=fresh();
     for(const flag of viewFlags)if(s[flag]!==defaults[flag])params.set(flag,+s[flag]);
     if(s.notation!==defaults.notation)params.set('labels',s.notation);
+    if(panelKind(view)==='subgroups'&&s.latticeLayout!==defaults.latticeLayout)params.set('latticeLayout',s.latticeLayout);
     if(view==='graph'){
       if(s.layout!=='auto')params.set('layout',s.layout);
       if(s.gens.join()!==defaults.gens.join())params.set('gens',s.gens.join());
@@ -401,6 +402,8 @@
     const lattice=panelKind(view)==='subgroups';
     if(!lattice)s.view=view;
     s.diagram=view==='diagram';
+    const latticeLayout=p.get('latticeLayout');
+    if(lattice&&groupGeometry.latticeLayouts(A.key).includes(latticeLayout))s.latticeLayout=latticeLayout;
     for(const flag of viewFlags)if(p.has(flag))s[flag]=p.get(flag)==='1';
     s.squares=s.squares&&A.key==='D4';
     const labels=A.custom?Object.keys(A.notation):A.dic?['rs','sr','quat']:['rf','fr','rs','sr','st','perm'];
@@ -436,7 +439,8 @@
   function toolbar(side,view=s.view) {
     const h=H();
     if(side==='right'&&panelKind(view)==='subgroups') return `<div class="options">
-       <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}</div>
+       <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}
+       ${s.latticeLayout?menu('ranks','Layout','Subgroup lattice layout','layout-select'):''}</div>
        <div class="end">${popout(view)}
        ${titled('menu-axis','Order and index settings','settings')}</div>
       </div>`;
@@ -897,6 +901,8 @@
       }
       return '<h3>Element labels</h3>'+(s.view==='graph'?toggle('showorder','Show order',s.showOrder):'')+options(words)+(graph?toggle('colors','Color by conjugacy class',classColorsOn()):'');
     }
+    if(key==='ranks')return '<h3>Subgroup lattice layout</h3>'+groupGeometry.latticeLayouts(A.key).map((id,i)=>
+      choice('ranks-'+id,latticeLayoutName(id),s.latticeLayout===id,i?'':'Default')).join('');
     if(key==='types') return options([['type-gen','Generators',!s.types&&!s.mini],['type-iso','Isomorphism types',s.types],['type-mini','Cycle graphs',s.mini]]);
     if(key==='axis') return '<h3>Level labels</h3>'+['index','order'].map(k=>
       toggle('axis-'+k,'Hide '+k,!s[k])).join('');
@@ -1360,6 +1366,7 @@
     if(action==='normal')s.normal=!s.normal;
     if(action==='show'){s.normal=true;select(null)}
     if(action==='axis')s[v]=!s[v];
+    if(action==='ranks')s.latticeLayout=v;
     if(action==='type'){
       s.types=v==='iso';s.mini=v==='mini';
       if(s.mini)s.collapsed=false;
@@ -1741,7 +1748,8 @@
   }
 
   const directory=$('directory');
-  const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon});
+  const latticeLayoutName=id=>id==='columns'?'Aligned columns':'Staircase';
+  const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon});
   let orderMode=false;
   function groupDirectory(){
     const groups=new Map();
