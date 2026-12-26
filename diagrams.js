@@ -299,7 +299,7 @@ function diagramsFor(A) {
     if(s.radius&&s.notation==='perm')return Math.min(22,s.radius*1.7/(.5*w.length-.2));
     if(s.radius)return Math.min(s.radius*1.02,1.68*s.radius/em(w));
     if(s.notation==='maps'&&w.length>=3)return 14;
-    if(A.key==='S4xC2')return Math.min(23,38/em(w));
+    if(A.key==='S4xC2'||A.key==='2O')return Math.min(23,38/em(w));
     if(s.notation==='perm')return 16;
     if(/^[a-zA-Z]+(?:\^\d+[a-zA-Z]*)+$/.test(w))return Math.min(23,Math.floor(37/(em(w)-0.08*(w.match(/[rs]/g)?.length||0))));
     if(A.geometry==='action20'&&w.length>3)return 18;
@@ -348,7 +348,7 @@ function diagramsFor(A) {
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth}=s.layout==='product'?productGrid(s.factors):layout(s);
+    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth}=s.layout==='product'?productGrid(s.factors):layout(s);
     const look=appearance(s,h),cs=palette(s.gens).slice();
     if(s.factors){
       const ink=[['#1855c7','#3885e6','#173679','#007ca4'],['#d52e2b','#a31c53','#f06238']];
@@ -358,7 +358,8 @@ function diagramsFor(A) {
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
     const bounds=s.factors&&!grid?pts.slice():null;
     let lines='',gridPad=disc(s)+12,sidePad=gridPad;
-    for (const g of gens) for (const x of elements) {
+    const standard=octagons&&A.same(gens,A.gens);
+    for (const g of standard?[...gens].reverse():gens) for (const x of elements) {
       const y=A.step(x,g), arrow=A.order(g)>2;
       if (x===y||(!arrow && x>y)) continue;
       const a=pts[x], b=pts[y], reverse=gens.includes(A.inverse(g)) && arrow;
@@ -399,7 +400,10 @@ function diagramsFor(A) {
           bend=Math.sign(Math.sin(angle(b)-angle(a)))*65;
         }
         if(s.factors)[bend,along]=geometry.productBend(pts,x,y,disc(s),bend);
-        else bend=geometry.bend(pts,x,y,disc(s),bend,grid);
+        else if(standard){
+          const radius=p=>Math.round(Math.hypot(p[0]-270,p[1]-196));
+          bend=g===A.gens[1]&&radius(a)+radius(b)===252?28:0;
+        }else bend=geometry.bend(pts,x,y,disc(s),bend,grid);
         if(!grid&&!single&&A.geometry==='action20'){
           const dx=b[0]-a[0],dy=b[1]-a[1];
           if(!dy&&Math.abs(dx)>90)bend=Math.sign(dx)*(Math.abs(dx)===180?74:-91);
@@ -511,6 +515,11 @@ function diagramsFor(A) {
       if(cycle.length===1||cycle.length===2&&j)return '';
       const u=cycle[(j+1)%cycle.length];
       const color=cycle.length===2?'#283d47':cycleInk[i%cycleInk.length];
+      if(A.key==='2O'){
+        if(j!==0&&j!==cycle.length/2)return '';
+        const dx=(j===0?1:-1)*(48+92*i);
+        return path('M'+pts[0]+' Q'+(270+2*dx)+' 196 '+pts[cycle[cycle.length/2]],color);
+      }
       if(A.key==='SL23'&&cycle.length===4){
         // Nested outer arcs keep each quaternion cycle clear of the six-cycles.
         const side=Math.sign((pts[v][0]+pts[u][0])/2-270),x=side>0?Math.max(pts[v][0],pts[u][0]):Math.min(pts[v][0],pts[u][0]);
@@ -991,6 +1000,7 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,1,6,6,6,8,8,12':['abcccccc','ddeeffff','ddeeffff','ddeeffff','gggggggg','hhhhhhhh'],
       '1,1,2,2,2,2,2,2,2,8,8':['acdefghi','bcdefghi','jjjjjjjj','kkkkkkkk'],
       '1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2':['abcdefgh','iijjkkll','mmnnoopp','qqrrsstt'],
       '1,1,1,1,2,2,2,2,2,2,4,4,4,4':['abcdeeff','gghhiijj','kkllmmnn','kkllmmnn'],

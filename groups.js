@@ -74,6 +74,7 @@ const Catalogue=(()=>{
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
+    ['2O','2O',48,28,'Binary octahedral group','Other named groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
   const range=n=>Array.from({length:n},(_,i)=>i);
@@ -568,6 +569,33 @@ const Catalogue=(()=>{
       presentation:'⟨a,x | a^3 = x^2 = (ax)^3 = 1⟩',
       tip:'The three double transpositions form a Klein four-group together with the identity. Select it and take the quotient to see a three-cycle.'};
   }
+  function binaryOctahedral(){
+    // Inside SL₂(F₇), a⁴ = b³ = (ab)² = −I. Enumerate shortest positive
+    // words, reserving the eight powers of a for the outer octagon.
+    const product=([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%7);
+    const letters=[[0,6,1,3],[5,5,0,3]], matrices=[[1,0,0,1]],words=[''];
+    const ids=new Map([['1,0,0,1',0]]);
+    for(const [i,M] of matrices.entries())letters.forEach((g,j)=>{
+      const next=product(M,g);
+      if(ids.has(String(next)))return;
+      ids.set(String(next),matrices.length);
+      matrices.push(next);words.push(words[i]+'ab'[j]);
+    });
+    const mul=(x,y)=>ids.get(String(product(matrices[x],matrices[y])));
+    const reverse=[];
+    for(let i=0,x=0;i<8;i++,x=mul(x,1))words[x]='a'.repeat(i);
+    const compact=w=>w.replace(/(.)\1*/g,s=>pow(s[0],s.length))||'1';
+    for(const w of words){
+      const rev=[...w].reverse();
+      reverse[rev.reduce((x,g)=>mul(x,g==='a'?1:2),0)]=compact(rev.join(''));
+    }
+    return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:'binaryOctahedral',
+      matrix:x=>matrices[x].map(String),modulus:7,matrixNames:['a','b'],
+      notation:{words:'Words',reverse:'Reversed words'},word:(x,t)=>t==='reverse'?reverse[x]:compact(words[x]),
+      alias:'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
+      presentation:'⟨a,b | a^4 = b^3 = (ab)^2⟩',
+      tip:'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
+  }
   function binary(){
     // Work directly over ℤ₃. R = −u and S = i, with u cycling i,j,k.
     const product=([a,b,c,d],[e,f,g,h])=>[a*e+b*g,a*f+b*h,c*e+d*g,c*f+d*h].map(x=>x%3);
@@ -604,7 +632,7 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A4'?alternating():key==='SL23'?binary():split(key);
+      key==='A4'?alternating():key==='2O'?binaryOctahedral():key==='SL23'?binary():split(key);
     if(key==='AGL15'){
       reverseProducts(model,'rs',model.gens,[5,4]);
       reverseProducts(model,'ab',model.gens,[5,4],'ba');

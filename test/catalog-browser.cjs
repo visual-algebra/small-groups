@@ -26,7 +26,7 @@ const {pathToFileURL}=require('node:url');
     await fits();
     await click('.vc-start a');
     await ready();
-    assert.equal(await count('.vc-grid .vc-card'),106);
+    assert.equal(await count('.vc-grid .vc-card'),107);
     await page.selectOption('[name=jump]','D6');
     await page.waitForSelector('#D6 .vertex');
     await tab('cycle');

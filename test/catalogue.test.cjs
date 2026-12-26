@@ -5,6 +5,7 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  '2O':[35,5,8,48],
   S4xC2:[98,9,10,48],
   C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
   C4xC4xC2:[54,54,32,1536],C4xC2x3:[118,118,32,21504],C2x5:[374,374,32,9999360],
@@ -541,4 +542,18 @@ test('cube mirror projections and the truncated cube prism',()=>{
       assert.ok(Math.hypot(prism[y][0]-prism[x][0]-78,prism[y][1]-prism[x][1]-36)<1e-7);
     }
   }
+});
+
+test('binary octahedral cover and maximal cycles',()=>{
+  const g=C.create('2O'),[a,b]=g.gens;
+  const power=(x,n)=>Array(n).fill(x).reduce(g.mul,0);
+  const z=power(a,4);
+  assert.notEqual(z,0);
+  assert.equal(power(b,3),z);
+  assert.equal(power(g.mul(a,b),2),z);
+  assert.deepEqual(g.center.members,[0,z]);
+  assert.equal(g.quotient(g.center).type,'S_4');
+  assert.equal(g.derived.type,'SL_2(ℤ_3)');
+  assert.deepEqual(g.maximalCycles.map(h=>h.members.length),[8,8,8,6,6,6,6,4,4,4,4,4,4]);
+  for(const h of g.maximalCycles)assert.ok(h.members.includes(z));
 });

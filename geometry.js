@@ -284,6 +284,15 @@ function groupGeometry(A,polar){
       }
       return {pts};
     }
+    if(key==='2O'){
+      const [a,b]=gens,B=A.inverse(b),ba=mul(b,A.inverse(a));
+      // Left translates of the six representatives, as in Group Presentations.
+      for(const [v,r,phase] of [[0,540,0],[b,448,.171],[B,356,5.283],[ba,264,5.994],
+        [mul(B,a),172,6.259],[mul(ba,b),80,5.903]]){
+        ring(0,a).forEach((x,j)=>pts[mul(x,v)]=point((phase+j)*Math.PI/4-(r===80?.15:0),r));
+      }
+      return {pts,octagons:true};
+    }
     if(geometry==='binary'){
       if(s.layout==='quaternion'){
         // Each block of eight is a coset of the normal quaternion subgroup.
@@ -351,6 +360,16 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(key==='2O'){
+      // Every maximal cycle runs from 1 to −1 and back. Put each half
+      // on a parabola with a common vertical parameter, nested by order.
+      paths.forEach((cycle,i)=>cycle.forEach((x,j)=>{
+        const t=2*Math.min(j,cycle.length-j)/cycle.length;
+        const dx=(j*2<cycle.length?1:-1)*(48+92*i);
+        pts[x]=[270+4*dx*t*(1-t),196+1320*(t-.5)];
+      }));
+      return {pts,paths};
+    }
     // Common poles of the long cycle and the nested four-cycles.
     // Keep the two red chains inside the first pair of blue arcs.
     if(['Dic6','Q16','Dic10','Dic12','Dic14','Q32'].includes(key)){
@@ -690,6 +709,10 @@ function groupGeometry(A,polar){
     const rightBranch=key==='Dic12'?[2.5,3.5,4.5]:[2.4,3.1,3.8];
     const hexRows=[[0],[-2,-1,0],rightBranch,[-2],[0,.6,1.2,1.8,...rightBranch]];
     const book={
+      '2O':[['G'],['h1'],['h2','h3','h4'],['h5','h7','h6','h8'],
+        ['h12','h14','h15','h13','rot','h11','h10'],['h16','h17','h18','h19'],
+        ['h25','h28','h21','h23','h22','h24','h20','h26','h27'],
+        ['h29','h32','h31','h30'],['center'],['e']],
       // Chapter 3, Fig. S4-lattice. Each D₄ has its own C₄ and a
       // nonnormal V₄. Pair the transpositions in that V₄ beneath it.
       S4:[['G'],['h1'],['h4','h3','h2'],['h5','h6','h8','h7'],
@@ -820,7 +843,10 @@ function groupGeometry(A,polar){
         columns[key]=[...rows.keys()].map(m=>[m===1||m===size?0:m%q===0?1:-1]);
       }
     }
+    columns['2O']=[[0],[-3.5],[1,3,5],[-5,-3.8,-2.6,-1.4],
+      [-1,1,3,4,5,6,7],[-6,-5,-4,-3],[-1.5,-.5,.5,1.5,2.5,3.5,5,6,7],[-6,-5,-4,-3],[2],[0]];
     const diagrams={
+      '2O':[[0],[-.75],[1.6],[-3],[3.2,1.6,0],[-3],[2.4,.8],[-3],[1.6],[0]],
       Dic6:[[0],[-1.5],[1.4],[-1.8],[0],[0]],
       D7:[[0],[-1.4],[1.4],[0]],
       D9:[[0],[-1.5],[1.5],[-1.5],[1.5],[0]],
@@ -883,7 +909,7 @@ function groupGeometry(A,polar){
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
     const margin=key==='Dic12'?148:key==='A4'?154:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
-    const levels=geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'&&!diagram?[0,2,3,4,6]:
+    const levels=key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'&&!diagram?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='C6xC2'?[0,1,1.7,2.55,3.25,4.25]:
       key==='C6xC3'?[0,1.45,1.95,3.75,4.25,5.7]:
