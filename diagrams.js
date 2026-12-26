@@ -220,10 +220,19 @@ function diagramsFor(A) {
     return path(`M${a} Q${q} ${tip}`,color)+
       `<path transform="translate(${tip}) rotate(${angle}) scale(${scale})" fill="${color}" d="M1 0 -15 -5.7 -11 0 -15 5.7Z"/>`;
   }
-  function arc(a,b,color,radius=23) {
+  function arc(a,b,color,radius=23,headSize=0) {
     const R=Math.hypot(a[0]-270,a[1]-196);
     const angle=p=>Math.atan2(p[1]-196,p[0]-270);
     const sign=Math.sign(Math.sin(angle(b)-angle(a)));
+    if(headSize){
+      // Center the head on the arc, clear of both vertex outlines.
+      const delta=2*Math.asin(Math.min(1,Math.hypot(b[0]-a[0],b[1]-a[1])/(2*R)));
+      const length=Math.min(headSize,Math.max(10,(R*delta-2*radius)*.86));
+      const mid=angle(a)+sign*delta/2;
+      const x=270+R*Math.cos(mid),y=196+R*Math.sin(mid);
+      return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${b}`,color)+
+        `<path fill="${color}" transform="translate(${x} ${y}) rotate(${mid*180/Math.PI+sign*90}) scale(${length})" d="M.55 0 -.45 -.47 -.25 0 -.45 .47Z"/>`;
+    }
     const t=angle(b)-sign*2*Math.asin((radius+2)/(2*R));
     const tip=[270+R*Math.cos(t),196+R*Math.sin(t)];
     return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${tip}`,color)+
@@ -459,7 +468,7 @@ function diagramsFor(A) {
       const around = circle&&!depth&&s.layout!=='prism' || layers&&primary&&width>2 || spokes&&g===n ||
         (quarters ? g===n||g===1.5*n : (rings||dicRings) && (g===1||g===n-1));
       const radius=disc(s);
-      const line = around && !reverse ? arc(a,b,cs[g],radius) : edge(a,b,cs[g],bend,arrow,radius,along);
+      const line = around && !reverse ? arc(a,b,cs[g],radius,s.previewHeadSize||(s.thumbnail?22:0)) : edge(a,b,cs[g],bend,arrow,radius,along);
       if(s.factors&&!grid&&!around&&bend){
         // Include the coordinate extrema of re-routed edges in the SVG.
         const dx=b[0]-a[0],dy=b[1]-a[1],scale=bend/Math.hypot(dx,dy);
@@ -508,10 +517,16 @@ function diagramsFor(A) {
     return {pts,paths};
   }
   function customCycle(s,h,mini=false){
-    const {pts,paths,nested}=geometry.cycles(),look=appearance(s,h);
+    const {pts,paths,nested,rim}=geometry.cycles(),look=appearance(s,h);
     if(nested)s={...s,radius:n>=10?32:30};
-    const [x,y,w,height]=geometry.bounds(pts,size===1?175:Math.max(39,disc(s)+6));
+    if(A.shape&&n>=11)s={...s,radius:29};
+    const framePoints=rim&&A.geometry==='circle'&&size>2?
+      [...pts,[270-rim[2],196-rim[2]],[270+rim[2],196+rim[2]]]:pts;
+    const [x,y,w,height]=geometry.bounds(framePoints,size===1?175:Math.max(39,disc(s)+6));
     const lines=paths.map((cycle,i)=>cycle.map((v,j)=>{
+      if(rim&&i===0&&cycle.length>2){
+        return j?'':`<circle cx="${rim[0]}" cy="${rim[1]}" r="${rim[2]}" stroke="${red}" stroke-width="3.1" fill="none"/>`;
+      }
       if(cycle.length===1||cycle.length===2&&j)return '';
       const u=cycle[(j+1)%cycle.length];
       const color=cycle.length===2?'#283d47':cycleInk[i%cycleInk.length];
@@ -532,7 +547,7 @@ function diagramsFor(A) {
         // innermost four-cycle out, so adjacent colors never cross.
         const [pole,tip]=j%2?[pts[u],pts[v]]:[pts[v],pts[u]];
         const count=paths.length-1;
-        const bend=(count-2)*26*(count-i)/(count-1);
+        const bend=(count>=7?80:(count-2)*26)*(count-i)/(count-1);
         const cx=(pole[0]+tip[0])/2+Math.sign(tip[0]-270)*bend;
         return path(`M${pole} Q${cx} ${(pole[1]+tip[1])/2} ${tip}`,color);
       }
@@ -559,7 +574,7 @@ function diagramsFor(A) {
     const pts=cyclePoints(107,169,270,249,36);
     const look=appearance(s,h);
     if(s.mode==='elements' && s.cycleColor)look.colors=[];
-    const circles=`<circle cx="270" cy="249" r="107" stroke="#202326" stroke-width="2.2" fill="none"/>`;
+    const circles=`<circle cx="270" cy="249" r="107" stroke="${red}" stroke-width="2.6" fill="none"/>`;
     return frame(circles+elements.slice(n).map(x=>path(`M${pts[0]} L${pts[x]}`,'#202326',2.2)).join('')+
       elements.map(x=>vertex(x,pts[x],s,look,true)).join(''),'Cycle graph of '+plain(A.type));
   }
@@ -619,7 +634,7 @@ function diagramsFor(A) {
     }
     const points=cyclePoints(22,31,0,9,-31);
     return `<g class="miniature" pointer-events="none">
-      <circle cx="0" cy="9" r="22" fill="none"/>
+      <circle cx="0" cy="9" r="22" stroke="${red}" fill="none"/>
       <path d="${points.slice(n).map(p=>`M0 -13 L${p}`).join('')}" fill="none"/>
       ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5.6" fill="${k.members.includes(i)?symColors[i]:'white'}"/>`).join('')}
       ${label(0,9,name(k,s),Math.min(14,76/name(k,s).length))}

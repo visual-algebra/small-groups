@@ -373,7 +373,8 @@ table thead{height:11.111%}
 .quotient-node.preview circle{stroke:var(--green);stroke-width:3}
 .tiles{pointer-events:none}
 .dim:not(:hover,:focus-visible,.preview,.box-active) .tiles{opacity:.5}
-.miniature circle,.miniature path{stroke:#122234;stroke-width:1.1}
+.miniature circle,.miniature path{stroke-width:1.1}
+.miniature :is(circle,path):not([stroke]){stroke:#122234}
 .decorated .cover:not(.strong){stroke:#9babad;stroke-width:2}
 .decorated .picked .outline{fill:#e2f6ee;stroke-width:2.2}
 .decorated .picked text{fill:var(--ink)}

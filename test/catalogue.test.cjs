@@ -265,7 +265,19 @@ test('all class blocks tile their rectangles and all subgroup classes are outlin
       assert.equal((svg.match(/class="subnode [^"]*singleton"/g)||[]).length,subClasses&&!normal?n:0,key);
       assert.equal((svg.match(/class="class-ring /g)||[]).length,subClasses?g.subgroups.filter(h=>!h.normal&&h.id===h.rep).length:0,key);
     }
-    const pts=geometry(g,(i,n,r)=>[r*Math.cos(2*i*Math.PI/n),r*Math.sin(2*i*Math.PI/n)]).cycles().pts;
+  }
+});
+
+test('each maximal cycle visits every member of its subgroup',()=>{
+  for(const {key} of C.entries){
+    const g=C.create(key);
+    const {pts,paths}=geometry(g,(i,n,r)=>[270+r*Math.cos(2*i*Math.PI/n),196-r*Math.sin(2*i*Math.PI/n)]).cycles();
+    assert.equal(paths.length,g.maximalCycles.length,key);
+    for(const [i,p] of paths.entries()){
+      assert.ok(g.same(p,g.maximalCycles[i].members),key+' cycle '+i);
+      assert.equal(new Set(p).size,p.length,key);
+    }
+    assert.equal(new Set(paths.flat()).size,g.size,key);
     assert.equal(new Set(pts.map(String)).size,g.size,key);
   }
 });

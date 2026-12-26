@@ -404,7 +404,8 @@ table thead{height:11.111%}
 .quotient-node.preview circle{stroke:var(--green);stroke-width:3}
 .tiles{pointer-events:none}
 .dim:not(:hover,:focus-visible,.preview,.box-active) .tiles{opacity:.5}
-.miniature circle,.miniature path{stroke:#122234;stroke-width:1.1}
+.miniature circle,.miniature path{stroke-width:1.1}
+.miniature :is(circle,path):not([stroke]){stroke:#122234}
 .decorated .cover:not(.strong){stroke:#9babad;stroke-width:2}
 .decorated .picked .outline{fill:#e2f6ee;stroke-width:2.2}
 .decorated .picked text{fill:var(--ink)}
@@ -2886,12 +2887,15 @@ function groupGeometry(A,polar){
         pts[x]=[270+(i===0||i===m?0:i<m?38:-38),196+height*(.5-Math.abs(i-m)/m)];
       });
       paths.slice(1).forEach((p,i)=>{
-        const d=spacing*(i+1.5);
+        const d=spacing*(i+1.5)+(m>=7?70:0);
         pts[p[1]]=[270+d,196];pts[p[3]]=[270-d,196];
       });
       return {paths,pts,nested:true};
     }
-    if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,Math.max(114,size*12)))};
+    if(geometry==='circle'){
+      const radius=Math.max(114,size*12);
+      return {paths,pts:elements.map(x=>polar(x,size,radius)),rim:[270,196,radius]};
+    }
     if(geometry==='octahedral'){
       // Four six-cycles meet at inversion. The four-cycles share their
       // half-turns in pairs. Leave the remaining involutions on the top fan.
@@ -2918,9 +2922,10 @@ function groupGeometry(A,polar){
       // or fourth vertex is also on a shorter cycle.
       paths.forEach((p,j)=>p.forEach((x,i)=>{
         if(pts[x]||p.length===2)return;
-        pts[x]=polar(i,p.length,[386,251,167,85][j]);
+        pts[x]=polar(i+p.length/4,p.length,[386,251,167,85][j]);
       }));
-      pts[16]=[731,102];pts[24]=[731,290];
+      pts[16]=[176,-265];pts[24]=[364,-265];
+      return {paths,pts,rim:[270,196,386]};
     }else if(geometry==='product32'||geometry==='diquaternion'){
       // Each order-eight cycle has the same antipode. Align shared
       // quarter turns, then spread the intermediate generators.
@@ -2988,7 +2993,12 @@ function groupGeometry(A,polar){
       }
       const long=paths[0];
       paths[0]=ring(0,long[long.indexOf(l)/d]);
-      for(let j=1;j<paths.length;j++)paths[j]=ring(0,paths[j].find(x=>mul(x,x)===l));
+      // A square root of c may lie in the central subgroup itself.
+      // Only a generator traverses the entire reflection cycle.
+      for(let j=1;j<paths.length;j++){
+        const p=paths[j];
+        paths[j]=ring(0,p.find(x=>mul(x,x)===l&&A.order(x)===p.length));
+      }
     }else if(key==='C7rtC3'){
       ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+i*2*Math.PI/7,139,270,380));
       paths.slice(1).forEach((p,j)=>p.slice(1).forEach((v,i)=>pts[v]=point(.25+(j*2+i)*.205,342,...pts[0])));
@@ -3112,13 +3122,17 @@ function groupGeometry(A,polar){
       pts[4]=[346,6];pts[6]=[194,6];
     }else if(A.shape){
       const n=size/2;
-      if(key==='D16'){
-        ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,231,270,356));
-        elements.slice(n).forEach((x,i)=>pts[x]=point(.12+i*(Math.PI-.24)/15,492,270,125));
-        return {pts,paths};
-      }
-      ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,131,270,297));
-      elements.slice(n).forEach(x=>pts[x]=[270+(x-(3*n-1)/2)*68,46]);
+      // A shallow fan keeps the reflections apart without forcing the
+      // rotation circle to shrink to the width of a long row of spokes.
+      const radius=Math.max(131,20*n),top=166;
+      ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,radius,270,top+radius));
+      if(n>=11){
+        elements.slice(n).forEach((x,i)=>{
+          const t=2*i/(n-1)-1;
+          pts[x]=[270+32*(n-1)*t,top-118-8*n*(1-t*t)];
+        });
+      }else elements.slice(n).forEach(x=>pts[x]=[270+(x-(3*n-1)/2)*68,46]);
+      return {pts,paths,rim:[270,top+radius,radius]};
     }else if(key==='C4rtC4'){
       pts[0]=[270,196];pts[2]=[270,4];pts[8]=[270,388];pts[10]=[464,192];
       for(const top of [true,false]){
@@ -3672,10 +3686,19 @@ function diagramsFor(A) {
     return path(`M${a} Q${q} ${tip}`,color)+
       `<path transform="translate(${tip}) rotate(${angle}) scale(${scale})" fill="${color}" d="M1 0 -15 -5.7 -11 0 -15 5.7Z"/>`;
   }
-  function arc(a,b,color,radius=23) {
+  function arc(a,b,color,radius=23,headSize=0) {
     const R=Math.hypot(a[0]-270,a[1]-196);
     const angle=p=>Math.atan2(p[1]-196,p[0]-270);
     const sign=Math.sign(Math.sin(angle(b)-angle(a)));
+    if(headSize){
+      // Center the head on the arc, clear of both vertex outlines.
+      const delta=2*Math.asin(Math.min(1,Math.hypot(b[0]-a[0],b[1]-a[1])/(2*R)));
+      const length=Math.min(headSize,Math.max(10,(R*delta-2*radius)*.86));
+      const mid=angle(a)+sign*delta/2;
+      const x=270+R*Math.cos(mid),y=196+R*Math.sin(mid);
+      return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${b}`,color)+
+        `<path fill="${color}" transform="translate(${x} ${y}) rotate(${mid*180/Math.PI+sign*90}) scale(${length})" d="M.55 0 -.45 -.47 -.25 0 -.45 .47Z"/>`;
+    }
     const t=angle(b)-sign*2*Math.asin((radius+2)/(2*R));
     const tip=[270+R*Math.cos(t),196+R*Math.sin(t)];
     return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${tip}`,color)+
@@ -3911,7 +3934,7 @@ function diagramsFor(A) {
       const around = circle&&!depth&&s.layout!=='prism' || layers&&primary&&width>2 || spokes&&g===n ||
         (quarters ? g===n||g===1.5*n : (rings||dicRings) && (g===1||g===n-1));
       const radius=disc(s);
-      const line = around && !reverse ? arc(a,b,cs[g],radius) : edge(a,b,cs[g],bend,arrow,radius,along);
+      const line = around && !reverse ? arc(a,b,cs[g],radius,s.previewHeadSize||(s.thumbnail?22:0)) : edge(a,b,cs[g],bend,arrow,radius,along);
       if(s.factors&&!grid&&!around&&bend){
         // Include the coordinate extrema of re-routed edges in the SVG.
         const dx=b[0]-a[0],dy=b[1]-a[1],scale=bend/Math.hypot(dx,dy);
@@ -3960,10 +3983,16 @@ function diagramsFor(A) {
     return {pts,paths};
   }
   function customCycle(s,h,mini=false){
-    const {pts,paths,nested}=geometry.cycles(),look=appearance(s,h);
+    const {pts,paths,nested,rim}=geometry.cycles(),look=appearance(s,h);
     if(nested)s={...s,radius:n>=10?32:30};
-    const [x,y,w,height]=geometry.bounds(pts,size===1?175:Math.max(39,disc(s)+6));
+    if(A.shape&&n>=11)s={...s,radius:29};
+    const framePoints=rim&&A.geometry==='circle'&&size>2?
+      [...pts,[270-rim[2],196-rim[2]],[270+rim[2],196+rim[2]]]:pts;
+    const [x,y,w,height]=geometry.bounds(framePoints,size===1?175:Math.max(39,disc(s)+6));
     const lines=paths.map((cycle,i)=>cycle.map((v,j)=>{
+      if(rim&&i===0&&cycle.length>2){
+        return j?'':`<circle cx="${rim[0]}" cy="${rim[1]}" r="${rim[2]}" stroke="${red}" stroke-width="3.1" fill="none"/>`;
+      }
       if(cycle.length===1||cycle.length===2&&j)return '';
       const u=cycle[(j+1)%cycle.length];
       const color=cycle.length===2?'#283d47':cycleInk[i%cycleInk.length];
@@ -3984,7 +4013,7 @@ function diagramsFor(A) {
         // innermost four-cycle out, so adjacent colors never cross.
         const [pole,tip]=j%2?[pts[u],pts[v]]:[pts[v],pts[u]];
         const count=paths.length-1;
-        const bend=(count-2)*26*(count-i)/(count-1);
+        const bend=(count>=7?80:(count-2)*26)*(count-i)/(count-1);
         const cx=(pole[0]+tip[0])/2+Math.sign(tip[0]-270)*bend;
         return path(`M${pole} Q${cx} ${(pole[1]+tip[1])/2} ${tip}`,color);
       }
@@ -4011,7 +4040,7 @@ function diagramsFor(A) {
     const pts=cyclePoints(107,169,270,249,36);
     const look=appearance(s,h);
     if(s.mode==='elements' && s.cycleColor)look.colors=[];
-    const circles=`<circle cx="270" cy="249" r="107" stroke="#202326" stroke-width="2.2" fill="none"/>`;
+    const circles=`<circle cx="270" cy="249" r="107" stroke="${red}" stroke-width="2.6" fill="none"/>`;
     return frame(circles+elements.slice(n).map(x=>path(`M${pts[0]} L${pts[x]}`,'#202326',2.2)).join('')+
       elements.map(x=>vertex(x,pts[x],s,look,true)).join(''),'Cycle graph of '+plain(A.type));
   }
@@ -4071,7 +4100,7 @@ function diagramsFor(A) {
     }
     const points=cyclePoints(22,31,0,9,-31);
     return `<g class="miniature" pointer-events="none">
-      <circle cx="0" cy="9" r="22" fill="none"/>
+      <circle cx="0" cy="9" r="22" stroke="${red}" fill="none"/>
       <path d="${points.slice(n).map(p=>`M0 -13 L${p}`).join('')}" fill="none"/>
       ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5.6" fill="${k.members.includes(i)?symColors[i]:'white'}"/>`).join('')}
       ${label(0,9,name(k,s),Math.min(14,76/name(k,s).length))}
@@ -6620,7 +6649,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,linkTo,icon}
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${title}<small>${desc}</small></span>${icon('arrow')}</a>`;
     const samples=starters.map(([key,title,desc])=>{
       const a=groupFor(key);
-      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true})
+      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,previewHeadSize:39})
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');

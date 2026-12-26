@@ -1778,7 +1778,7 @@
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${title}<small>${desc}</small></span>${icon('arrow')}</a>`;
     const samples=starters.map(([key,title,desc])=>{
       const a=groupFor(key);
-      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true})
+      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,previewHeadSize:39})
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');

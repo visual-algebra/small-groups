@@ -378,12 +378,15 @@ function groupGeometry(A,polar){
         pts[x]=[270+(i===0||i===m?0:i<m?38:-38),196+height*(.5-Math.abs(i-m)/m)];
       });
       paths.slice(1).forEach((p,i)=>{
-        const d=spacing*(i+1.5);
+        const d=spacing*(i+1.5)+(m>=7?70:0);
         pts[p[1]]=[270+d,196];pts[p[3]]=[270-d,196];
       });
       return {paths,pts,nested:true};
     }
-    if(geometry==='circle')return {paths,pts:elements.map(x=>polar(x,size,Math.max(114,size*12)))};
+    if(geometry==='circle'){
+      const radius=Math.max(114,size*12);
+      return {paths,pts:elements.map(x=>polar(x,size,radius)),rim:[270,196,radius]};
+    }
     if(geometry==='octahedral'){
       // Four six-cycles meet at inversion. The four-cycles share their
       // half-turns in pairs. Leave the remaining involutions on the top fan.
@@ -410,9 +413,10 @@ function groupGeometry(A,polar){
       // or fourth vertex is also on a shorter cycle.
       paths.forEach((p,j)=>p.forEach((x,i)=>{
         if(pts[x]||p.length===2)return;
-        pts[x]=polar(i,p.length,[386,251,167,85][j]);
+        pts[x]=polar(i+p.length/4,p.length,[386,251,167,85][j]);
       }));
-      pts[16]=[731,102];pts[24]=[731,290];
+      pts[16]=[176,-265];pts[24]=[364,-265];
+      return {paths,pts,rim:[270,196,386]};
     }else if(geometry==='product32'||geometry==='diquaternion'){
       // Each order-eight cycle has the same antipode. Align shared
       // quarter turns, then spread the intermediate generators.
@@ -480,7 +484,12 @@ function groupGeometry(A,polar){
       }
       const long=paths[0];
       paths[0]=ring(0,long[long.indexOf(l)/d]);
-      for(let j=1;j<paths.length;j++)paths[j]=ring(0,paths[j].find(x=>mul(x,x)===l));
+      // A square root of c may lie in the central subgroup itself.
+      // Only a generator traverses the entire reflection cycle.
+      for(let j=1;j<paths.length;j++){
+        const p=paths[j];
+        paths[j]=ring(0,p.find(x=>mul(x,x)===l&&A.order(x)===p.length));
+      }
     }else if(key==='C7rtC3'){
       ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+i*2*Math.PI/7,139,270,380));
       paths.slice(1).forEach((p,j)=>p.slice(1).forEach((v,i)=>pts[v]=point(.25+(j*2+i)*.205,342,...pts[0])));
@@ -604,13 +613,17 @@ function groupGeometry(A,polar){
       pts[4]=[346,6];pts[6]=[194,6];
     }else if(A.shape){
       const n=size/2;
-      if(key==='D16'){
-        ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,231,270,356));
-        elements.slice(n).forEach((x,i)=>pts[x]=point(.12+i*(Math.PI-.24)/15,492,270,125));
-        return {pts,paths};
-      }
-      ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,131,270,297));
-      elements.slice(n).forEach(x=>pts[x]=[270+(x-(3*n-1)/2)*68,46]);
+      // A shallow fan keeps the reflections apart without forcing the
+      // rotation circle to shrink to the width of a long row of spokes.
+      const radius=Math.max(131,20*n),top=166;
+      ring(0,1).forEach((x,i)=>pts[x]=point(Math.PI/2+2*i*Math.PI/n,radius,270,top+radius));
+      if(n>=11){
+        elements.slice(n).forEach((x,i)=>{
+          const t=2*i/(n-1)-1;
+          pts[x]=[270+32*(n-1)*t,top-118-8*n*(1-t*t)];
+        });
+      }else elements.slice(n).forEach(x=>pts[x]=[270+(x-(3*n-1)/2)*68,46]);
+      return {pts,paths,rim:[270,top+radius,radius]};
     }else if(key==='C4rtC4'){
       pts[0]=[270,196];pts[2]=[270,4];pts[8]=[270,388];pts[10]=[464,192];
       for(const top of [true,false]){

@@ -29,7 +29,7 @@ const {pathToFileURL}=require('node:url');
     await click('order-32');
     assert.equal(await count('[data-order="32"] .item'),12);
     await click('order-48');
-    assert.equal(await count('[data-order="48"] .item'),1);
+    assert.equal(await count('[data-order="48"] .item'),2);
     await click('order-27');
     assert.equal(await count('[data-order="27"] .item'),5);
     await click('browse-family');
