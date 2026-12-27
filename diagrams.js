@@ -758,7 +758,7 @@ function diagramsFor(A) {
     const [normal,complement]=s.factors||[];
     const interval=k=>!normal?'':A.contains(normal.members,k.members)?'below':
       A.contains(k.members,normal.members)?'above':'other';
-    const both=s.index && s.order;
+    const square=A.key==='D4';
     const key=id=>diagram?byId[id].rep:id;
     const active = k => !q || A.contains(k.members,h.members);
     let groups=A.subgroups;
@@ -794,7 +794,7 @@ function diagramsFor(A) {
         return xs[groups.filter(t=>key(t.id)===t.id).indexOf(k)];
       }
       if(n===4)return 270+(Number(!!s.index)-Number(!!s.order))*22+
-        (diagram&&k.conjugates.length>1?1.5*Math.sign(k.col):k.col)*(both?90:(s.index||s.order)?96:103);
+        (diagram&&k.conjugates.length>1?1.5*Math.sign(k.col):k.col)*103.125;
       if(k.id==='rot')return n===5?83:103;
       if(k.members.length!==2)return n===5?(k.id==='G'?236:166):242;
       const i=diagram?(n-1)/2:k.gens[0]-n;
@@ -983,6 +983,8 @@ function diagramsFor(A) {
     const scale=(title,x,value)=>`<g class="axis${scales?' scaled':''}"${sizes}><text x="${x}" y="${scales?titleSize+1:custom?26:A.key==='D6'?22:19}">${title}</text>${rows.filter(n=>n%divisor===0).map(n=>
       `<text x="${x}" y="${y(n)+(scales?numberSize*.35:custom?8:5)}">${value(n)}</text>`).join('')}</g>`;
     let orderX=n===5?598:514, viewBox=n===5?'0 0 628 392':'0 0 540 392';
+    // Slide 11 uses 1.25 units per column and 1.2 per level.
+    if(square){orderX=540;viewBox='-30 0 600 392'}
     if(custom){orderX=custom.width-inset;viewBox='0 0 '+custom.width+' '+custom.height}
     if(chart)viewBox='0 0 '+chart.width+' '+chart.height;
     if(vertical){
@@ -991,7 +993,7 @@ function diagramsFor(A) {
       const axis=(s.index?rail('Index',-22,m=>size/m):'')+(s.order?rail('Order',custom.width-30,m=>m):'');
       return frame(links.join('')+nodes.join('')+axis,'Subgroup lattice of '+plain(A.type),'lattice portrait',`0 -90 2112 ${custom.width+165}`);
     }
-    const axis=(s.index?scale('Index',custom?inset:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
+    const axis=(s.index?scale('Index',custom?inset:square?0:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
     return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',
       diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),hexagon?'lattice hex-lattice':'lattice',viewBox);
   }
