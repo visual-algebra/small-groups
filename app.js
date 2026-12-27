@@ -107,8 +107,8 @@
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
-    order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
-      intro:'These twelve examples include all seven abelian groups of order 32 and five nonabelian groups. Four of the five nonabelian groups contain an element of order 16. Can you find the exception?'},
+    order32:{title:'Thirteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
+      intro:'These thirteen examples include all seven abelian groups of order 32 and six nonabelian groups. Which two nonabelian groups have no element of order 16?'},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key),
       intro:'Each way of writing 5 as a sum of positive integers, ignoring order, gives one abelian group of order 32. For example, 5 = 3 + 2 gives C₈ × C₄. The largest summand determines the largest element order.'},
     ...families,
@@ -955,6 +955,7 @@
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
     }
+    if(A.key==='C8dotC4')items[0]=['auto','Four cosets of '+m('⟨b⟩'),A.gens];
     if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
     if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];

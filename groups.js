@@ -17,6 +17,7 @@ const Catalogue=(()=>{
     ['SD16','SD_16',32,19,'Semidihedral group','Other named groups'],
     ['SA16','SA_16',32,17,'Semiabelian group','Other named groups'],
     ['DQ16','DQ_16',32,42,'Generalized diquaternion group','Other named groups'],
+    ['C8dotC4','C_8 · C_4',32,15,'Nonsplit extension','Other named groups'],
     ['Q32','Q_32',32,20,'Generalized quaternion group','Dicyclic groups'],
     ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
@@ -184,6 +185,28 @@ const Catalogue=(()=>{
       presentation:'V_4 ≅ C_2^2 ≅ ℤ_2^2',tip:'The horizontal and vertical reflections h and v commute. Their product is a half-turn.'};
   }
   // A cyclic kernel acted on by a cyclic complement. Store aⁱ bʲ as i + n j.
+  // Chapter 6, SmallGroup(32,15). Normal forms b^i a^j. Carry b^4
+  // into the kernel each time the a exponent passes through four.
+  function nonsplit32(){
+    const mul=(x,y)=>{
+      const j=x>>3,sum=j+(y>>3);
+      return ((x+(j%2?-y:y)+4*(sum>>2))&7)+8*(sum%4);
+    };
+    const word=(x,t)=>{
+      const i=x%8,j=x>>3;
+      return (t==='reverse'?pow('a',j)+pow('b',j%2?(8-i)%8:i):pow('b',i)+pow('a',j))||'1';
+    };
+    // b is diagonal and a is the swap matrix times a primitive eighth root.
+    const matrix=x=>{
+      const j=x>>3,u=root(8,j+x%8),v=root(8,j-x%8);
+      return j%2?['0',u,v,'0']:[u,'0','0',v];
+    };
+    return {gens:[1,8],alternate:[1,9],geometry:'metacyclic',kernel:8,productLetters:'ba',
+      notation:{products:'b on the left',reverse:'a on the left'},mul,word,matrix,root:8,matrixNames:['B','A'],
+      alias:'Nonsplit extension of C_4 by C_8',
+      presentation:'⟨a,b | b^8 = 1, a^4 = b^4, ab = b^7a⟩',
+      tip:'Each red ring is a coset of ⟨b⟩. Four blue steps take you halfway around your original ring. Every lift of a generator of the quotient has order eight, so there is no complementary C₄.'};
+  }
   function metacyclic(key){
     const [n,m,k,a,b,aut,outer,alias]={
       C7rtC3:[7,3,2,'a','b','AGL_1(ℤ_7)','C_2','Frobenius group of order 21'],
@@ -738,7 +761,7 @@ const Catalogue=(()=>{
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
+    const model=key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
       ['C7rtC3','C9rtC3','C3rtC8'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):

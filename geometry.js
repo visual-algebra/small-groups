@@ -189,6 +189,12 @@ function groupGeometry(A,polar){
     }
     if(geometry==='metacyclic'){
       const n=A.kernel;
+      // Four right b-cycles. Stagger the middle rings so that the
+      // fourth a-step returns radially to the antipode, a⁴ = b⁴.
+      if(key==='C8dotC4')return {pts:elements.map(x=>{
+        const j=x>>3;
+        return polar(x%8+[0,1.5,2.5,4][j],8,388-94*j);
+      })};
       // sr = r⁴s gives right r-steps 1,4,7 and left r-steps 1,7,4
       // in the corresponding word orders. Put step 7 (−2) in the middle.
       const swap=key==='C9rtC3' && (A.side==='right')!==(s.layout==='fourFirst');
@@ -491,6 +497,21 @@ function groupGeometry(A,polar){
           pts[x]=[270+dx*4*t*(1-t),430-655*t];
         });
       });
+      return {pts,paths};
+    }
+    if(key==='C8dotC4'){
+      // Fan the two-step paths between the shared fourth roots of 1.
+      pts[0]=[270,-106];pts[4]=[270,498];
+      pts[18]=[162,-182];pts[22]=[378,-182];
+      for(const [x,c] of [[16,-82],[2,172],[6,368],[20,622]]){
+        pts[x]=[c,196];
+        const through=paths.filter(p=>p.includes(x));
+        through.forEach((p,i)=>{
+          const j=p.indexOf(x),u=c+80*(i-(through.length-1)/2);
+          pts[p[j===2?1:7]]=[u,32];
+          pts[p[j===2?3:5]]=[u,360];
+        });
+      }
       return {pts,paths};
     }
     if(key==='2O'||key==='2I'||key==='A5xC2'){
@@ -902,6 +923,9 @@ function groupGeometry(A,polar){
       V4rtC4:[['G'],['h1','h3','h2'],
         ['rot','h7','h9','h11','h8','center','h14','h10','h12','h5','h6'],
         ['h18','h15','h16','h17','h19','h20','h21'],['e']],
+      // Chapter 6, GAP 32.15. The two SA₈ branches share the center.
+      C8dotC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','h10','rot','h9'],
+        ['center','h13','h11'],['h15','h16','h14'],['e']],
       C4rtC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','center','rot','h9'],['h12','h13','h11'],['e']],
       DQ8:[['G'],['h3','h2','h5','h4','h6','h7','h1'],['h12','h13','h14','center','h8','h9','h10'],
         ['rot','h18','h19','h17','h20','h21','h15'],['e']],
@@ -910,6 +934,7 @@ function groupGeometry(A,polar){
     };
     const symmetric=[[0],[-1.7,0,1.7],[-3.4,-1.7,0,1.7,3.4]];
     const columns={
+      C8dotC4:[[0],[-2,0,2],[-4,-3,-2,-1,0,2,4],[-2,0,2],[-2,-1,0],[0]],
       D9:[[0],[-4.95],[-2.5,.5,3.5],[-4.95],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-.65]],
       D6:[...hexRows,[0]], Dic12:[...hexRows,[-2],[0],[0]],
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
@@ -1224,7 +1249,7 @@ function groupGeometry(A,polar){
       size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:112,C6xC2:130,C6xC3:126,
-      D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
+      C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
       D14:239,Dic14:166,C14xC2:176,D15:259,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:212,A4xC2:124,C3rtD3:255,AGL15:175,Dic10:175,C10xC2:175,
       D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:268,D4xC2:338,Q8xC2:147,C6xV4:160,D3xV4:259,V4rtC4:224,

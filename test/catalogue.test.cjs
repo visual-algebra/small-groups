@@ -5,6 +5,7 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  C8dotC4:[18,12,14,64],
   GL23:[55,5,8,48],C7rtC6:[26,5,7,42],Q8rtC9:[21,7,21,72],
   A5:[59,2,5,120],
   S5:[156,3,7,120],A5xC2:[164,4,10,120],
@@ -379,7 +380,7 @@ test('Chapter 2 triples, signed matrices, and the cycle palette',()=>{
 
 test('the order-32 selection uses the book names, actions and SmallGroup IDs',()=>{
   const ids={C32:1,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
-    D16:18,SD16:19,SA16:17,DQ16:42,Q32:20};
+    D16:18,SD16:19,SA16:17,DQ16:42,Q32:20,C8dotC4:15};
   assert.deepEqual(Object.fromEntries(C.entries.filter(e=>e.size===32).map(e=>[e.key,e.gap])),ids);
   for(const [key,k] of Object.entries({C16xC2:1,D16:15,SD16:7,SA16:9})){
     const g=C.create(key),[r,s]=g.gens;
@@ -884,4 +885,18 @@ test('all p-group lattices and subgroup diagrams have equally spaced ranks',()=>
       ys.slice(1).forEach((y,i)=>assert.ok(Math.abs(y-ys[i]-(ys[1]-ys[0]))<1e-6,key));
     }
   }
+});
+
+test('Chapter 6, SmallGroup(32,15): every lift of a generator of C₄ has order eight',()=>{
+  const g=C.create('C8dotC4'),[b,a]=g.gens,k=g.generated([b]),q=g.quotient(k);
+  assert.equal(q.type,'C_4');
+  assert.equal(g.mul(a,b),g.mul(g.inverse(b),a));
+  const fourth=x=>g.mul(g.mul(x,x),g.mul(x,x));
+  for(const x of g.elements)if(q.of[x]===q.of[a]||q.of[x]===q.of[g.inverse(a)]){
+    assert.equal(fourth(x),fourth(b));
+    assert.equal(g.order(x),8);
+  }
+  assert.equal(g.quotient(g.generated([fourth(b)])).type,'C_4 ⋊ C_4');
+  assert.equal(g.quotient(g.center).type,'D_4');
+  assert.equal(g.decompositions().length,0);
 });

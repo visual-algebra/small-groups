@@ -581,6 +581,11 @@ function diagramsFor(A) {
         if(g===1){along=.5;bend=sign*affineRings[u]}
         if(g===35||g===7){along=.5;bend=chord>400?sign*(g===35?174:-174):0}
       }
+      if(A.key==='C8dotC4'&&s.layout==='auto'&&!s.factors&&g===8&&!reverse){
+        // Keep the spiral halfway between the two rims at mid-step.
+        const turn=Math.atan2(Math.sin(angle(b)-angle(a)),Math.cos(angle(b)-angle(a)));
+        bend=Math.abs(turn)<.01?0:(Math.abs(turn)<1?39:ring(a)>300?116:48);
+      }
       if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
@@ -902,7 +907,7 @@ function diagramsFor(A) {
     // Set a target size relative to the rendered width. The widest
     // rows still have to fit between their neighbors and the scales.
     const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
-      'V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
+      'C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D5','Dic6',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
@@ -1132,7 +1137,7 @@ function diagramsFor(A) {
         }
         return points;
       }
-      if(q?.type.startsWith('C_')&&!q.type.includes('×')&&!q.type.includes('^')){
+      if(q&&/^C_\d+$/.test(q.type)){
         const a=A.elements.find(x=>A.generated([...h.gens,x]).id==='G');
         for(let i=0,x=0;i<h.index;i++,x=mul(x,a))points[q.of[x]]=polar(i,h.index,Math.max(125,h.index*14));
         return points;

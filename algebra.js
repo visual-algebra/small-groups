@@ -67,7 +67,7 @@ function cyclicExtension(n,dic) {
 }
 
 // Distinguish the subgroup and quotient types arising in this catalogue.
-function smallType(xs,order,commute){
+function smallType(xs,order,commute,square){
   const m=xs.length, orders=xs.map(order);
   if(orders.includes(m))return 'C_'+m;
   if(m===4)return 'V_4';
@@ -93,6 +93,8 @@ function smallType(xs,order,commute){
     if(center.length===16)return orders.includes(8)?'C_8 × C_2':
       ({3:'C_4^2',7:'C_4 × C_2^2',15:'C_2^4'})[involutions];
     if(orders.includes(8))return ({1:'Q_16',3:'SA_8',5:'SD_8',9:'D_8'})[involutions];
+    if(involutions===3)return xs.every(x=>order(x)!==2||center.includes(x))&&
+      new Set(xs.map(square)).size===2?'Q_8 × C_2':'C_4 ⋊ C_4';
     if(involutions===11)return 'D_4 × C_2';
     if(involutions===7)return center.some(x=>order(x)===4)?'DQ_8':'C_2^2 ⋊ C_4';
   }
@@ -138,7 +140,7 @@ function finiteGroup(data){
     return [...sets.values()].sort((a,b)=>b.members.length-a.members.length).map(({members,gens:gs},i)=>{
       if(members.length===size)return ['G',gens,type];
       const id=!gs.length?'e':same(members,z)?'center':same(members,closure([gens[0]]))?'rot':'h'+i;
-      return [id,gs,smallType(members,order,(x,y)=>mul(x,y)===mul(y,x))];
+      return [id,gs,smallType(members,order,(x,y)=>mul(x,y)===mul(y,x),x=>mul(x,x))];
     });
   }
   const subgroups=(data.levels||enumerate()).map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
@@ -285,7 +287,7 @@ function finiteGroup(data){
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
     const imageOrder=x=>order(x)/generated([x]).members.filter(y=>h.members.includes(y)).length;
-    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)]);
+    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)],x=>of[mul(x,x)]);
     return {sets,of,table,type:imageType(byId.G),imageType};
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));

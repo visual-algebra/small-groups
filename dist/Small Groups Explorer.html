@@ -1532,7 +1532,7 @@ function cyclicExtension(n,dic) {
 }
 
 // Distinguish the subgroup and quotient types arising in this catalogue.
-function smallType(xs,order,commute){
+function smallType(xs,order,commute,square){
   const m=xs.length, orders=xs.map(order);
   if(orders.includes(m))return 'C_'+m;
   if(m===4)return 'V_4';
@@ -1558,6 +1558,8 @@ function smallType(xs,order,commute){
     if(center.length===16)return orders.includes(8)?'C_8 × C_2':
       ({3:'C_4^2',7:'C_4 × C_2^2',15:'C_2^4'})[involutions];
     if(orders.includes(8))return ({1:'Q_16',3:'SA_8',5:'SD_8',9:'D_8'})[involutions];
+    if(involutions===3)return xs.every(x=>order(x)!==2||center.includes(x))&&
+      new Set(xs.map(square)).size===2?'Q_8 × C_2':'C_4 ⋊ C_4';
     if(involutions===11)return 'D_4 × C_2';
     if(involutions===7)return center.some(x=>order(x)===4)?'DQ_8':'C_2^2 ⋊ C_4';
   }
@@ -1603,7 +1605,7 @@ function finiteGroup(data){
     return [...sets.values()].sort((a,b)=>b.members.length-a.members.length).map(({members,gens:gs},i)=>{
       if(members.length===size)return ['G',gens,type];
       const id=!gs.length?'e':same(members,z)?'center':same(members,closure([gens[0]]))?'rot':'h'+i;
-      return [id,gs,smallType(members,order,(x,y)=>mul(x,y)===mul(y,x))];
+      return [id,gs,smallType(members,order,(x,y)=>mul(x,y)===mul(y,x),x=>mul(x,x))];
     });
   }
   const subgroups=(data.levels||enumerate()).map(([id,gens,type,col])=>({id,gens,type,col,members:closure(gens)}));
@@ -1750,7 +1752,7 @@ function finiteGroup(data){
     const {sets, of} = partition(h);
     const table = sets.map(a => sets.map(b => of[mul(a[0],b[0])]));
     const imageOrder=x=>order(x)/generated([x]).members.filter(y=>h.members.includes(y)).length;
-    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)]);
+    const imageType=k=>k===byId.G&&h.id==='e'?type:smallType(k.members.filter(x=>sets[of[x]][0]===x),imageOrder,(x,y)=>of[mul(x,y)]===of[mul(y,x)],x=>of[mul(x,x)]);
     return {sets,of,table,type:imageType(byId.G),imageType};
   }
   const center = find(elements.filter(x => elements.every(y => mul(x,y) === mul(y,x))));
@@ -1916,6 +1918,7 @@ const Catalogue=(()=>{
     ['SD16','SD_16',32,19,'Semidihedral group','Other named groups'],
     ['SA16','SA_16',32,17,'Semiabelian group','Other named groups'],
     ['DQ16','DQ_16',32,42,'Generalized diquaternion group','Other named groups'],
+    ['C8dotC4','C_8 · C_4',32,15,'Nonsplit extension','Other named groups'],
     ['Q32','Q_32',32,20,'Generalized quaternion group','Dicyclic groups'],
     ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
@@ -2083,6 +2086,28 @@ const Catalogue=(()=>{
       presentation:'V_4 ≅ C_2^2 ≅ ℤ_2^2',tip:'The horizontal and vertical reflections h and v commute. Their product is a half-turn.'};
   }
   // A cyclic kernel acted on by a cyclic complement. Store aⁱ bʲ as i + n j.
+  // Chapter 6, SmallGroup(32,15). Normal forms b^i a^j. Carry b^4
+  // into the kernel each time the a exponent passes through four.
+  function nonsplit32(){
+    const mul=(x,y)=>{
+      const j=x>>3,sum=j+(y>>3);
+      return ((x+(j%2?-y:y)+4*(sum>>2))&7)+8*(sum%4);
+    };
+    const word=(x,t)=>{
+      const i=x%8,j=x>>3;
+      return (t==='reverse'?pow('a',j)+pow('b',j%2?(8-i)%8:i):pow('b',i)+pow('a',j))||'1';
+    };
+    // b is diagonal and a is the swap matrix times a primitive eighth root.
+    const matrix=x=>{
+      const j=x>>3,u=root(8,j+x%8),v=root(8,j-x%8);
+      return j%2?['0',u,v,'0']:[u,'0','0',v];
+    };
+    return {gens:[1,8],alternate:[1,9],geometry:'metacyclic',kernel:8,productLetters:'ba',
+      notation:{products:'b on the left',reverse:'a on the left'},mul,word,matrix,root:8,matrixNames:['B','A'],
+      alias:'Nonsplit extension of C_4 by C_8',
+      presentation:'⟨a,b | b^8 = 1, a^4 = b^4, ab = b^7a⟩',
+      tip:'Each red ring is a coset of ⟨b⟩. Four blue steps take you halfway around your original ring. Every lift of a generator of the quotient has order eight, so there is no complementary C₄.'};
+  }
   function metacyclic(key){
     const [n,m,k,a,b,aut,outer,alias]={
       C7rtC3:[7,3,2,'a','b','AGL_1(ℤ_7)','C_2','Frobenius group of order 21'],
@@ -2637,7 +2662,7 @@ const Catalogue=(()=>{
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
+    const model=key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
       ['C7rtC3','C9rtC3','C3rtC8'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
@@ -2904,6 +2929,12 @@ function groupGeometry(A,polar){
     }
     if(geometry==='metacyclic'){
       const n=A.kernel;
+      // Four right b-cycles. Stagger the middle rings so that the
+      // fourth a-step returns radially to the antipode, a⁴ = b⁴.
+      if(key==='C8dotC4')return {pts:elements.map(x=>{
+        const j=x>>3;
+        return polar(x%8+[0,1.5,2.5,4][j],8,388-94*j);
+      })};
       // sr = r⁴s gives right r-steps 1,4,7 and left r-steps 1,7,4
       // in the corresponding word orders. Put step 7 (−2) in the middle.
       const swap=key==='C9rtC3' && (A.side==='right')!==(s.layout==='fourFirst');
@@ -3206,6 +3237,21 @@ function groupGeometry(A,polar){
           pts[x]=[270+dx*4*t*(1-t),430-655*t];
         });
       });
+      return {pts,paths};
+    }
+    if(key==='C8dotC4'){
+      // Fan the two-step paths between the shared fourth roots of 1.
+      pts[0]=[270,-106];pts[4]=[270,498];
+      pts[18]=[162,-182];pts[22]=[378,-182];
+      for(const [x,c] of [[16,-82],[2,172],[6,368],[20,622]]){
+        pts[x]=[c,196];
+        const through=paths.filter(p=>p.includes(x));
+        through.forEach((p,i)=>{
+          const j=p.indexOf(x),u=c+80*(i-(through.length-1)/2);
+          pts[p[j===2?1:7]]=[u,32];
+          pts[p[j===2?3:5]]=[u,360];
+        });
+      }
       return {pts,paths};
     }
     if(key==='2O'||key==='2I'||key==='A5xC2'){
@@ -3617,6 +3663,9 @@ function groupGeometry(A,polar){
       V4rtC4:[['G'],['h1','h3','h2'],
         ['rot','h7','h9','h11','h8','center','h14','h10','h12','h5','h6'],
         ['h18','h15','h16','h17','h19','h20','h21'],['e']],
+      // Chapter 6, GAP 32.15. The two SA₈ branches share the center.
+      C8dotC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','h10','rot','h9'],
+        ['center','h13','h11'],['h15','h16','h14'],['e']],
       C4rtC4:[['G'],['h2','h3','h1'],['h5','h7','h6','h8','center','rot','h9'],['h12','h13','h11'],['e']],
       DQ8:[['G'],['h3','h2','h5','h4','h6','h7','h1'],['h12','h13','h14','center','h8','h9','h10'],
         ['rot','h18','h19','h17','h20','h21','h15'],['e']],
@@ -3625,6 +3674,7 @@ function groupGeometry(A,polar){
     };
     const symmetric=[[0],[-1.7,0,1.7],[-3.4,-1.7,0,1.7,3.4]];
     const columns={
+      C8dotC4:[[0],[-2,0,2],[-4,-3,-2,-1,0,2,4],[-2,0,2],[-2,-1,0],[0]],
       D9:[[0],[-4.95],[-2.5,.5,3.5],[-4.95],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-.65]],
       D6:[...hexRows,[0]], Dic12:[...hexRows,[-2],[0],[0]],
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
@@ -3939,7 +3989,7 @@ function groupGeometry(A,polar){
       size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:112,C6xC2:130,C6xC3:126,
-      D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
+      C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
       D14:239,Dic14:166,C14xC2:176,D15:259,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:212,A4xC2:124,C3rtD3:255,AGL15:175,Dic10:175,C10xC2:175,
       D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:268,D4xC2:338,Q8xC2:147,C6xV4:160,D3xV4:259,V4rtC4:224,
@@ -4867,6 +4917,11 @@ function diagramsFor(A) {
         if(g===1){along=.5;bend=sign*affineRings[u]}
         if(g===35||g===7){along=.5;bend=chord>400?sign*(g===35?174:-174):0}
       }
+      if(A.key==='C8dotC4'&&s.layout==='auto'&&!s.factors&&g===8&&!reverse){
+        // Keep the spiral halfway between the two rims at mid-step.
+        const turn=Math.atan2(Math.sin(angle(b)-angle(a)),Math.cos(angle(b)-angle(a)));
+        bend=Math.abs(turn)<.01?0:(Math.abs(turn)<1?39:ring(a)>300?116:48);
+      }
       if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
@@ -5188,7 +5243,7 @@ function diagramsFor(A) {
     // Set a target size relative to the rendered width. The widest
     // rows still have to fit between their neighbors and the scales.
     const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
-      'V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
+      'C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D5','Dic6',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
@@ -5418,7 +5473,7 @@ function diagramsFor(A) {
         }
         return points;
       }
-      if(q?.type.startsWith('C_')&&!q.type.includes('×')&&!q.type.includes('^')){
+      if(q&&/^C_\d+$/.test(q.type)){
         const a=A.elements.find(x=>A.generated([...h.gens,x]).id==='G');
         for(let i=0,x=0;i<h.index;i++,x=mul(x,a))points[q.of[x]]=polar(i,h.index,Math.max(125,h.index*14));
         return points;
@@ -6047,8 +6102,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
-    order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
-      intro:'These twelve examples include all seven abelian groups of order 32 and five nonabelian groups. Four of the five nonabelian groups contain an element of order 16. Can you find the exception?'},
+    order32:{title:'Thirteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
+      intro:'These thirteen examples include all seven abelian groups of order 32 and six nonabelian groups. Which two nonabelian groups have no element of order 16?'},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key),
       intro:'Each way of writing 5 as a sum of positive integers, ignoring order, gives one abelian group of order 32. For example, 5 = 3 + 2 gives C₈ × C₄. The largest summand determines the largest element order.'},
     ...families,
@@ -6895,6 +6950,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
     }
+    if(A.key==='C8dotC4')items[0]=['auto','Four cosets of '+m('⟨b⟩'),A.gens];
     if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
     if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
