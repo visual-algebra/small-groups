@@ -93,6 +93,13 @@ function smallType(xs,order,commute,square){
   if(m===24&&!orders.includes(6)&&orders.includes(4))return 'S_4';
   if(m===24&&orders.includes(6)&&!orders.includes(4))return 'A_4 × C_2';
   if(m===8)return ({1:'Q_8',3:'C_4 × C_2',5:'D_4',7:'C_2^3'})[orders.filter(x=>x===2).length];
+  // Proper sections of the rank-two products of orders 64 and 81.
+  if(m===27||m===32){
+    const abelian=xs.every(x=>xs.every(y=>commute(x,y)));
+    if(m===27)return abelian?'C_9 × C_3':'C_9 ⋊ C_3';
+    if(orders.includes(16))return abelian?'C_16 × C_2':'SA_16';
+    return abelian?'C_8 × C_4':'C_8 ⋊_5 C_4';
+  }
   if(m===16){
     const involutions=xs.filter(x=>order(x)===2).length;
     const center=xs.filter(x=>xs.every(y=>commute(x,y)));

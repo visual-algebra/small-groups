@@ -2,7 +2,7 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 124 examples covering every isomorphism type through order 31, thirteen groups of order 32, and selected groups of orders 36, 40, 42, 48, 56, 60, 63, 72, 80, 96, 108, 120, and 216. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 130 examples covering every isomorphism type through order 31, fourteen groups of order 32, and selected groups of orders 36, 40, 42, 48, 56, 60, 63, 64, 72, 80, 81, 96, 108, 120, and 216. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
 The home page offers seven starting examples, comparisons, ten family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
@@ -67,7 +67,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Chapter 6, SmallGroup(32,15)](index.html#C8dotC4) is the nonsplit extension C₈.C₄. Follow four blue a-arrows from the identity to b⁴, then collapse the red subgroup ⟨b⟩ to see the quotient C₄.
 
-[Compare thirteen groups of order 32](https://visual-algebra.github.io/small-groups/#order32) or [just the seven abelian groups](https://visual-algebra.github.io/small-groups/#abelian32). Choose **Cycle graphs** and select order two. How many elements of order two does each group have? Which groups have the same count?
+[Compare fourteen groups of order 32](https://visual-algebra.github.io/small-groups/#order32) or [just the seven abelian groups](https://visual-algebra.github.io/small-groups/#abelian32). Choose **Cycle graphs** and select order two. How many elements of order two does each group have? Which groups have the same count?
 
 [Compare the four actions of C₂ on C₁₆](https://visual-algebra.github.io/small-groups/#compare32). Choose **Start at s** and follow the red arrow. The exponents in srs = rᵏ are 1, 15, 7 and 9 for C₁₆ × C₂, D₁₆, SD₁₆ and SA₁₆.
 
@@ -167,6 +167,16 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 | [Semiabelian](https://visual-algebra.github.io/small-groups/#SA16) | SA₁₆ | 32 | Compare its cycle graph with that of C₁₆ × C₂. |
 | [Diquaternion](https://visual-algebra.github.io/small-groups/#DQ16) | DQ₁₆ | 32 | Choose **Highlight Q₁₆** on the Chapter 2 rings. Switch to r, s, f under **Generators**. |
 | [Generalized quaternions](https://visual-algebra.github.io/small-groups/#Q32) | Q₃₂ | 32 | Collapse the center to see D₈. |
+
+## Matching subgroup lattices
+
+In these examples the subscript k in a semidirect product specifies bab⁻¹ = aᵏ. Turn on **Normal subgroups** and **Subgroup conjugacy classes**. Which nodes change when the action changes?
+
+| Order | Direct product | Semidirect products | Subgroups in each |
+| --- | --- | --- | --- |
+| 32 | [C₈ × C₄](index.html#C8xC4) | [C₈ ⋊₅ C₄](index.html#C8rt5C4) | 22 |
+| 64 | [C₁₆ × C₄](index.html#C16xC4) | [C₁₆ ⋊₅ C₄](index.html#C16rt5C4), [C₁₆ ⋊₉ C₄](index.html#C16rt9C4) | 29 |
+| 81 | [C₉²](index.html#C9xC9) | [C₉ ⋊₄ C₉](index.html#C9rt4C9) | 23 |
 
 ## Graph layouts and cosets
 

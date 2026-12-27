@@ -438,6 +438,56 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(geometry==='cyclicPair'&&size===81){
+      // Four order-three lines meet at 1. Each lifts to three 9-cycles
+      // that share two vertices. Route their three arcs in parallel.
+      pts[0]=[270,196];
+      const lines=[3,27,30,33];
+      lines.forEach((z,i)=>{
+        const turn=(x,y)=>[[x,y],[-y,x],[-x,-y],[y,-x]][i];
+        const place=(v,x,y)=>{const [u,w]=turn(x,y);pts[v]=[270+u,196+w]};
+        place(z,640,-300);place(mul(z,z),640,300);
+        let lane=-1;
+        for(const p of paths.filter(c=>c.includes(z))){
+          if(p[3]!==z)p.splice(1,8,...p.slice(1).reverse());
+          const offset=lane++*90;
+          place(p[1],285,-145+offset);place(p[2],455,-235+offset);
+          place(p[4],640-offset,-100);place(p[5],640-offset,100);
+          place(p[7],455,235-offset);place(p[8],285,145-offset);
+        }
+      });
+      return {pts,paths};
+    }
+    if(geometry==='cyclicPair'&&size===64){
+      // Give each shared 8-cycle two parallel lifts, meeting halfway
+      // at the common involution. Keep the shorter branches outside.
+      pts[0]=[270,-280];pts[8]=[270,680];
+      const power=(g,i)=>i?mul(g,power(g,i-1)):0;
+      const lanes=[];
+      paths.forEach((p,i)=>{
+        if(p.length===4)return;
+        if(p.length===16){
+          const g=p.find(x=>power(x,4)===4&&[2,34].includes(mul(x,x)));
+          paths[i]=ring(0,g);
+        }
+        const q=paths[i],half=q.length/2;
+        lanes.push(q.slice(1,half),q.slice(half+1).reverse());
+      });
+      lanes.sort((a,b)=>a.length-b.length||a[3]-b[3]||a[1]-b[1]);
+      const tracks=new Map();
+      lanes.forEach((lane,i)=>lane.forEach((x,j)=>{
+        const pos=tracks.get(x)||[];
+        pos.push(i);tracks.set(x,pos);
+        pts[x]=[270+96*((pos[0]+i)/2-5.5),-280+960*(j+1)/(lane.length+1)];
+      }));
+      [32,40].forEach((h,i)=>{
+        const sign=i?1:-1;
+        pts[h]=[270+sign*570,-650];
+        paths.filter(p=>p[2]===h).flatMap(p=>[p[1],p[3]]).forEach((x,j)=>
+          pts[x]=[270+sign*(168+80*j),-640+100*j]);
+      });
+      return {pts,paths};
+    }
     if(key==='S5'){
       // The maximal cycles only meet at 1. Give each one a sector.
       pts[0]=[270,196];
@@ -623,7 +673,7 @@ function groupGeometry(A,polar){
       }));
       pts[16]=[176,-265];pts[24]=[364,-265];
       return {paths,pts,rim:[270,196,386]};
-    }else if(geometry==='product32'||geometry==='diquaternion'){
+    }else if(geometry==='product32'||geometry==='cyclicPair'||geometry==='diquaternion'){
       // Each order-eight cycle has the same antipode. Align shared
       // quarter turns, then spread the intermediate generators.
       const oct=paths.filter(p=>p.length===8),short=paths.filter(p=>p.length===2);
@@ -917,7 +967,7 @@ function groupGeometry(A,polar){
   function lattice(diagram,overview=false,groups=A.subgroups,layout,zoom=false){
     // Keep the full layout while focusing on an interval. Filtering before
     // assigning coordinates would change row indices and class positions.
-    if((key==='V4rtC9'||key==='D3'||key==='Dic6xC2'||key==='Q16'||key==='C4xC4'||key==='S4xC2'&&diagram||size===120)&&groups!==A.subgroups){
+    if((geometry==='cyclicPair'||key==='C8xC4'||key==='V4rtC9'||key==='D3'||key==='Dic6xC2'||key==='Q16'||key==='C4xC4'||key==='S4xC2'&&diagram||size===120)&&groups!==A.subgroups){
       const full=lattice(diagram,overview,A.subgroups,layout,zoom);
       const orders=[...new Set(A.subgroups.map(h=>h.members.length))];
       const visible=new Set(groups.map(h=>h.members.length));
@@ -1297,9 +1347,26 @@ function groupGeometry(A,polar){
       columns[key]=[[0],[-2.4],[-4.8],sites,[-6],below,
         ...(n===16?[[-7.2],[-2.4],[-3.6],[-4.8]]:[[-2.4],[-3.6]])];
     }
+    // Shared coordinates for the direct and twisted products. The
+    // same subgroup may be named center, rot, or hN in different models.
+    const pairedProduct=geometry==='cyclicPair'||key==='C8xC4';
+    if(pairedProduct){
+      const ids=size===81?[[0],[1,2,3,4],[5,15,16,6,9,12,17,7,10,13,8,11,14],[18,19,20,21],[22]]:
+        [[0],[1,3,2],size===64?[4,7,5,6,8,10,9]:[4,7,5,6,8,9,10],...(size===64?
+          [[11,14,15,12,13,16,17],[18,23,24,19,21,20,22],[25,26,27],[28]]:
+          [[11,16,17,12,14,13,15],[18,19,20],[21]])];
+      const center=key==='C16rt5C4'?18:size===81?17:8;
+      book[key]=ids.map(row=>row.map(i=>i===0?'G':i===ids.at(-1)[0]?'e':
+        i===(size===81?5:4)?'rot':i===center&&A.center.id!=='G'?'center':'h'+i));
+      const aligned=[-5.5,-2,2,5.5];
+      columns[key]=size===81?[[0],aligned,[-6.5,-5.5,-4.5,-3,-2,-1,0,1,2,3,4.5,5.5,6.5],aligned,[0]]:
+        [[0],[-3,-.5,2.5],[-3.5,-2.5,-1,0,1,2.5,4],...(size===64?
+          [[-3,-.5,1,2,3,4,5.5],[-1.75,.5,2,3.5,4.5,5.6,6.6],[-.7,4,6.1],[2]]:
+          [[-3,-.5,1,2,3,4,5],[-1.5,2.5,4.5],[.8]])];
+    }
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
+    const step=pairedProduct?169:['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
       Heis3:104,C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1310,7 +1377,7 @@ function groupGeometry(A,polar){
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
     const fullOverview=!zoom&&groups===A.subgroups;
-    const margin=['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9','C5rtC8','C5rtC16'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
+    const margin=pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9','C5rtC8','C5rtC16'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
       ['D5','D7','D9','Dic14','Q8rtC9','V4rtC9','D11','D13','D16','SD16','C4rtC4','C4xC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?196:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
     // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
@@ -1346,7 +1413,7 @@ function groupGeometry(A,polar){
       fan>7?[0,1.31,1.86,3.2]:fan?[0,1.55-1/fan,1.55+1/fan,3.1]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
       [...rows.keys()].map((_,i)=>i));
     // Keep tall overview ranks separate from the scrollable detail view.
-    const gap=key==='V4rtC27'?155:cyclicLevels?(size===30?174:step):
+    const gap=pairedProduct?(size===81?294:206):key==='V4rtC27'?155:cyclicLevels?(size===30?174:step):
       key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
       size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:

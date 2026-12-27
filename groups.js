@@ -1,6 +1,12 @@
 // The subscript counts rotations for D, SD and SA, and elements for Q.
 const Catalogue=(()=>{
   const algebra=typeof module==='undefined'?Algebra:require('./algebra.js');
+  // The subscript is the exponent in bab⁻¹ = aᵏ, independent of GAP numbering.
+  const products=[
+    ['C8rt5C4',8,4,5,4],['C16xC4',16,4,1,26],
+    ['C16rt5C4',16,4,5,28],['C16rt9C4',16,4,9,27],
+    ['C9xC9',9,9,1,2],['C9rt4C9',9,9,4,4]
+  ];
   const entries=[
     ...Array.from({length:32},(_,i)=>{
       const n=i+1;
@@ -9,6 +15,9 @@ const Catalogue=(()=>{
     }),
     ['C16xC2','C_16 × C_2',32,16,'Direct product','Abelian'],
     ['C8xC4','C_8 × C_4',32,3,'Direct product','Abelian'],
+    ...products.map(([key,n,m,k,gap])=>[key,
+      k!==1?'C_'+n+' ⋊_'+k+' C_'+m:n===m?'C_'+n+'^2':'C_'+n+' × C_'+m,
+      n*m,gap,k===1?'Direct product':'Semidirect product',k===1?'Abelian':'Other semidirect products']),
     ['C8xV4','C_8 × C_2^2',32,36,'Direct product','Abelian'],
     ['C4xC4xC2','C_4^2 × C_2',32,21,'Direct product','Abelian'],
     ['C4xC2x3','C_4 × C_2^3',32,45,'Direct product','Abelian'],
@@ -814,10 +823,28 @@ const Catalogue=(()=>{
       preferred:[[4,7],[10],[13],[19],[23],[4],[1],[7],[16],[20],[14],[11],[2]],
       tip:'The eight signed quaternion units form a normal subgroup. Collapse it to see a three-cycle, or collapse just the center to get the tetrahedral group.'};
   }
+  function cyclicPair([key,n,m,k]){
+    const powers=range(m).map(j=>k**j%n);
+    const row=x=>Math.floor(x/n);
+    const mul=(x,y)=>(x%n+powers[row(x)]*(y%n))%n+n*((row(x)+row(y))%m);
+    const model={gens:[1,n],alternate:[1,n*(m-1)],geometry:'cyclicPair',kernel:n,
+      alias:'ℤ_'+n+(k===1?' × ':' ⋊_'+k+' ')+'ℤ_'+m,mul,
+      notation:{ab:'Products',[k===1?'coords':'pairs']:'Coordinates'},
+      word:(x,t)=>t==='coords'||t==='pairs'?'('+(x%n)+','+row(x)+')':pow('a',x%n)+pow('b',row(x))||'1',
+      // The affine block records the action. The last row retains the
+      // exponent of b even when its action has a nontrivial kernel.
+      modulus:n,matrixNames:['A','B'],
+      matrix:x=>[powers[row(x)],x%n,0, 0,1,0, 0,row(x)*(n/m),1].map(String),
+      presentation:`⟨a,b | a^${n} = b^${m} = 1, bab^−1 = ${pow('a',k)}⟩`,
+      tip:k===1?'Follow the two colors independently. Changing one coordinate leaves the other fixed.':
+        `The subscript ${k} means that conjugating a by b gives a to the power ${k}. Compare the center and the normal subgroups with those of the direct product.`};
+    return reverseProducts(model,'ab',model.gens,[n,m]);
+  }
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
-    const model=key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
+    const pair=products.find(([id])=>id===key);
+    const model=pair?cyclicPair(pair):key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
       ['C7rtC3','C9rtC3','C3rtC8','C3rtC16','C3rtC32','C5rtC8','C5rtC16','C7rtC9'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
@@ -866,7 +893,7 @@ const Catalogue=(()=>{
   // existing product trivially. Keep one basis for each list of orders.
   function bases(a){
     if(a.center.id!=='G'||a.size===1)return [];
-    if(a.size===32)return [{gens:a.gens,orders:a.gens.map(a.order)}];
+    if(a.size===32||a.geometry==='cyclicPair')return [{gens:a.gens,orders:a.gens.map(a.order)}];
     const types=new Map(),seen=new Set();
     const candidates=[...new Set([...a.gens,...a.elements])].filter(x=>x);
     function extend(h,gs,orders){

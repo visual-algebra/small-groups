@@ -5,6 +5,8 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  C8rt5C4:[22,18,20,128],C16xC4:[29,29,64,256],C16rt5C4:[29,19,22,128],
+  C16rt9C4:[29,25,40,256],C9xC9:[23,23,81,3888],C9rt4C9:[23,14,33,486],
   C3rtC16:[12,9,24,48],C3rtC32:[14,11,48,96],C5rtC8:[16,6,10,40],C5rtC16:[18,8,20,80],
   C7rtC9:[12,5,15,126],AGL18:[25,3,8,168],V4rtC27:[20,7,36,216],Q8rtC27:[27,10,63,216],
   C8dotC4:[18,12,14,64],
@@ -381,7 +383,7 @@ test('Chapter 2 triples, signed matrices, and the cycle palette',()=>{
 });
 
 test('the order-32 selection uses the book names, actions and SmallGroup IDs',()=>{
-  const ids={C32:1,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
+  const ids={C32:1,C8rt5C4:4,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
     D16:18,SD16:19,SA16:17,DQ16:42,Q32:20,C8dotC4:15};
   assert.deepEqual(Object.fromEntries(C.entries.filter(e=>e.size===32).map(e=>[e.key,e.gap])),ids);
   for(const [key,k] of Object.entries({C16xC2:1,D16:15,SD16:7,SA16:9})){
@@ -945,4 +947,24 @@ test('Chapter 6, SmallGroup(32,15): every lift of a generator of C₄ has order 
   assert.equal(g.quotient(g.generated([fourth(b)])).type,'C_4 ⋊ C_4');
   assert.equal(g.quotient(g.center).type,'D_4');
   assert.equal(g.decompositions().length,0);
+});
+
+test('cyclic products share lattice sites and covers for each order',()=>{
+  for(const family of [['C8xC4','C8rt5C4'],['C16xC4','C16rt5C4','C16rt9C4'],['C9xC9','C9rt4C9']]){
+    let reference;
+    for(const key of family){
+      const g=C.create(key),[a,b]=g.gens;
+      const k=Number(key.match(/rt(\d+)C/)?.[1]||1);
+      assert.equal(g.conjugate(b,a),k);
+      const {xs,ys}=geometry(g).lattice(false);
+      const site=h=>[h.members.length,Math.round(xs[h.id])].join('/');
+      const edges=g.subgroups.flatMap(h=>h.over.map(id=>site(h)+'>'+site(g.byId[id]))).sort();
+      reference??={edges,ys};
+      assert.deepEqual({edges,ys},reference,key);
+      const {pts}=geometry(g).cycles();
+      for(const x of g.elements)for(const y of g.elements.slice(0,x)){
+        assert.ok(Math.hypot(pts[x][0]-pts[y][0],pts[x][1]-pts[y][1])>62,key);
+      }
+    }
+  }
 });

@@ -24,8 +24,8 @@ const {pathToFileURL}=require('node:url');
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);
       const cards=p.locator('.vc-grid .vc-card');
-      await cards.nth(123).waitFor({state:'attached'});
-      for(let i=0;i<124;i+=8){
+      await cards.nth(129).waitFor({state:'attached'});
+      for(let i=0;i<130;i+=8){
         await cards.nth(i).evaluate(card=>card.scrollIntoView({block:'start'}));
         await cards.nth(i).locator('.lattice').waitFor({state:'attached'});
       }
@@ -40,7 +40,7 @@ const {pathToFileURL}=require('node:url');
       assert.equal(new Set(keys).size,keys.length,id);
       const product=id==='direct'||id==='semidirect';
       if(product){
-        assert.equal(keys.length,id==='direct'?52:60);
+        assert.equal(keys.length,id==='direct'?54:64);
         assert.ok(keys.includes('D6'));
         assert.equal(await p.locator('.family-product').count(),keys.length);
         assert.equal(await p.locator('.vc-products,.factor-ring').count(),0);

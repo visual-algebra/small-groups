@@ -134,6 +134,9 @@ function diagramsFor(A) {
   const geometry=(typeof module==='undefined'?groupGeometry:require('./geometry'))(A,polar);
   const geo=A.custom?geometry:null;
   function layout(s) {
+    if(A.geometry==='cyclicPair'&&(!s.layout||s.layout==='auto')&&!s.factors){
+      s={...s,layout:size===64||A.center.id==='G'?'layers':A.cyclicFactors(s.gens)?'alignB':'rows'};
+    }
     if(s.factors?.[1].normal&&s.layout==='auto'){
       const [a,b,c]=s.gens,m=A.order(a);
       // D_(2m) = D_m × C₂. Each copy of D_m occupies two adjacent
@@ -911,7 +914,8 @@ function diagramsFor(A) {
     if(columnsOnly)return Object.fromEntries(groups.map(k=>[k.id,column(k)]));
     // Set a target size relative to the rendered width. The widest
     // rows still have to fit between their neighbors and the scales.
-    const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
+    const pairedProduct=A.geometry==='cyclicPair'||A.key==='C8xC4';
+    const largeLabels=scales&&!s.mini&&(pairedProduct||diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
       'C3rtC16','C3rtC32','C5rtC8','C5rtC16','V4rtC27','Q8rtC27','AGL18','C7rtC9','C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D3','D5','Dic6',
@@ -919,7 +923,7 @@ function diagramsFor(A) {
     ].includes(A.key));
     const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','A5','AGL15',
       'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','D7','D14','C7rtC3','SL23'].includes(A.key));
-    const rowLimit=largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
+    const rowLimit=pairedProduct?48:largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
       S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,V4rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:37,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
@@ -1237,9 +1241,16 @@ function diagramsFor(A) {
   function partitionPlan(){
     // Each coset of the translation subgroup is a union of whole
     // classes. Keep these rows together even when the action repeats.
-    if(A.geometry==='metacyclic'&&size>=40||A.key==='AGL18'||['Q8rtC27','V4rtC27'].includes(A.key)){
+    if(A.geometry==='cyclicPair'||A.geometry==='metacyclic'&&size>=40||A.key==='AGL18'||['Q8rtC27','V4rtC27'].includes(A.key)){
       const width=A.kernel||(A.key==='V4rtC27'?4:8);
       const grid=Array.from({length:size/width},()=>[]);
+      if(width===16){
+        // Each class has size 1, 2 or 4. Pack whole classes into two
+        // rows per coset so that even two-digit powers fit on phones.
+        const classes=A.elementClasses.slice().sort((a,b)=>b.length-a.length);
+        for(const c of classes)grid[Math.floor(c[0]/width)].push(...c);
+        return {grid:grid.flatMap(r=>[r.slice(0,8),r.slice(8)]),classes};
+      }
       for(const c of A.elementClasses)grid[Math.floor(c[0]/width)].push(...c);
       // Limit the number of columns so two-digit exponents stay readable.
       const cols=width===4?3:width<=5?2:1;
