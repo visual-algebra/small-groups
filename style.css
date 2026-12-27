@@ -1010,7 +1010,7 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 #directory{max-width:1250px;margin:26px auto;padding-inline:clamp(12px,3vw,36px)}
 #directory section{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
 #directory h2{font:500 25px/1.25 var(--serif)}
-.family-intro{max-width:90ch;margin:0 0 18px;line-height:1.55;color:var(--ink)}
+.family-intro{margin:0 0 18px;line-height:1.55;color:var(--ink)}
 .family-intro a,.family-product{color:var(--forest);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
 .family-intro a{display:inline}
 .family-product{justify-content:center;width:100%;padding:7px 6px 0;gap:6px;flex-wrap:wrap}
@@ -1043,8 +1043,11 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 }
 .starters h2{margin-bottom:12px}
 #directory a{color:var(--forest)}
-.starter{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:10px 4px;min-height:83px;font-size:15px}
-.starter>span{flex:1}
+.starter{display:flex;justify-content:space-between;gap:9px;border-top:1px solid var(--line);padding:10px 4px;min-height:83px;font-size:15px}
+.starter>span{flex:1;min-width:0}
+.starter .ordinal{white-space:nowrap}
+.starter .ordinal sup{font:normal .78em/0 Book,serif}
+.starter>span>.icon{float:right;margin:1px 0 0 7px}
 .starter small,#directory p{display:block;color:var(--soft);font-size:13.5px;font-weight:400;line-height:1.45;margin-top:4px}
 #directory span.math{font-size:18px}
 #directory details{border-top:1px solid var(--line);margin-top:4px}
@@ -1305,3 +1308,9 @@ body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group
 }
 
 .link.outer-face path[stroke]{stroke-width:5.5}
+
+#comparison .family-lattices[data-comparison=tetrahedral] .subnode.picked .outline{fill:var(--green);stroke:var(--green)}
+#comparison .family-lattices[data-comparison=tetrahedral] .picked text{fill:white}
+#comparison .family-lattices[data-comparison=tetrahedral] .cover.strong{stroke:var(--green);stroke-width:2.8}
+#comparison [data-comparison=tetrahedral] .outside-lift{pointer-events:none;opacity:.14}
+#comparison [data-comparison=tetrahedral] .cover.dim{opacity:.13}

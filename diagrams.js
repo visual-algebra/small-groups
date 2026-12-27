@@ -904,6 +904,14 @@ function diagramsFor(A) {
     const level=m=>180+rows.indexOf(m)*438;
     const fontSize=(str,width,limit)=>Math.min(limit,(width-(s.chart?2:6))/em(str));
     function column(k){
+      // In the paired view put the Klein four group under the same
+      // branch as its preimage Q8, including the bottom of the interval.
+      if(s.matchDoubleCover){
+        const x=1-custom.xs[k.id]/custom.width;
+        if(k.members.length===3)return custom.width*(.86+(x-.86)*.78);
+        if(k.members.length===2)return custom.width*Math.max(.16,x-.02);
+        return custom.width*(k.id==='G'?.5:.29);
+      }
       if(custom)return custom.xs[k.id];
       if(A.quaternion){
         const xs=[270,135,270,405,270,270];
@@ -977,6 +985,7 @@ function diagramsFor(A) {
       const x=chart?chart.xs[k.id]:column(k);
       const p = vertical?[level(k.members.length),x]:[x,y(k.members.length)];
       let str=(multi?'_'+k.conjugates.length:'')+(s.types ? typeLabel(k.type,s) : name(byId[id],s));
+      if(s.lift&&picked&&!s.types)str='⟨−1⟩';
       if (q && active(k) && s.collapsed && h.id!=='e') {
         if (k.id==='G') str=typeLabel(q.type,s);
         else if (s.types) str=typeLabel(q.imageType(k),s);
@@ -1037,7 +1046,7 @@ function diagramsFor(A) {
       }
       const special=look.secondary.map(key).includes(k.id);
       const factorClass=k===complement?'complement':k===normal?'kernel':'';
-      const cls=[picked?'picked':'',special?'secondary':'',!active(k)?'dim':'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ')+(factorClass?' '+factorClass:'');
+      const cls=[picked?'picked':'',special?'secondary':'',!active(k)?(s.lift?'dim outside-lift':'dim'):'',s.normal && k.normal?'normal':s.subClasses&&!diagram&&k.normal?'singleton':''].join(' ')+(factorClass?' '+factorClass:'');
       const marked=active(k) && q && !picked;
       // Condense only labels that have run out of horizontal space.
       const fitted=label(0,0,str,font,stretch);
@@ -1049,7 +1058,9 @@ function diagramsFor(A) {
       pts[k.id]=p;
       radii[k.id]=width/2;
       heights[k.id]=halfHeight;
-      nodes.push(`<g role="button" tabindex="0" ${s.compare?'data-do="trace-'+k.members.length+'"':'data-sub="'+id+'"'} class="subnode ${cls}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
+      const traceOrder=s.lift?k.members.length/h.members.length:k.members.length;
+      const target=s.lift&&!active(k)?'aria-disabled="true"':`role="button" tabindex="0" ${s.compare?'data-do="trace-'+traceOrder+'"':'data-sub="'+id+'"'}`;
+      nodes.push(`<g ${target} class="subnode ${cls}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
         aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(typeLabel(k.type,s))}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-${halfHeight+2}" width="${width}" height="${2*halfHeight+4}" rx="11" class="target"/>
         ${overviewDots?'<circle class="sub-dot" r="48"/>':s.dots?'<circle class="sub-dot" r="11"/>':contents}

@@ -21,6 +21,8 @@ const {pathToFileURL}=require('node:url');
     const ids=await p.locator('.family-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
     assert.equal(ids.length,12);
     assert.ok(ids.includes('inversionTower'));
+    assert.deepEqual(ids.slice(ids.indexOf('dicyclic'),ids.indexOf('symmetries')),
+      ['dicyclic','inversionTower','quaternions','tetrahedral']);
     const catalog={};
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);
@@ -57,6 +59,18 @@ const {pathToFileURL}=require('node:url');
         for(const width of [320,820,1360]){
           await p.setViewportSize({width,height:910});
           assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' '+kind+' '+width);
+        }
+        if(id==='tetrahedral'){
+          await click('showlift');
+          const pairs=await cards.evaluateAll(cs=>cs.map(c=>[
+            c.querySelectorAll('.subnode:not(.dim)').length,c.querySelectorAll('.cover:not(.dim)').length]));
+          for(let i=0;i<6;i+=2)assert.deepEqual(pairs[i],pairs[i+1]);
+          assert.equal(await p.locator('.family-lattices .picked').count(),3);
+          await click('trace-3');
+          const sources=await cards.evaluateAll(cs=>cs.map(c=>c.querySelectorAll('.source').length));
+          for(let i=0;i<6;i+=2)assert.equal(sources[i],sources[i+1]);
+          await click('showlift');
+          assert.equal(await p.locator('.outside-lift').count(),0);
         }
         if(id==='dihedral'){
           const card=p.locator('[data-example="D13"]');
