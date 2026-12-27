@@ -178,7 +178,7 @@ function groupGeometry(A,polar){
       // in the corresponding word orders. Put step 7 (−2) in the middle.
       const swap=key==='C9rtC3' && (A.side==='right')!==(s.layout==='fourFirst');
       const layer=j=>swap?(3-j)%3:j;
-      return {pts:elements.map(x=>n===3?polar(x/3|0,8,277-(x%3)*86):
+      return {modularRings:key==='C9rtC3',pts:elements.map(x=>n===3?polar(x/3|0,8,277-(x%3)*86):
         polar(x%n,n,Math.max(98,n*13)+86*(2-layer(x/n|0))))};
     }
     if(geometry==='diquaternion'){
@@ -214,7 +214,7 @@ function groupGeometry(A,polar){
     if(geometry==='hexPrism')return {pts:elements.map(x=>polar(x%6,6,90+86*[0,1,3,2][x/6|0]))};
     if(geometry==='triples'){
       // The three entries at each site differ by powers of c.
-      return {pts:elements.map(x=>point(Math.PI/2+2*Math.PI*(x/9|0)/3,54,
+      return {triangles:true,pts:elements.map(x=>point(Math.PI/2+2*Math.PI*(x/9|0)/3,54,
         270+(x%3-1)*208,196+((x/3|0)%3-1)*208))};
     }
     if(geometry==='direct'&&size===30&&s.gens.includes(gens[0])){

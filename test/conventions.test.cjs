@@ -282,3 +282,59 @@ test('concentric triangles use arcs on every ring in one direction',()=>{
   assert.equal(new Set(arcs.map(m=>Math.round(+m[1]))).size,3);
   assert.equal(new Set(arcs.map(m=>m[2])).size,1);
 });
+
+test('C₉ ⋊ C₃ arrows clear the skipped vertices in both ring orders',()=>{
+  for(const side of ['left','right'])for(const layout of ['auto','fourFirst'])for(const atTip of [false,true]){
+    const a=C.create('C9rtC3').withAction(side),d=D.forGroup(a);
+    const state={layout,gens:a.gens,notation:a.defaultNotation,thumbnail:true,atTip};
+    const {pts}=d.layout(state);
+    const svg=d.cayley(state);
+    const heads=[...svg.matchAll(/data-gen="1"[^>]*><path d="M([^"]+)"[^>]*\/><path transform="translate\(([^,]+),([^)]+)\)/g)];
+    assert.equal(heads.length,27);
+    assert.equal(heads.filter(([,path])=>path.includes(' A')).length,9);
+    for(const [,,x,y] of heads)for(const [u,v] of pts)assert.ok(Math.hypot(x-u,y-v)>23);
+  }
+});
+
+test('C₃³ has nine straight green triangles in both arrowhead modes',()=>{
+  const a=C.create('C3x3'),d=D.forGroup(a);
+  for(const atTip of [false,true]){
+    const svg=d.cayley({gens:a.gens,layout:'auto',atTip,notation:a.defaultNotation});
+    const sides=[...svg.matchAll(/data-gen="9"[^>]*><path d="M([^,]+),([^ ]+) Q([^,]+),([^ ]+) ([^,]+),([^"]+)"/g)];
+    assert.equal(sides.length,27);
+    for(const [,x,y,u,v,r,s] of sides)assert.ok(Math.abs((u-x)*(s-y)-(v-y)*(r-x))<1e-6);
+  }
+});
+
+test('DQ₈ alternates eight undirected arcs around the outer ring',()=>{
+  for(const side of ['left','right']){
+    const a=C.create('DQ8').withAction(side);
+    const svg=D.forGroup(a).cayley({gens:a.gens,layout:'auto',notation:a.defaultNotation});
+    assert.equal((svg.match(/ A197(?:\.0+)? 197(?:\.0+)? 0 0 /g)||[]).length,8);
+    assert.doesNotMatch(svg,/rotate\([^)]+\) scale\([^)]+\) translate/);
+  }
+});
+
+test('C₉ ⋊ C₃ has straight star edges and gently bowed blue steps',()=>{
+  const a=C.create('C9rtC3'),d=D.forGroup(a);
+  const svg=d.cayley({gens:a.gens,layout:'auto',notation:a.defaultNotation,atTip:false});
+  let star=0,blue=0;
+  for(const [,g,x,y,u,v,r,s] of svg.matchAll(/data-gen="(1|9)"[^>]*><path d="M([^,]+),([^ ]+) Q([^,]+),([^ ]+) ([^,]+),([^"]+)"/g)){
+    const length=Math.hypot(r-x,s-y),bend=Math.abs((u-x)*(s-y)-(v-y)*(r-x))/length;
+    if(g==='1'&&Math.hypot(x-270,y-196)<150){assert.ok(bend<1e-6);star++}
+    if(g==='9'&&length<100){assert.ok(bend>0&&bend<25);blue++}
+  }
+  assert.equal(star,9);
+  assert.equal(blue,18);
+});
+
+test('arrowhead sizes scale independently of placement',()=>{
+  const a=C.create('C3rtD3'),d=D.forGroup(a);
+  for(const atTip of [false,true]){
+    const sizes=['Small','Medium','Large'].map(headSize=>{
+      const svg=d.cayley({gens:a.gens,layout:'auto',notation:a.defaultNotation,atTip,headSize});
+      return Number(svg.match(/rotate\([^)]+\) scale\(([^)]+)\) translate/)[1]);
+    });
+    assert.deepEqual(sizes,[12,16,20]);
+  }
+});

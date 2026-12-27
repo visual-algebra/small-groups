@@ -840,7 +840,11 @@
         const change=pair&&!A.same(pair,s.gens);
         const note=change?'Also selects '+m('⟨'+pair.map(W).join(', ')+'⟩'):hint;
         return choice('layout-'+id,title,s.layout===id,note);
-      }).join('');
+      }).join('')+'<h3>Arrowheads</h3>'+options([
+        ['arrowheads-tip','At tip',Diagrams.atTip,'Default'],
+        ['arrowheads-midpoint','Midpoint',!Diagrams.atTip]
+      ])+'<h3>Arrowhead size</h3>'+options(Object.keys(Diagrams.headSizes).map(size=>
+        ['headsize-'+size,size,Diagrams.headSize===size,size==='Medium'?'Default':'']));
     }
     if(key.startsWith('panel')){
       const slot=Number(key.slice(5));
@@ -1423,6 +1427,8 @@
       s.sort=!clear&&hasTable()?A.opposite:'';
     }
     if(action==='orient'){s.yaw=22;s.pitch=16}
+    if(action==='headsize')Diagrams.setHeadSize(v);
+    if(action==='arrowheads')Diagrams.setArrowheads(v);
     if(action==='layout'){
       const [,,pair]=layoutChoices().find(([key])=>key===v);
       if(pair&&(!A.same(pair,s.gens)||v==='spokes'&&pair[0]!==s.gens[0])){
@@ -1786,7 +1792,7 @@
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${title}<small>${desc}</small></span>${icon('arrow')}</a>`;
     const samples=starters.map(([key,title,desc])=>{
       const a=groupFor(key);
-      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,previewHeadSize:39})
+      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,previewHeadSize:29})
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');

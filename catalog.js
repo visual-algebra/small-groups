@@ -93,7 +93,9 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const check=(name,text,on)=>`<label><input type="checkbox" name="${name}" ${on?'checked':''}>${text}</label>`;
     const orderSelect=`<label>Sort by <select name="sort"><option value="order">Order</option><option value="family" ${family?'selected':''}>Family</option></select></label>`;
     const scale=`<label>Size <select name="size">${sizes.map(s=>`<option ${s===size?'selected':''}>${s}</option>`).join('')}</select></label>`;
-    const options=`${!filtered?orderSelect:''}${!products?scale:''}${check('hide','Hide labels',hide)}
+    const arrows=`<label>Arrowheads <select name="arrowheads"><option value="tip">At tip</option><option value="midpoint" ${Diagrams.atTip?'':'selected'}>Midpoint</option></select></label>
+      <label>Arrowhead size <select name="headsize">${Object.keys(Diagrams.headSizes).map(size=>`<option ${Diagrams.headSize===size?'selected':''}>${size}</option>`).join('')}</select></label>`;
+    const options=`${v==='graph'||products?arrows:''}${!filtered?orderSelect:''}${!products?scale:''}${check('hide','Hide labels',hide)}
       ${canAlternate?check('alt','Show alternate layouts',alternate):''}
       ${semi?check('include','Include direct products',include):''}`;
     document.title=views[v]+' · Visual Catalog · Small group explorer';
@@ -150,7 +152,9 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const input=e.target;
       if(input===jump){reveal(input.value);input.value='';return}
       const params=new URLSearchParams(p);
-      if(input.type==='checkbox'&&!input.checked)params.delete(input.name);
+      if(input.name==='arrowheads')Diagrams.setArrowheads(input.value);
+      else if(input.name==='headsize')Diagrams.setHeadSize(input.value);
+      else if(input.type==='checkbox'&&!input.checked)params.delete(input.name);
       else params.set(input.name,input.type==='checkbox'?'1':input.value);
       change(params);
     });

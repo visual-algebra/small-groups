@@ -202,41 +202,53 @@ function diagramsFor(A) {
   const frame = (body, description, cls='',viewBox='65 0 410 392') => `<svg class="figure ${cls}" viewBox="${viewBox}" role="group" aria-label="${description}">${body}</svg>`;
   const path = (d,color,width=3.1) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
   // Quadratic curves, trimmed at the target circle. Draw the tip in the tangent direction.
-  function edge(a,b,color,bend=0,arrow=false,radius=24,along=.5) {
+  // Use the same silhouette and tangent for arcs, chords and curved edges.
+  function head(point,angle,color,length,tip){
+    const offset=tip?-1:-.5;
+    return `<path transform="translate(${point}) rotate(${angle*180/Math.PI}) scale(${length}) translate(${offset},0)" fill="${color}" d="M1 0 0 -.36 .25 0 0 .36Z"/>`;
+  }
+  function edge(a,b,color,bend=0,arrow=false,radius=24,along=.5,length=18,tip=Diagrams.atTip,offset=0) {
     const dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
     if(!len)return '';
     const c=[a[0]+along*dx-dy*bend/len,a[1]+along*dy+dx*bend/len];
-    if (!arrow) return path(`M${a} Q${c} ${b}`,color);
-    const at = t => a.map((v,i) => (1-t)**2*v+2*t*(1-t)*c[i]+t*t*b[i]);
-    let lo = 0, hi = 1;
-    for (let i=0;i<15;i++) {
-      const t=(lo+hi)/2, p=at(t);
-      if (Math.hypot(b[0]-p[0],b[1]-p[1]) > radius+1.5) lo=t;
-      else hi=t;
+    const full=path(`M${a} Q${c} ${b}`,color);
+    if(!arrow)return full;
+    const at=t=>a.map((v,i)=>(1-t)**2*v+2*t*(1-t)*c[i]+t*t*b[i]);
+    // Locate the visible endpoints at the vertex outlines.
+    function boundary(point,start){
+      let lo=0,hi=1;
+      for(let i=0;i<15;i++){
+        const t=(lo+hi)/2,p=at(t);
+        if((Math.hypot(point[0]-p[0],point[1]-p[1])<radius+1.5)===start)lo=t;
+        else hi=t;
+      }
+      return (lo+hi)/2;
     }
-    const tip=at(lo), q=a.map((v,i) => v+lo*(c[i]-v));
-    const angle=Math.atan2(tip[1]-q[1],tip[0]-q[0])*180/Math.PI;
-    const scale=Math.min(1,Math.max(.68,(len-2*radius)/45));
-    return path(`M${a} Q${q} ${tip}`,color)+
-      `<path transform="translate(${tip}) rotate(${angle}) scale(${scale})" fill="${color}" d="M1 0 -15 -5.7 -11 0 -15 5.7Z"/>`;
+    const end=boundary(b,false),start=along===.5?1-end:boundary(a,true);
+    let t=tip?end:.5+offset;
+    // Asymmetric bends move the halfway point along the visible curve.
+    if(!tip&&along!==.5){
+      const samples=Array.from({length:17},(_,i)=>at(start+(end-start)*i/16));
+      const distances=[0];
+      samples.slice(1).forEach(([x,y],i)=>distances.push(distances[i]+Math.hypot(x-samples[i][0],y-samples[i][1])));
+      const half=distances[16]/2,i=distances.findIndex(d=>d>=half);
+      if(i>0)t=start+(end-start)*(i-1+(half-distances[i-1])/(distances[i]-distances[i-1]))/16;
+    }
+    const point=at(t),q=a.map((v,i)=>v+t*(c[i]-v));
+    const angle=Math.atan2(point[1]-q[1],point[0]-q[0]);
+    const available=(end-start)*Math.hypot(dx,dy,bend);
+    return (tip?path(`M${a} Q${q} ${point}`,color):full)+head(point,angle,color,Math.min(length,Math.max(7,available*.85)),tip);
   }
-  function arc(a,b,color,radius=23,headSize=0) {
+  function arc(a,b,color,radius=23,length=18,tip=Diagrams.atTip) {
     const R=Math.hypot(a[0]-270,a[1]-196);
     const angle=p=>Math.atan2(p[1]-196,p[0]-270);
     const sign=Math.sign(Math.sin(angle(b)-angle(a)));
-    if(headSize){
-      // Center the head on the arc, clear of both vertex outlines.
-      const delta=2*Math.asin(Math.min(1,Math.hypot(b[0]-a[0],b[1]-a[1])/(2*R)));
-      const length=Math.min(headSize,Math.max(10,(R*delta-2*radius)*.86));
-      const mid=angle(a)+sign*delta/2;
-      const x=270+R*Math.cos(mid),y=196+R*Math.sin(mid);
-      return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${b}`,color)+
-        `<path fill="${color}" transform="translate(${x} ${y}) rotate(${mid*180/Math.PI+sign*90}) scale(${length})" d="M.55 0 -.45 -.47 -.25 0 -.45 .47Z"/>`;
-    }
-    const t=angle(b)-sign*2*Math.asin((radius+2)/(2*R));
-    const tip=[270+R*Math.cos(t),196+R*Math.sin(t)];
-    return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${tip}`,color)+
-      `<path fill="${color}" transform="translate(${tip}) rotate(${t*180/Math.PI+sign*(90-320/R)})" d="M1 0 -16 -5.7 -12 0 -16 5.7Z"/>`;
+    if(!length)return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${b}`,color);
+    const delta=2*Math.asin(Math.min(1,Math.hypot(b[0]-a[0],b[1]-a[1])/(2*R)));
+    const t=tip?angle(b)-sign*2*Math.asin(Math.min(1,(radius+1.5)/(2*R))):angle(a)+sign*delta/2;
+    const point=[270+R*Math.cos(t),196+R*Math.sin(t)];
+    return path(`M${a} A${R} ${R} 0 0 ${+(sign>0)} ${tip?point:b}`,color)+
+      head(point,t+sign*Math.PI/2,color,Math.min(length,Math.max(7,(R*delta-2*radius-3)*.85)),tip);
   }
   function appearance(s,h) {
     const chosen = h?.members;
@@ -357,7 +369,7 @@ function diagramsFor(A) {
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth}=s.layout==='product'?productGrid(s.factors):layout(s);
+    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings}=s.layout==='product'?productGrid(s.factors):layout(s);
     const look=appearance(s,h),cs=palette(s.gens).slice();
     if(s.factors){
       const ink=[['#1855c7','#3885e6','#173679','#007ca4'],['#d52e2b','#a31c53','#f06238']];
@@ -367,6 +379,14 @@ function diagramsFor(A) {
     const gens = failure ? [...new Set([...s.gens, failure.g])] : s.gens;
     const bounds=s.factors&&!grid?pts.slice():null;
     let lines='',gridPad=disc(s)+12,sidePad=gridPad;
+    const span=Math.max(...[0,1].map(i=>{
+      const axis=pts.map(p=>p[i]);
+      return Math.max(...axis)-Math.min(...axis);
+    }));
+    // Match the order-18 plane diagrams, with a lower cap for dense graphs.
+    const base=s.previewHeadSize||Math.max(16,Math.min(size>=24?19:24,(span+2*disc(s))*.04));
+    const headSize=base*Diagrams.headSizes[s.headSize||Diagrams.headSize];
+    const atTip=s.atTip??Diagrams.atTip;
     const standard=octagons&&A.same(gens,A.gens);
     for (const g of standard?[...gens].reverse():gens) for (const x of elements) {
       const y=A.step(x,g), arrow=A.order(g)>2;
@@ -468,8 +488,35 @@ function diagramsFor(A) {
       const around = circle&&!depth&&s.layout!=='prism' || layers&&primary&&width>2 || spokes&&g===n ||
         (quarters ? g===n||g===1.5*n : (rings||dicRings) && (g===1||g===n-1));
       const radius=disc(s);
-      const line = around && !reverse ? arc(a,b,cs[g],radius,s.previewHeadSize||(s.thumbnail?22:0)) : edge(a,b,cs[g],bend,arrow,radius,along);
-      if(s.factors&&!grid&&!around&&bend){
+      // Keep each local c-cycle triangular even when two of its corners
+      // happen to be equidistant from the center of the entire drawing.
+      const triangle=triangles&&x%9===y%9;
+      if(triangle&&!reverse)bend=0;
+      // Use a chord if the shorter rim arc passes through another vertex.
+      const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+      const ring=p=>Math.hypot(p[0]-270,p[1]-196);
+      const chord=distance(a,b);
+      // The alternating involutions on the Pauli rim are undirected arcs.
+      const pauliRim=A.geometry==='pauli'&&!grid&&!single&&Math.abs(ring(a)-197)<.1&&
+        Math.abs(ring(b)-197)<.1&&chord<ring(a);
+      const onRim=(pauliRim||around)&&!reverse&&!triangle&&!pts.some(p=>p!==a&&p!==b&&
+        Math.abs(ring(p)-ring(a))<.1&&distance(p,a)<chord-.1&&distance(p,b)<chord-.1);
+      let offset=0;
+      if(modularRings&&!reverse){
+        const step=Math.round(Math.acos(Math.cos(angle(b)-angle(a)))*9/(2*Math.PI));
+        if(Math.abs(ring(a)-ring(b))<.1){
+          if(step===2||step===4)bend=0;
+          // Keep midpoint heads clear of radial crossings and the star center.
+          if(step===2)offset=Math.min(.13,headSize*1.15/chord);
+          if(step===4)offset=.17;
+        }else if(step===0&&chord<100){
+          // The two short blue steps bow away from the long return arc.
+          bend=20;
+        }
+      }
+      const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
+        edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
+      if(s.factors&&!grid&&!onRim&&bend){
         // Include the coordinate extrema of re-routed edges in the SVG.
         const dx=b[0]-a[0],dy=b[1]-a[1],scale=bend/Math.hypot(dx,dy);
         const c=[a[0]+along*dx-dy*scale,a[1]+along*dy+dx*scale];
@@ -1145,4 +1192,21 @@ function diagramsFor(A) {
 }
 const Diagrams=diagramsFor(Algebra);
 Diagrams.forGroup=diagramsFor;
+Diagrams.headSizes={Small:.75,Medium:1,Large:1.25};
+Diagrams.atTip=true;
+Diagrams.headSize='Medium';
+Diagrams.setArrowheads=value=>{
+  Diagrams.atTip=value!=='midpoint';
+  try{window.localStorage.setItem('small-groups.arrowheads',value)}catch{}
+};
+Diagrams.setHeadSize=value=>{
+  if(!Object.hasOwn(Diagrams.headSizes,value))return;
+  Diagrams.headSize=value;
+  try{window.localStorage.setItem('small-groups.headSize',value)}catch{}
+};
+try{
+  Diagrams.atTip=window.localStorage.getItem('small-groups.arrowheads')!=='midpoint';
+  const saved=window.localStorage.getItem('small-groups.headSize');
+  if(Object.hasOwn(Diagrams.headSizes,saved))Diagrams.headSize=saved;
+}catch{}
 if (typeof module !== 'undefined') module.exports = Diagrams;
