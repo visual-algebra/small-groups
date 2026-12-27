@@ -6,7 +6,7 @@ const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
   C8dotC4:[18,12,14,64],
-  GL23:[55,5,8,48],C7rtC6:[26,5,7,42],Q8rtC9:[21,7,21,72],
+  GL23:[55,5,8,48],C7rtC6:[26,5,7,42],Q8rtC9:[21,7,21,72],V4rtC9:[15,5,12,72],
   A5:[59,2,5,120],
   S5:[156,3,7,120],A5xC2:[164,4,10,120],
   '2I':[76,3,9,120],
@@ -482,6 +482,29 @@ test('Chapter 4 centers the three maximal subgroups and involutions around the K
   sites(4).forEach((x,i)=>assert.ok(Math.abs(x-middle-unit*expected[i])<1e-6));
 });
 
+test('C₄² and C₄ ⋊ C₄ place corresponding generators at the same sites',()=>{
+  const direct=latticeSites('C4xC4'),semi=latticeSites('C4rtC4');
+  for(const h of direct.a.subgroups){
+    const partner=semi.a.byId[h.id==='h10'?'center':h.id];
+    assert.deepEqual(direct.site(h),semi.site(partner),h.id);
+  }
+  assert.equal(direct.a.byId.h13.over.length,3);
+  assert.equal(semi.a.byId.h13.over.length,1);
+});
+
+test('Q₁₆ above its center is a scaled D₄ lattice with a vertical stem',()=>{
+  const {a,displacement}=latticeSites('Q16'),d=Algebra.dihedral(4);
+  const columns=D.forGroup(d).lattice({index:true,order:true},null,true);
+  const step=displacement(a.byId.G,a.byId.rot)[1];
+  for(const h of a.subgroups.filter(k=>k.id!=='e')){
+    const image=d.generated(h.gens.map(x=>x%4+(x>=8?4:0)));
+    const [dx,dy]=displacement(a.byId.G,h);
+    assert.equal(dx/step,(columns[image.id]-columns.G)/99);
+    assert.equal(dy/step,Math.log2(image.index));
+  }
+  assert.deepEqual(displacement(a.center,a.byId.e),[0,step]);
+});
+
 test('matching product lattices keep the end covers and reflection pairs vertical',()=>{
   for(const key of ['C6xC2','C10xC2','C12xC2','C14xC2']){
     const a=C.create(key),{xs}=geometry(a).lattice(false);
@@ -772,6 +795,27 @@ test('C7 ⋊ C6 uses the moderate curves and inward blue inverse generator',()=>
     }
     assert.equal(returns,7);
     assert.equal(circles,14);
+  }
+});
+
+test('Projecting Q8 ⋊ C9 by ±1 preserves the surviving lattice sites in V4 ⋊ C9',()=>{
+  const g=C.create('Q8rtC9'),q=C.create('V4rtC9');
+  const project=x=>4*Math.floor(x/8)+[0,1,0,1,2,3,2,3][x%8];
+  assert.deepEqual(g.elements.filter(x=>!project(x)),[0,2]);
+  for(const x of g.elements)for(const y of g.elements)
+    assert.equal(project(g.mul(x,y)),q.mul(project(x),project(y)));
+  assert.equal(q.quotient(q.center).type,'A_4');
+  const sites=a=>{
+    const {xs,ys}=geometry(a).lattice(false);
+    const sizes=[...new Set(a.subgroups.map(h=>h.members.length))];
+    return h=>[xs[h.id]-xs.G,ys[sizes.indexOf(h.members.length)]-ys[0]];
+  };
+  const before=sites(g),after=sites(q);
+  const surviving=g.subgroups.filter(h=>h.members.includes(2));
+  assert.equal(surviving.length,q.subgroups.length);
+  for(const h of surviving){
+    const image=q.generated(h.gens.map(project));
+    before(h).forEach((v,i)=>assert.ok(Math.abs(v-after(image)[i])<1e-6,h.id));
   }
 });
 

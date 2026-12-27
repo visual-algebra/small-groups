@@ -24,8 +24,8 @@ const {pathToFileURL}=require('node:url');
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);
       const cards=p.locator('.vc-grid .vc-card');
-      await cards.nth(114).waitFor({state:'attached'});
-      for(let i=0;i<115;i+=8){
+      await cards.nth(115).waitFor({state:'attached'});
+      for(let i=0;i<116;i+=8){
         await cards.nth(i).evaluate(card=>card.scrollIntoView({block:'start'}));
         await cards.nth(i).locator('.lattice').waitFor({state:'attached'});
       }

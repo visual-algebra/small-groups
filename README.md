@@ -2,7 +2,7 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 115 examples covering every isomorphism type through order 31, thirteen groups of order 32, and selected groups of orders 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 116 examples covering every isomorphism type through order 31, thirteen groups of order 32, and selected groups of orders 36, 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
 The home page offers seven starting examples, comparisons, ten family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
@@ -16,7 +16,7 @@ In the group menu, choose **By order** and a listed order, or **By family**. The
 
 [Compare three groups of order 48](index.html#order48). Each of 2O, GL₂(𝔽₃) and S₄ × C₂ has center C₂ and central quotient S₄. Select order 2 to see their 1, 13 and 19 involutions. Switch to cycle graphs, then highlight centers. In the subgroup lattices, select order 24 to compare their index-two subgroups.
 
-Explore [C₇ ⋊ C₆](index.html#C7rtC6) as the affine group on seven points. In [Q₈ ⋊ C₉](index.html#Q8rtC9), conjugation by s cycles i, j and k. The kernel of this action on Q₈ inside C₉ is ⟨s³⟩. The quotient of the whole group by ⟨s³⟩ is SL₂(𝔽₃), while the quotient by its full center is A₄.
+Explore [C₇ ⋊ C₆](index.html#C7rtC6) as the affine group on seven points. In [Q₈ ⋊ C₉](index.html#Q8rtC9), conjugation by s cycles i, j and k. The kernel of this action on Q₈ inside C₉ is ⟨s³⟩. The quotient of the whole group by ⟨s³⟩ is SL₂(𝔽₃), while the quotient by its full center is A₄. Quotient by ⟨−1⟩ instead to see [V₄ ⋊ C₉](index.html#V4rtC9). Its 15 subgroups retain the positions of their preimages.
 
 Open [A₅](index.html#A5) to explore the rotations of an icosahedron or dodecahedron. The Cayley graph uses (12345) and (12)(34) on the edges of a truncated icosahedron. Its 12 pentagons and 20 hexagons make a soccer ball. The 59 subgroups start with isomorphism type labels. Choose **Labels → Generators** for the permutations or switch to **Subgroup diagram** to see the nine conjugacy classes of subgroups.
 

@@ -1004,6 +1004,7 @@
     }
     if(A.key==='C8dotC4')items[0]=['auto','Four cosets of '+m('⟨b⟩'),A.gens];
     if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
+    if(A.key==='V4rtC9')items[0]=['auto','Four cycles of '+m('s'),A.gens];
     if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
     for(const item of Polyhedra.entries.filter(e=>e.group===A.key)){

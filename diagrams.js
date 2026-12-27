@@ -95,7 +95,7 @@ function diagramsFor(A) {
     if(A.shape||['SD8','SA8','SD16','SA16'].includes(A.key))colors[size-1]='#3cac13';
     if(A.gens.length>=4)colors[A.gens[3]]='#D287FF';
     if(A.gens.length===5)colors[A.gens[4]]=orange;
-    if(A.key==='Q8rtC9')Object.assign(colors,{8:red,1:blue});
+    if(A.key==='Q8rtC9'||A.key==='V4rtC9')Object.assign(colors,{[A.gens[1]]:red,1:blue});
     if(A.key==='C7rtC6')colors[A.graphGens[1]]=blue;
     if(A.key==='DQ16')Object.assign(colors,{23:red,16:blue,24:green,8:purple});
     if(A.key==='DQ8')Object.assign(colors,{11:red,8:blue,12:'#3cac13',1:'#b74283',4:'#008e99'});
@@ -586,7 +586,12 @@ function diagramsFor(A) {
         const turn=Math.atan2(Math.sin(angle(b)-angle(a)),Math.cos(angle(b)-angle(a)));
         bend=Math.abs(turn)<.01?0:(Math.abs(turn)<1?39:ring(a)>300?116:48);
       }
-      if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
+      if(quaternionRings&&chord>100){
+        // In the four-ring quotient, bow the longer involution edges
+        // past the arrowheads on the intervening red rings.
+        if(A.key==='V4rtC9'&&g<4)bend=.57*chord;
+        else if(g===1)bend=Math.min(155,chord*.38);
+      }
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
       if(bounds&&onRim)outerRadius=Math.max(outerRadius,ring(a));
@@ -689,7 +694,7 @@ function diagramsFor(A) {
         const delta=tip[0]-270;
         return path(`M${pole} Q${270+delta*.66} ${(pole[1]+196)/2} ${tip}`,color);
       }
-      if(A.key==='Q8rtC9')return path('M'+pts[v]+' L'+pts[u],color);
+      if(A.key==='Q8rtC9'||A.key==='V4rtC9')return path('M'+pts[v]+' L'+pts[u],color);
       return edge(pts[v],pts[u],color,geometry.bend(pts,v,u,disc(s)));
     }).join('')).join('');
     if(mini){
@@ -881,7 +886,7 @@ function diagramsFor(A) {
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
     const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
-    const largerScales=['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','2O','C3rtD3'].includes(A.key);
+    const largerScales=['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3'].includes(A.key);
     const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
       scales?Math.round(Math.min(largerScales?69:48,spacing*.8,Math.max(28,custom.width*.041))):0;
     const titleSize=wideOverview?numberSize:overview?72:size>=120?31:A.key==='A5'&&!diagram?54:Math.min(scales?Math.floor(custom.ys[0]/1.71):0,numberSize);
@@ -908,15 +913,15 @@ function diagramsFor(A) {
     // rows still have to fit between their neighbors and the scales.
     const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
       'C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
-      'D15','C7rtC6','Q8rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
+      'D15','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D3','D5','Dic6',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
     const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','A5','AGL15',
       'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','D7','D14','C7rtC3','SL23'].includes(A.key));
     const rowLimit=largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
-      S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
-      SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
+      S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,V4rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:37,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
     if(fitRow){
@@ -933,9 +938,10 @@ function diagramsFor(A) {
     }
     // The central Klein four group has a short neighbor on its left
     // and a much wider gap on its right. Share space by label width.
-    if(largeLabels&&A.key==='C4rtC4'&&!diagram&&'h8' in slots&&'center' in slots){
+    const kleinId=A.key==='C4xC4'?'h10':A.key==='C4rtC4'?'center':null;
+    if(largeLabels&&kleinId&&!diagram&&'h8' in slots&&kleinId in slots){
       slots.h8=76;
-      slots.center=2*(column(byId.center)-column(byId.h8))-slots.h8-10;
+      slots[kleinId]=2*(column(byId[kleinId])-column(byId.h8))-slots.h8-10;
     }
     const chart=s.chart&&comparisonLayout(s.chart,groups,rows,column,s.types);
     const y = n => chart?chart.y(n):custom?custom.ys[rows.indexOf(n)]:48+rows.indexOf(n)*99;
@@ -1225,6 +1231,7 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,1,1,3,3,3,4,4,4,4,4,4':['abbb','cccc','dddd','efff','gggg','hhhh','ijjj','kkkk','llll'],
       '1,10,15,20,20,24,30':[...Array(5).fill('gggffffeeeed'),'gggffffcbbbd',...Array(4).fill('gggaaaaabbbd')],
       '1,1,12,12,12,12,15,15,20,20':['eeeedddddd','eeeedddddd','eeeecbbbbb','aaaaabbbbb','aaaaabbbbb','aaaaabbbbb',
         'ffffgggggg','ffffgggggg','ffffhiiiii','jjjjjiiiii','jjjjjiiiii','jjjjjiiiii'],

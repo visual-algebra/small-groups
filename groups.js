@@ -75,6 +75,7 @@ const Catalogue=(()=>{
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
+    ['V4rtC9','V_4 ⋊ C_9',36,3,'Semidirect product','Other semidirect products'],
     ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
     ['GL23','GL_2(𝔽_3)',48,29,'General linear group','Other named groups'],
     ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
@@ -663,6 +664,27 @@ const Catalogue=(()=>{
       tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
   }
   const productMod=p=>([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%p);
+  function kleinByNine(){
+    // The images of i,j,k modulo ±1 are a,b,c=ab. Conjugation by s
+    // rotates these three elements, while the normal form retains s mod 9.
+    const rotate=(v,t)=>v?(v-1+t)%3+1:0;
+    const mul=(x,y)=>4*((Math.floor(x/4)+Math.floor(y/4))%9)
+      +((x%4)^rotate(y%4,Math.floor(x/4)));
+    // a,b,c fix one coordinate and negate the other two. Multiply the
+    // cyclic permutation matrix by a primitive ninth root for s.
+    const matrix=x=>{
+      const v=x%4,t=Math.floor(x/4);
+      return range(9).map(i=>{
+        const row=Math.floor(i/3);
+        return (i+t)%3===row?root(18,2*t+(v&&v!==row+1?9:0)):'0';
+      });
+    };
+    return {gens:[1,4],alternate:[2,4],geometry:'kleinNine',mul,matrix,root:18,matrixNames:['a','s'],
+      notation:{products:'Klein four-group and s'},word:x=>['','a','b','c'][x%4]+pow('s',Math.floor(x/4))||'1',
+      alias:'C_3.A_4',aut:'C_3 × S_4',outer:'C_6',
+      presentation:'⟨a,b,c,s | a^2 = b^2 = c^2 = s^9 = 1, ab = c, sa = bs, sb = cs⟩',
+      tip:'Quotient Q₈ ⋊ C₉ by ⟨−1⟩. The images a, b, c = ab of i, j, k cycle under conjugation by s. Quotient by the center ⟨s³⟩ to get A₄.'};
+  }
   function quaternionByNine(){
     // Over F₁₉, u = −(1+i+j+k)/2 cycles i,j,k. The scalar 4 has order 9.
     const product=productMod(19),one=[1,0,0,1],i=[0,1,18,0],j=[1,6,6,18],k=product(i,j);
@@ -767,7 +789,7 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():
+      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():key==='V4rtC9'?kleinByNine():
       ['2O','GL23','2I'].includes(key)?matrixCover(key):key==='SL23'?binary():split(key);
     if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){
