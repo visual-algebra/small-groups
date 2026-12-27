@@ -18,7 +18,7 @@ test('catalog rows partition all complements and render the correct factor class
   let direct=0,semi=0;
   for(const a of all){
     const remaining=new Set(a.complements.map(([n,k])=>n.id+':'+k.id));
-    for(const factors of a.decompositions()){
+    for(const factors of D.forGroup(a).productPairs()){
       const [n,k]=factors;
       const name=a.key+' '+n.id+':'+k.id;
       assert.ok(remaining.has(n.id+':'+k.id),name);
@@ -42,6 +42,29 @@ test('catalog rows partition all complements and render the correct factor class
         assert.equal(a.generated(state.gens).id,'G');
         const lattice=d.lattice(state);
         assert.doesNotMatch(lattice,/NaN|Infinity|undefined/,name);
+        const pts=Object.fromEntries([...lattice.matchAll(/data-sub="([^"]+)" class="subnode [^>]*?transform="translate\(([^,]+),([^)]+)\)/g)]
+          .map(([,id,x,y])=>[id,[+x,+y]]));
+        assert.equal(new Set(Object.values(pts).map(String)).size,a.subgroups.length,name);
+        const covers=[...lattice.matchAll(/data-interval="(\w+)"\s+class="cover [^>]*data-bottom="([^"]+)" data-top="([^"]+)"/g)]
+          .map(([,color,u,v])=>[color,u,v]);
+        assert.ok(covers.length>0,name);
+        for(const [color,u,v] of covers){
+          const lo=a.byId[u],hi=a.byId[v];
+          assert.ok(lo.over.includes(v),name);
+          if(a.contains(k.members,hi.members)||a.contains(lo.members,n.members))assert.equal(color,'red',name);
+          else if(a.contains(n.members,hi.members)||k.normal&&a.contains(lo.members,k.members))assert.equal(color,'blue',name);
+          else assert.equal(color,'other',name);
+        }
+        if(k.normal){
+          const opposite=(u,v)=>pts[u].every((z,i)=>Math.abs(z+pts[v][i]-pts.G[i]-pts.e[i])<.01);
+          assert.ok(opposite(n.id,k.id),name);
+          if(a.center.id==='G'){
+            const colored=covers.filter(([color])=>color!=='other');
+            for(const [color,u,v] of colored){
+              assert.ok(colored.some(([c,x,y])=>color===c&&opposite(u,y)&&opposite(v,x)),name+' '+u+'–'+v);
+            }
+          }
+        }
         const dashed=[...lattice.matchAll(/data-members="([^"]+)" class="factor-ring/g)].flatMap(m=>m[1].split(' '));
         assert.deepEqual(dashed.sort(),[...n.conjugates,...k.conjugates].sort(),name);
         for(const layout of ['auto','product']){

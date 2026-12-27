@@ -34,7 +34,7 @@
     document.body.classList.toggle('large-table',size>=16);
     document.title=plain(G)+' · Small group explorer · Visual Algebra';
   }
-  const displayType=e=>e.key==='2I'?'2I ≅ SL_2(𝔽_5)':e.key==='AGL15'?e.type+' ≅ Fr_20':e.key==='SL23'?e.type+' ≅ 2T':e.key==='D3'?'D_3 ≅ S_3':e.type;
+  const displayType=e=>e.key==='2I'?'SL_2(ℤ_5) ≅ 2I':e.key==='AGL15'?e.type+' ≅ Fr_20':e.key==='SL23'?e.type+' ≅ 2T':e.key==='D3'?'D_3 ≅ S_3':e.type;
   const groupName=()=>A.key==='S5'?'Symmetric group · Order 120':A.key==='S4xC2'?'Cube symmetries · Order 48':A.key==='AGL15'?'Affine group of order 20':A.key==='V4'?A.title:A.custom?A.title+(A.key==='SL23'?'':' of order '+size):A.quaternion?'Quaternion group':(A.dic?'Dicyclic':'Dihedral')+' group of order '+size;
   const compareKeys=['C8xC2','D8','SD8','SA8'];
   const cyclicKeys=Catalogue.entries.filter(e=>e.family==='Cyclic').map(e=>e.key);
@@ -46,6 +46,15 @@
     abelian:{title:'Abelian groups',keys:Catalogue.entries.filter(e=>['Cyclic','Abelian'].includes(e.family)).sort((a,b)=>a.size-b.size).map(e=>e.key),
       summary:'Commuting generators and products of cyclic groups.',
       intro:'In an abelian group, xy = yx for every pair of elements. Every finite abelian group is a direct product of cyclic groups. Compare the groups of order 8. Which have elements of order 4?'},
+    simple:{title:'Simple groups',keys:['C2','C3','C5','C7','C11','C13','C17','C19','C23','C29','C31','A5'],
+      summary:'Cyclic groups of prime order and the rotations of an icosahedron.',
+      intro:'A nontrivial group is simple if its only normal subgroups are the identity subgroup and the whole group. Every finite group can be broken down into simple groups by repeatedly taking normal subgroups and quotients. A cyclic group of prime order has just two subgroups. A₅, the smallest nonabelian simple group, has 59. Which two are normal?'},
+    direct:{title:'Direct products',product:'direct',
+      summary:'Two normal factors whose elements commute across factors.',
+      intro:'In a direct product, every element has a unique expression as a product of one element from each factor. Elements from different factors commute. A group can have several such decompositions. For instance, C₆ × C₂ also splits as V₄ × C₃.'},
+    semidirect:{title:'Semidirect products',product:'semidirect',
+      summary:'One factor acts on the other by conjugation.',
+      intro:'In a semidirect product, one factor is normal and the other acts on it by conjugation. This gallery shows groups that admit a nontrivial action. For example, in D₆ a reflection inverts the rotations. D₆ also splits as the direct product D₃ × C₂.'},
     dihedral:{title:'Dihedral groups',keys:Array.from({length:14},(_,i)=>'D'+(i+3)),
       summary:'Rotations and reflections of regular polygons.',
       intro:'The symmetries of a regular n-gon form Dₙ, a group of order 2n. A reflection reverses a rotation under conjugation. Highlight centers to see the difference between even and odd n.'},
@@ -76,7 +85,7 @@
     order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key)},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key)},
     ...families,
-    polyhedra:{title:'Polyhedral Cayley graphs',keys:['A4','S4','A4xC2','S4xC2']},
+    polyhedra:{title:'Polyhedral Cayley graphs',keys:[...new Set(Polyhedra.entries.map(item=>item.group))]},
     compare24:{title:'Two flattened cubes · {S_4} and {A_4 × C_2}',keys:['S4','A4xC2'],steps:[4,13],notation:'words'}
   };
   const canZoom=()=>A.subgroups.length>=15||A.key==='D7';
@@ -185,8 +194,13 @@
   }
   const comparisonViews=[['graph','Cayley graphs'],['cycle','Cycle graphs'],['lattice','Subgroup lattices']];
   const byOrderView=()=>!comparisons[comparisonId].steps||compareView!=='graph';
-  const comparedGroups=()=>quotientGroups|| (comparisonId==='compare20'&&compareView!=='graph'?
-    examples.map(action=>action.example):examples);
+  function comparedGroups(){
+    if(comparisonId==='polyhedra'&&compareView==='graph'){
+      return Polyhedra.entries.map(item=>examples.find(a=>a.key===item.group));
+    }
+    if(comparisonId==='compare20'&&compareView!=='graph')return examples.map(action=>action.example);
+    return quotientGroups||examples;
+  }
   const compareList=()=>'<div class="comparison-list">'+Object.entries(comparisons).map(([id,c])=>
     btn(id,icon('columns',16)+mTitle(c.title),'compare-shortcut',`aria-pressed="${id===comparisonId}"`)).join('')+'</div>';
   const mTitle=title=>title.replace(/\{([^}]+)\}/g,(_,formula)=>m(formula));
@@ -196,8 +210,15 @@
     const diagram=compareView==='diagram',lattice=diagram||compareView==='lattice',groups=comparedGroups();
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
+    const poly=comparisonId==='polyhedra',flat=poly&&compareView==='graph';
+    const family=Object.hasOwn(families,comparisonId);
+    const nativeLattice=lattice&&family;
+    const diagramsTab=['diagram','Subgroup diagrams'];
+    const views=poly?[['solids','Rotate solids'],...comparisonViews]:
+      family?[...comparisonViews,diagramsTab]:comparisonId==='order120'?[diagramsTab,...comparisonViews]:comparisonViews;
     const quaternion=comparisonId==='quaternions';
-    const help=quaternion?(quotientGroups?'The cards now show the rotation groups. Each quotient has half as many elements. Compare 2T, 2O and 2I with A₄, S₄ and A₅.':'Highlight −1 to find the unique element of order two. In the cycle graphs, every maximal cycle contains it.'):
+    const help=flat?'Compare the two truncated cubes. Which triangles reverse direction? Select a vertex to highlight the same element order across all drawings.':
+      poly&&compareView!=='solids'?'Each group appears once here. The same group can have several polyhedral Cayley graphs.':quaternion?(quotientGroups?'The cards now show the rotation groups. Each quotient has half as many elements. Compare 2T, 2O and 2I with A₄, S₄ and A₅.':'Highlight −1 to find the unique element of order two. In the cycle graphs, every maximal cycle contains it.'):
       comparisonId==='order48'?'Each center has order 2 and each central quotient is '+m('S_4')+'. Choose order 2 to compare the involutions, then explore a group and collapse its center.':lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'. Compare the red arrows on the inner ring.':
@@ -214,38 +235,61 @@
       ${fromHome&&(config.intro||comparisonId==='polyhedra')?'<a class="choose compare-back" href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back')}
       <div><h2>${mTitle(config.title)}</h2></div>
       </div>
-      ${config.intro?`<p class="family-intro">${config.intro}</p>`:''}
+      ${config.intro?`<p class="family-intro">${config.intro}${config.product?' <a href="'+linkTo('catalog-'+config.product)+'">See all decompositions in the Visual Catalog</a>':''}</p>`:''}
       <div class="comparison-tools"><div role="group" class="view-picker" aria-label="Compare views">
-        ${(comparisonId==='polyhedra'?[['solids','Rotate solids'],...comparisonViews]:comparisonId==='order120'?[['diagram','Subgroup diagrams'],...comparisonViews]:comparisonViews).map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
+        ${views.map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
       </div>
       ${quaternion?`<div class="view-picker">
         ${!quotientGroups?btn('minusone',lattice?'Highlight ⟨−1⟩':'Highlight −1','view-option',`aria-pressed="${startVertex===2}"`):''}
         ${toggle('rotationquotient','Quotient by {±1}',!!quotientGroups)}</div>`:''}
       <div class="view-picker">${lattice?toggle('comparetypes','Isomorphism types',compareTypes)+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
         compareView==='solids'?'':byOrder?toggle('comparecenter','Highlight centers',compareCenter):rings?'':toggle('abstract',grid?'Relabel the vertices':'Permutations',alternateView)}</div>
-      </div>${compareView==='solids'?'<section class="solids"></section>':`<div class="four-graphs ${lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" data-comparison="${comparisonId}" style="--cards:${groups.length};--chart-height:${chartHeight}px">${groups.map((a,i)=>{
-        const action=examples[i];
+      </div>${compareView==='solids'?'<section class="solids"></section>':`<div class="four-graphs ${nativeLattice?'lattice-cards family-lattices':lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" data-comparison="${comparisonId}" style="--cards:${groups.length};--chart-height:${chartHeight}px">${groups.map((a,i)=>{
+        const solid=flat?Polyhedra.entries[i]:null;
+        const action=flat?a:examples[i];
         const d=diagramsFor(a),notation=!byOrder&&config.notation?(comparisonId==='compare24'&&alternateView?'perm':a.notationFor(config.notation)):
           comparisonId==='dicyclic'?a.notationFor('rs'):a.defaultNotation;
         const state={gens:a.key==='DQ16'?a.alternate:a.graphGens||a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,relabel:grid&&alternateView};
+        if(solid)Object.assign(state,{gens:solid.gens,layout:solid.layout,atTip:false});
         if(lattice){
-          if(a.key==='A4')state.notation='words';
+          if(!nativeLattice&&a.key==='A4')state.notation='words';
           state.subClasses=!diagram&&compareClasses;
-          const individual=config.intro&&!['dicyclic','order120'].includes(comparisonId);
-          const localLevels=individual?[...new Set(a.subgroups.map(h=>h.members.length))]:levels;
-          const height=individual?Math.max(265,48*localLevels.length):comparisonId==='polyhedra'&&a.key==='S4xC2'?chartHeight+120:chartHeight;
-          charts.push(width=>d.lattice(diagram?{...state,diagram:true}:{...state,chart:{width,height,levels:localLevels}}));
+          if(nativeLattice)Object.assign(state,{diagram,index:true,order:true,thumbnail:true,notation:a.defaultNotation});
+          else{
+            // Order comparisons share levels. The polyhedra page keeps
+            // its full-width cube lattice and per-group order scales.
+            const scale=poly?[...new Set(a.subgroups.map(h=>h.members.length))]:levels;
+            const height=poly?Math.max(265,(a.size>=48?62:48)*scale.length):chartHeight;
+            charts.push(width=>d.lattice(diagram?{...state,diagram:true}:{...state,chart:{width,height,levels:scale}}));
+          }
         }
         const sites=comparisonId==='compare24'?d.layout(state).sites:a.elements;
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
         const sourceName=action.key==='SL23'?'2T':action.type;
-        const title=quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
+        const binaryName=comparisonId==='order24'&&a.key==='SL23'?'Binary tetrahedral':
+          comparisonId==='order120'&&a.key==='2I'?'Binary icosahedral':'';
+        const title=binaryName?displayType(a):quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
         const detail=quotientGroups?sourceName+' / ⟨−1⟩':config.intro&&comparisonId!=='dicyclic'?'Order '+a.size:byOrder?(title===a.type?'':a.type):rings?'srs = '+label(a.mul(half,1)-half):
           grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):(leftAction()?'|ba| = ':'|ab| = ')+a.order(a.step(...a.gens));
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
-        return `<article class="sheet" data-example="${action.key}">
-          <div class="example-title"><h3>${m(title)}</h3>${detail?(config.intro&&!quotientGroups&&comparisonId!=='dicyclic'?detail:m(detail)):''}</div>
-          <div class="example-graph">${lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
+        if(solid){
+          const href=Polyhedra.href(solid,linkTo,'graph');
+          return `<article class="sheet" data-example="${a.key}" data-layout="${solid.layout}">
+            <a class="example-title" href="${href}"><h3>${m(a.type)}</h3><span>${solid.name}</span></a>
+            <div class="example-graph">${d.cayley(state)}</div>
+            <div class="example-result" aria-live="polite"></div>
+            <a class="outlink" href="${href}">Explore ${m(a.type)}${icon('arrow',15)}</a>
+          </article>`;
+        }
+        const pairs=config.product?a.decompositions().filter(([,k])=>k.normal===(config.product==='direct')):[];
+        const productLink=pairs.length?`<a class="family-product" href="${linkTo('catalog-'+config.product)}?group=${a.key}">
+          ${m(pairs[0].map(h=>/[×⋊]/.test(h.type)?'('+h.type+')':h.type).join(config.product==='direct'?' × ':' ⋊ '))}
+          ${pairs.length>1?' + '+(pairs.length-1)+' more':''}${icon('arrow',14)}</a>`:'';
+        const count=diagram?a.subgroups.filter(h=>h.rep===h.id).length:a.subgroups.length;
+        const density=nativeLattice?(count>=45?'expansive':count>=20||a.size>=20?'roomy':''):'';
+        return `<article class="sheet ${density}${diagram?' folded':''}" data-example="${action.key}">
+          <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(config.intro&&!quotientGroups&&comparisonId!=='dicyclic'?detail:m(detail)):'')}</div>
+          ${productLink}<div class="example-graph">${nativeLattice?d.lattice(state):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
         </article>`;
@@ -255,9 +299,14 @@
           btn('trace-'+(rings?half:grid?5:0),'Start at '+m(label(rings?half:grid?5:0)),'pick')}
         ${btn('untrace','Clear','quiet')}</div>`}`;
     if(compareView==='solids'){
-      return Polyhedra.mount(comparison.querySelector('.solids'),m,linkTo,entries);
+      return Polyhedra.mount(comparison.querySelector('.solids'),m,linkTo,groups);
     }
-    if(lattice){
+    if(nativeLattice){
+      // Start wide drawings at the center of the lattice.
+      for(const panel of comparison.querySelectorAll('.expansive .example-graph'))
+        panel.scrollLeft=(panel.scrollWidth-panel.clientWidth)/2;
+    }
+    if(lattice&&!nativeLattice){
       const panels=[...comparison.querySelectorAll('.example-graph')];
       function resizeCharts(){
         let changed=false;
@@ -296,8 +345,9 @@
       const [action,x]=button.dataset.do.split('-');
       button.setAttribute('aria-pressed',+x===(action==='multiplier'?multiplier:startVertex));
     }
+    const cards=comparison.querySelectorAll('.four-graphs article');
     for(const [i,a] of comparedGroups().entries()){
-      const card=comparison.querySelector(`[data-example="${examples[i].key}"]`);
+      const card=cards[i];
       const sites=comparisonId==='compare24'?diagramsFor(a).layout({}).sites:a.elements;
       const label=x=>a.word(x,comparisonId==='compare24'&&alternateView?'perm':a.notationFor(notation));
       const source=steps&&startVertex!==null?sites[startVertex]:null;
@@ -319,7 +369,10 @@
         edge.classList.toggle('follow',hit);
         edge.classList.toggle('dim',startVertex!==null&&!hit);
       }
-      card.querySelector('.example-result').innerHTML=!steps?
+      const summary=card.querySelector('.example-result');
+      delete summary.dataset.summary;
+      summary.innerHTML=comparisonId==='polyhedra'&&compareView==='graph'&&startVertex===null&&!centers?
+        Polyhedra.counts(Polyhedra.entries[i],m):!steps?
         (startVertex===null?centers?m('|Z(G)| = '+a.center.members.length):lattice&&compareNormal?a.subgroups.filter(h=>h.normal).length+' normal subgroups':a.subgroups.length+' subgroups':count+(lattice?' subgroup':' element')+(count===1?'':'s')+' of order '+startVertex):
         result!==null?m(productText(label(source),label(multiplier))+' = '+label(result)):
         a.k?m('≅ '+Catalogue.entries.find(e=>e.key===a.target).type):
@@ -329,19 +382,23 @@
   let helpClosed=false;
   exampleNote.querySelector('button').addEventListener('click',()=>{helpClosed=true});
   let fromHome=false;
-  function compare(id,landing=false){
+  const polyTab=tab=>comparisonViews.some(([key])=>key===tab)?tab:'solids';
+  const comparisonLink=(id,tab)=>linkTo(id)+(id==='polyhedra'&&polyTab(tab)!=='solids'?'?tab='+tab:'');
+  function compare(id,landing=false,tab){
     fromHome=landing;
     helpClosed=false;
     showExample();
     comparisonId=id;quotientGroups=null;
     comparison.hidden=!id;
     for(const name of ['intro','workspace','explore','classes'])$(name).hidden=!!id;
-    history.replaceState(null,'',linkTo(id||A.key));
+    history.replaceState(null,'',comparisonLink(id||A.key,tab));
     if(id){
       const config=comparisons[id];
-      examples=id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
+      examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView=id==='polyhedra'?'solids':id==='order120'?'diagram':'graph';compareTypes=!!config.intro||id==='order12'||id==='order48';compareCenter=false;compareNormal=false;compareClasses=false;
+      compareView=id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
+      compareTypes=['simple','order120','order12','order48'].includes(id);
+      compareCenter=false;compareNormal=id==='simple';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
@@ -354,6 +411,15 @@
     }
     window.scrollTo(0,0);
   }
+  function polySource(){
+    const p=new URLSearchParams(location.hash.split('?')[1]);
+    return p.get('from')==='polyhedra'?p:null;
+  }
+  function polyBack(){
+    const source=polySource();
+    if(!source)return '';
+    return `<a class="vc-back" href="${comparisonLink('polyhedra',source.get('tab'))}">← Polyhedral Cayley graphs</a>`;
+  }
   function groupBar(){
     $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
       btn('classes',icon('boxes')+'Conjugacy classes','view-option','aria-pressed="false" aria-controls="classes"')+'</div>'+
@@ -361,7 +427,7 @@
     $('intro').innerHTML=`<div class="identity">
       ${menu('group',m(displayType(A))+'<span>'+groupName()+'</span>','Choose a group example','group-title')}
       <span class="presentation">${presentation()}</span>
-      </div><div class="tools">${catalog.backLink()}${catalog.compareLink(A)}${lmfdb()}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
+      </div><div class="tools">${polyBack()}${catalog.backLink()}${catalog.compareLink(A)}${lmfdb()}${btn('properties',icon('info',17)+'Group properties','primary')}</div>`;
   }
   const legend=(g,cs)=>`<span class="legend"><svg width="25" height="13" viewBox="0 0 25 13" aria-hidden="true" style="color:${cs[g]}">
     <path d="M1 6.5H23" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>${A.order(g)>2?'<path d="M25 6.5 14 2l2 4.5-2 4.5Z" fill="currentColor"/>':''}</svg>${m(W(g))}</span>`;
@@ -445,6 +511,7 @@
     if(panelKind(view)==='subgroups'&&s.latticeLayout!==defaults.latticeLayout)params.set('latticeLayout',s.latticeLayout);
     if(view==='graph'){
       if(s.layout!=='auto')params.set('layout',s.layout);
+      if(s.atTip!==undefined)params.set('atTip',+s.atTip);
       if(s.gens.join()!==defaults.gens.join())params.set('gens',s.gens.join());
     }
     if(H()){params.set('sub',s.selected);params.set('mode',s.mode)}
@@ -470,6 +537,8 @@
     const layout=A.key==='SL23'&&p.get('layout')==='hexagons'?'auto':p.get('layout');
     if(layoutChoices().some(([id,,pair])=>id===layout&&(!pair||A.same(pair,s.gens)))||
       layout==='factor'&&bases.some(b=>A.same(b.gens,s.gens)))s.layout=layout;
+    if(view==='graph'&&(p.get('from')==='polyhedra'||s.layout.startsWith('polyhedral')))s.atTip=false;
+    if(p.has('atTip'))s.atTip=p.get('atTip')==='1';
     const h=A.subgroups.find(k=>k.id===p.get('sub'));
     if(h){
       s.selected=h.id;
@@ -477,7 +546,7 @@
     }
     if(s.mode!=='quotient')s.collapsed=false;
     if(!detached){
-      const pair=A.decompositions().find(([n,k])=>n.id===p.get('normalFactor')&&k.id===p.get('complement'));
+      const pair=A.complements.find(([n,k])=>n.id===p.get('normalFactor')&&k.id===p.get('complement'));
       if(pair){
         s.selected=pair[0].id;s.complement=pair[1].id;s.mode='product';
         s.gens=pair.flatMap(h=>h.gens);
@@ -751,7 +820,7 @@
     right.innerHTML=!subgroups?extraPanel('right',hosts.right)+'<span id="counts" hidden></span>':
       tabs('right')+toolbar('right',hosts.right)+generatorKey+`<div class="viewport">${D.lattice(s,h)}</div>
       <div class="caption lattice-foot">
-        <span id="counts">${counts()}</span>
+        <span id="counts" aria-live="polite">${counts()}</span>
         <div class="subgroup-switches">${toggle('normal','Normal subgroups',s.normal)}
         ${A.subgroups.length>=98&&h&&h.id!=='G'&&h.id!=='e'?toggle('focus','Focus on subgroup',s.focus):s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div></div>`;
     scaleObserver.disconnect();
@@ -857,9 +926,14 @@
     if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
     if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
+    for(const item of Polyhedra.entries.filter(e=>e.group===A.key)){
+      items[0][2]??=A.gens;
+      if(item.layout==='auto')items[0]=['auto',item.name+' · Default',item.gens];
+      else if(item.layout.startsWith('polyhedral'))items.push([item.layout,item.name,item.gens]);
+    }
     if(A.key==='A5')items[0]=['auto','Truncated icosahedron · Soccer ball',A.gens];
     if(A.key==='S4xC2'){
-      items[0]=['auto','Octagonal face · Six rings',A.gens];
+      items[0]=['auto','Truncated cuboctahedron · Octagonal face · Six rings',A.gens];
       items.push(['hexFace','Hexagonal face',A.gens],['squareFace','Square face',A.gens],
         ['solid','3D truncated cuboctahedron',A.gens,'Drag to rotate'],
         ['prism','Truncated cube prism',A.alternate,'Two copies of '+m('S_4')]);
@@ -894,13 +968,14 @@
   }
   function popupBody(key) {
     if(key==='layout'){
+      const atTip=s.atTip??Diagrams.atTip;
       return '<h3>Cayley graph layout</h3>'+distinctLayouts(D,s,layoutChoices()).map(([id,title,pair,hint])=>{
         const change=pair&&!A.same(pair,s.gens);
         const note=change?'Also selects '+m('⟨'+pair.map(W).join(', ')+'⟩'):hint;
         return choice('layout-'+id,title,s.layout===id,note);
       }).join('')+'<h3>Arrowheads</h3>'+options([
-        ['arrowheads-tip','At tip',Diagrams.atTip,'Default'],
-        ['arrowheads-midpoint','Midpoint',!Diagrams.atTip]
+        ['arrowheads-tip','At tip',atTip,s.atTip===undefined?'Default':''],
+        ['arrowheads-midpoint','Midpoint',!atTip,s.atTip===undefined?'':'Default']
       ])+'<h3>Arrowhead size</h3>'+options(Object.keys(Diagrams.headSizes).map(size=>
         ['headsize-'+size,size,Diagrams.headSize===size,size==='Medium'?'Default':'']));
     }
@@ -1040,7 +1115,7 @@
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='2I'?'SL_2(𝔽_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -1297,7 +1372,8 @@
           drawComparison();
         }
         document.querySelector('.app-home').href=$('home-link').href=linkTo('home');
-        history.replaceState(null,'',linkTo(comparisonId||A.key));
+        const source=polySource();
+        history.replaceState(null,'',comparisonId?comparisonLink(comparisonId,compareView):linkTo(A.key)+(source?'?'+source:''));
         $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
       }
       if(keyboard)findAction('menu-convention').focus({preventScroll:true});
@@ -1322,8 +1398,9 @@
       else if(action==='comparenormal')compareNormal=!compareNormal;
       else if(action==='comparetypes')compareTypes=!compareTypes;
       else{
-        if(((compareView==='lattice')!==(v==='lattice')||comparisons[comparisonId].steps)&&!(comparisonId==='quaternions'&&!quotientGroups&&startVertex===2))startVertex=null;
+        if((['lattice','diagram'].includes(compareView)!==['lattice','diagram'].includes(v)||comparisons[comparisonId].steps)&&!(comparisonId==='quaternions'&&!quotientGroups&&startVertex===2))startVertex=null;
         compareView=v;
+        if(comparisonId==='polyhedra')history.replaceState(null,'',comparisonLink(comparisonId,v));
       }
       drawComparison();findAction(id).focus({preventScroll:true});return;
     }
@@ -1493,10 +1570,13 @@
     }
     if(action==='orient'){s.yaw=22;s.pitch=16}
     if(action==='headsize')Diagrams.setHeadSize(v);
-    if(action==='arrowheads')Diagrams.setArrowheads(v);
+    if(action==='arrowheads'){
+      if(s.atTip!==undefined)s.atTip=v==='tip';
+      else Diagrams.setArrowheads(v);
+    }
     if(action==='layout'){
       const [,,pair]=layoutChoices().find(([key])=>key===v);
-      if(pair&&(!A.same(pair,s.gens)||v==='spokes'&&pair[0]!==s.gens[0])){
+      if(pair&&pair.join()!==s.gens.join()){
         s.gens=[...pair];
         if(s.mode!=='quotient')select(null);
         s.sort='';
@@ -1504,6 +1584,7 @@
       if(v==='spokes')s.notation='exam';
       else if(s.layout==='spokes'&&s.notation==='exam')s.notation=A.defaultNotation;
       s.layout=v;
+      s.atTip=Polyhedra.entries.some(e=>e.group===A.key&&e.layout===v)?false:undefined;
     }
     if(action==='basis'){
       s.gens=[...bases[+v].gens];s.layout=+v?'factor':'auto';
@@ -1511,7 +1592,8 @@
       s.sort='';
     }
     if(action==='toggle'||id==='clear-gens'||action==='gens'){
-      if(['factor','polygon','alignA','alignB','matrix','hexagons','spokes','nauru','permutahedron','rhombi','pentagons','prism','solid','hexFace','squareFace'].includes(s.layout))s.layout='auto';
+      delete s.atTip;
+      if(s.layout.startsWith('polyhedral')||['factor','polygon','alignA','alignB','matrix','hexagons','spokes','nauru','permutahedron','rhombi','pentagons','prism','solid','hexFace','squareFace'].includes(s.layout))s.layout='auto';
       const g=+v;
       if(id==='clear-gens')s.gens=[];
       else if(action==='gens'){
@@ -1697,6 +1779,8 @@
     $('counts').innerHTML=counts();
     highlightBox(markedBox());
     const scroller=$('right').querySelector('.lattice-zoom');
+    // The class key can wrap and change the height available to the lattice.
+    if(!scroller)alignScales();
     if(scroller&&cyclic.length){
       const node=scroller.querySelector('.class-cyclic');
       if(node){
@@ -1759,8 +1843,34 @@
       line.classList.toggle('incident',!!h&&[line.dataset.top,line.dataset.bottom].includes(id));
     }
   }
+  // Compute only the quotients the reader inspects. The same subgroup
+  // objects survive notation changes, so cache the type before formatting.
+  const quotientTypes=new WeakMap();
+  function quotientHint(group,h,highlighted,format){
+    if(!quotientTypes.has(h))quotientTypes.set(h,group.quotient(h).type);
+    const type=format(quotientTypes.get(h));
+    return (highlighted?'':'Normal · ')+m('G/N ≅ '+type);
+  }
+  function comparisonHover(e){
+    const node=e.target.closest('[data-normal-id]');
+    if(!node||e.relatedTarget instanceof Node&&node.contains(e.relatedTarget))return;
+    const card=node.closest('[data-example]');
+    const result=card.querySelector('.example-result');
+    if(e.type==='pointerout'||e.type==='focusout'){
+      if(result.dataset.summary!==undefined){
+        result.innerHTML=result.dataset.summary;
+        delete result.dataset.summary;
+      }
+      return;
+    }
+    const i=examples.findIndex(a=>a.key===card.dataset.example);
+    const group=comparedGroups()[i],d=diagramsFor(group);
+    const h=group.byId[node.dataset.normalId];
+    result.dataset.summary??=result.innerHTML;
+    result.innerHTML=quotientHint(group,h,compareNormal,type=>d.typeLabel(type,{notation:group.defaultNotation}));
+  }
   function hover(e){
-    if(!comparison.hidden)return;
+    if(comparison.contains(e.target))return comparisonHover(e);
     const item=e.target.closest('[data-v],.subnode,[data-cell],[data-box],[data-coset]');
     if(!item)return;
     if(item.matches('[data-box],[data-coset]'))return highlightBox(item);
@@ -1775,7 +1885,8 @@
       document.querySelectorAll('[data-v],[data-product]').forEach(el=>{
         if(h.members.includes(Number(el.dataset.v??el.dataset.product)))el.classList.add('preview');
       });
-      $('counts').innerHTML=(h===A.center?'Center '+m('Z(G)')+' = ':'')+m(N(h))+' = '+setsText(h.members);
+      const info=h.normal?quotientHint(A,h,s.normal,T)+' · ':'';
+      $('counts').innerHTML=info+(h===A.center?'Center '+m('Z(G)')+' = ':'')+m(N(h))+' = '+setsText(h.members);
     }else{
       const node=document.querySelector(`[data-sub="${h.id}"]`) || h.conjugates.map(id=>document.querySelector(`[data-sub="${id}"]`)).find(Boolean);
       node?.classList.add('preview');
@@ -1785,7 +1896,7 @@
     }
   }
   function unhover(e) {
-    if(!comparison.hidden)return;
+    if(comparison.contains(e.target))return comparisonHover(e);
     const item=e.target.closest('[data-v],.subnode,[data-cell],[data-box],[data-coset]');
     if(!item || (e.relatedTarget instanceof Node && item.contains(e.relatedTarget)))return;
     document.querySelectorAll('.preview,.operand,.product').forEach(x=>x.classList.remove('preview','operand','product'));
@@ -1832,7 +1943,7 @@
     }
     $('group-list').innerHTML=(orderMode?[...groups.keys()]:families).map(category=>{
       const title=orderMode?'Order '+category:category==='Cyclic'?'Cyclic groups':category==='Abelian'?'Other abelian groups':category;
-      const links=groups.get(category).map(e=>`<a href="${linkTo(e.key)}" data-example="${e.key}" title="${e.title} · Order ${e.size}">${m(displayType(e))}${e.key==='S4xC2'?' · Cube':e.key==='2O'?' · Binary octahedral':e.key==='2I'?' · Binary icosahedral':''}${orderMode||category==='Cyclic'?'':'<small><span class="sr-only">Order </span>'+e.size+'</small>'}</a>`).join('');
+      const links=groups.get(category).map(e=>`<a href="${linkTo(e.key)}" data-example="${e.key}" title="${e.title} · Order ${e.size}">${m(displayType(e))}${e.key==='S4xC2'?' · <span class="math">Aut(cube)</span>':e.key==='SL23'?' · Binary tetrahedral':e.key==='2O'?' · Binary octahedral':e.key==='2I'?' · Binary icosahedral':''}${orderMode||category==='Cyclic'?'':'<small><span class="sr-only">Order </span>'+e.size+'</small>'}</a>`).join('');
       return `<div class="directory-row"><h3>${title}</h3><div>${links}</div></div>`;
     }).join('');
     for(const button of directory.querySelectorAll('[data-sort]'))button.setAttribute('aria-pressed',(button.dataset.sort==='order')===orderMode);
@@ -1841,11 +1952,13 @@
     document.title='Small group explorer · Visual Algebra';
     $('tools').replaceChildren();
     const starters=[
-      ['D4','Symmetries of a square','Select a reflection subgroup and compare its left and right cosets.'],
       ['D6','Symmetries of a hexagon','Choose the 12-gon layout to generate the group with two reflections.'],
       ['Q8','The quaternion group','Open Three views and find the element of order two shared by all three cycles.'],
-      ['S4xC2','Full cube symmetries','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?'],
-      ['A4','Rotations of a tetrahedron','Select the normal Klein four-group and collapse its cosets.']
+      ['A4','Rotations of a tetrahedron','Select the normal Klein four-group and collapse its cosets.'],
+      ['DQ8','The Pauli group','Follow X and Y around the outer octagon. Which generator takes you to the inner one?'],
+      ['C7rtC3','A Frobenius group','Follow the red arrows on each ring. How many positions does each step advance?'],
+      ['SL23','Binary tetrahedral group','Collapse the center to see A₄. What happens if you collapse the quaternion subgroup instead?'],
+      ['S4xC2','Full cube symmetries','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?']
     ];
     const featured=[
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
@@ -1859,15 +1972,15 @@
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${title}<small>${desc}</small></span>${icon('arrow')}</a>`;
     const samples=starters.map(([key,title,desc])=>{
       const a=groupFor(key);
-      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,previewHeadSize:29})
+      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,radius:key==='D6'?19:undefined,previewHeadSize:29})
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');
     directory.innerHTML=`${catalog.home()}<div class="starters">
       <section><h2>Start with an example</h2>${samples}</section>
-      <section><h2>Compare groups</h2>${featured.map(([id,desc])=>row(id,mTitle(comparisons[id].title),desc)).join('')}
-      <details><summary>More comparisons</summary>${Object.entries(comparisons).filter(([id])=>!families[id]&&!featured.some(([key])=>id===key)).map(([id,c])=>`<a href="${linkTo(id)}">${mTitle(c.title)}</a>`).join('')}</details></section>
       <section class="family-links"><h2>Families</h2>${Object.entries(families).map(([id,c])=>row(id,c.title,c.summary)).join('')}</section>
+      <section class="compare-links"><h2>Compare groups</h2>${featured.map(([id,desc])=>row(id,mTitle(comparisons[id].title),desc)).join('')}
+      <details><summary>More comparisons</summary>${Object.entries(comparisons).filter(([id])=>!families[id]&&!featured.some(([key])=>id===key)).map(([id,c])=>`<a href="${linkTo(id)}">${mTitle(c.title)}</a>`).join('')}</details></section>
     </div>
     <section><div class="directory-head"><h2>Choose a group</h2><div class="browse-picker" role="group" aria-label="Browse groups">
       <button data-sort="family" class="view-option">By family</button><button data-sort="order" class="view-option">By order</button></div></div>
@@ -1928,7 +2041,7 @@
     const comparing=Object.hasOwn(comparisons,page);
     useGroup(comparing?comparisons[page].keys?.[0]||'C20':entries.some(e=>e.key===page)?page:4);
     s=fresh();
-    if(comparing)compare(page,true);
+    if(comparing)compare(page,true,new URLSearchParams(query).get('tab'));
     if(picked?.hash===location.hash){
       helpClosed=true;
       showExample(picked.title,picked.desc);

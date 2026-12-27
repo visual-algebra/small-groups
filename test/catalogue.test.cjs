@@ -715,7 +715,13 @@ test('A4 thumbnails leave more space for arrows while the explorer retains full 
 test('Chapter 6 composition factors and the central involution of 2I',()=>{
   const g=C.create('2I'),[a,b]=g.gens,z=g.center.gens[0];
   assert.deepEqual(g.center.members,[0,z]);
-  assert.equal(g.word(z),'−1');
+  for(const notation of ['words','reverse']){
+    let x=0;
+    for(let i=0;i<10;i++,x=g.mul(x,a)){
+      assert.equal(g.word(x,notation),i===0?'1':i===1?'a':'a^'+i);
+    }
+    assert.equal(x,0);
+  }
   assert.equal(g.mul(g.mul(a,b),g.mul(a,b)),z);
   assert.equal(g.mul(g.mul(b,b),b),z);
   assert.equal(Array(5).fill(a).reduce(g.mul),z);
@@ -765,5 +771,19 @@ test('C7 ⋊ C6 uses the moderate curves and inward blue inverse generator',()=>
     }
     assert.equal(returns,7);
     assert.equal(circles,14);
+  }
+});
+
+test('Q8 ⋊ C9 follows the Isomorphism Theorems lattice and colors the nine-cycles red',()=>{
+  const group=C.create('Q8rtC9'),{xs,ys}=geometry(group).lattice(false);
+  const sites=[-1.75,-3.5,.7,1.4,2.1,2.8,-2.45,-1.75,-1.05,3.15,2.45,3.85,4.55,-5.25,0,-4.2,-3.5,-2.8,1.75,-1.75,0];
+  const scale=(xs.h18-xs.center)/(1.75*1.1);
+  group.subgroups.forEach((h,i)=>assert.ok(Math.abs(xs[h.id]-xs.center-sites[i]*1.1*scale)<1e-6,h.id));
+  [8.8,6.5,5.8,5,4.3,4,3.5,2.5,2,1,-.5].forEach((y,i)=>assert.ok(Math.abs(ys[i]-ys[0]-(8.8-y)*scale)<1e-6));
+  for(const side of ['left','right']){
+    const a=group.withAction(side),d=D.forGroup(a);
+    const svg=d.cayley({gens:a.gens,layout:'auto',mode:'elements',notation:'quat'});
+    assert.equal((svg.match(/data-gen="8"[^>]*><path d="[^"]+ A[^"]+"[^>]*stroke="#ff0000"/g)||[]).length,72);
+    assert.equal((svg.match(/data-gen="1"[^>]*><path [^>]*stroke="#0000ff"/g)||[]).length,72);
   }
 });

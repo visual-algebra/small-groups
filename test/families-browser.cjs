@@ -1,0 +1,78 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const p=await browser.newPage({viewport:{width:1360,height:910},reducedMotion:'reduce'});
+    p.setDefaultTimeout(20000);
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.stack));
+    const url=process.argv[2]||pathToFileURL('index.html').href;
+    const click=id=>p.locator('[data-do="'+id+'"]:visible').first().click();
+    const dimensions=async selector=>p.locator(selector).evaluateAll(cards=>Object.fromEntries(cards.map(card=>{
+      const svg=card.querySelector('.lattice');
+      const nodes=[...svg.querySelectorAll('.subnode')].map(e=>e.getAttribute('transform'));
+      const edges=[...svg.querySelectorAll('.cover')].map(e=>e.dataset.bottom+'-'+e.dataset.top);
+      return [card.dataset.key||card.dataset.example,[svg.getAttribute('viewBox'),nodes,edges]];
+    })));
+    await p.goto(url);
+    const ids=await p.locator('.family-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
+    assert.equal(ids.length,9);
+    const catalog={};
+    for(const kind of ['diagram','lattice']){
+      await p.goto(url+'#catalog-'+kind);
+      const cards=p.locator('.vc-grid .vc-card');
+      await cards.nth(113).waitFor({state:'attached'});
+      for(let i=0;i<114;i+=8){
+        await cards.nth(i).evaluate(card=>card.scrollIntoView({block:'start'}));
+        await cards.nth(i).locator('.lattice').waitFor({state:'attached'});
+      }
+      await cards.last().locator('.lattice').waitFor({state:'attached'});
+      catalog[kind]=await dimensions('.vc-grid .vc-card');
+    }
+    for(const id of ids){
+      await p.goto(url+'#'+id);
+      await p.locator('.four-graphs .vertex').first().waitFor({state:'attached'});
+      const cards=p.locator('.four-graphs article');
+      const keys=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.example));
+      assert.equal(new Set(keys).size,keys.length,id);
+      const product=id==='direct'||id==='semidirect';
+      if(product){
+        assert.equal(keys.length,id==='direct'?52:51);
+        assert.ok(keys.includes('D6'));
+        assert.equal(await p.locator('.family-product').count(),keys.length);
+        assert.equal(await p.locator('.vc-products,.factor-ring').count(),0);
+        await click('compareview-cycle');
+        assert.equal(await cards.count(),keys.length);
+      }
+      for(const kind of ['lattice','diagram']){
+        await click('compareview-'+kind);
+        const actual=await dimensions('.family-lattices article');
+        for(const key of keys)assert.deepEqual(actual[key],catalog[kind][key],id+' '+key+' '+kind);
+        for(const width of [320,820,1360]){
+          await p.setViewportSize({width,height:910});
+          assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' '+kind+' '+width);
+        }
+        if(id==='dihedral'){
+          const card=p.locator('[data-example="D13"]');
+          assert.ok(await card.evaluate(c=>{
+            const svg=c.querySelector('svg.lattice').getBoundingClientRect();
+            const end=c.querySelector('.outlink').getBoundingClientRect().bottom;
+            return svg.height>340&&c.getBoundingClientRect().bottom-end<20;
+          }));
+        }
+      }
+      await click('trace-1');
+      assert.equal(await p.locator('.subnode.source').count(),keys.length);
+      if(product){
+        await p.locator('[data-example=D6] .family-product').click();
+        await p.waitForSelector('.vc-products .factor-ring');
+        assert.equal(await p.locator('.vc-products .vc-card').count(),id==='direct'?1:3);
+      }
+      console.log(id,keys.length,'groups match both catalog views');
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})();

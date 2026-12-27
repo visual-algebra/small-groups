@@ -4,7 +4,7 @@
 
 An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 114 examples covering every isomorphism type through order 31, twelve groups of order 32, and selected groups of orders 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
-The home page offers five starting examples, comparisons, six family galleries, and a complete catalogue sorted by family or order. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
+The home page offers seven starting examples, comparisons, nine family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 
@@ -12,7 +12,7 @@ In the group menu, choose **By order** and a listed order, or **By family**. The
 
 [Compare three groups of order 120](index.html#order120) opens on the subgroup diagrams. In [2I](index.html#2I), modeled by determinant-one matrices over 𝔽₅, the quotient by the center is A₅. In [A₅ × C₂](index.html#A5xC2), A₅ is also a direct factor. In [S₅](index.html#S5), A₅ is the kernel of the sign map.
 
-[Polyhedral Cayley graphs](index.html#polyhedra) opens a gallery of 20 rotatable examples based on [N. S. Wedd’s list](https://weddslist.com/groups/cayley-plat/index.html). Drag or use the arrow keys. The colored numbers give generator orders. The seven-sided prism and antiprism represent the two infinite series.
+[Polyhedral Cayley graphs](index.html#polyhedra) opens a gallery of 21 rotatable examples based on [N. S. Wedd’s list](https://weddslist.com/groups/cayley-plat/index.html). Drag or use the arrow keys. Select a solid to open its flat layout. The colored dots give generator orders. The seven-sided prism and antiprism represent the two infinite series.
 
 [Compare three groups of order 48](index.html#order48). Each of 2O, GL₂(𝔽₃) and S₄ × C₂ has center C₂ and central quotient S₄. Select order 2 to see their 1, 13 and 19 involutions. Switch to cycle graphs, then highlight centers. In the subgroup lattices, select order 24 to compare their index-two subgroups.
 
@@ -26,7 +26,9 @@ Start on the home page with [Cayley graphs](index.html#catalog-graph), [cycle gr
 
 In **Subgroup lattices** and **Subgroup diagrams**, select **Show alternate layouts** to compare **Staircase** and **Aligned columns** for C₄ × C₂, C₈ × C₂, SA₈, C₁₆ × C₂, SA₁₆, C₉ × C₃ and C₉ ⋊ C₃. In the explorer use **Layout** to switch while keeping your selection. The diagram merges each conjugacy class at the same level and in the same left-to-right order as the lattice. The staircase for C₁₆ × C₂ and SA₁₆ follows Chapter 3, Exercise 3.66.
 
-The [direct products](index.html#catalog-direct) and [semidirect products](index.html#catalog-semidirect) views find decompositions from actual complementary subgroups. Each row shows the same generators on two Cayley graphs and their factors in the subgroup lattice. Choose a panel to enlarge it. In the product layout, blue edges stay in a row and red edges stay in a column. In the lattice, blue traces the subgroups of the normal factor N. Red traces the interval from N up to G, which represents G/N, and marks the chosen complement. Dashed outlines enclose only the conjugacy classes of those two factors.
+The [direct product](index.html#direct) and [semidirect product](index.html#semidirect) families list each eligible group once. The latter includes groups admitting a nontrivial action. Select the factorization on a card to compare its decompositions.
+
+The [direct products](index.html#catalog-direct) and [semidirect products](index.html#catalog-semidirect) views find decompositions from actual complementary subgroups. Each row shows the same generators on two Cayley graphs and their factors in the subgroup lattice. Choose a panel to enlarge it. In the product layout, blue edges stay in a row and red edges stay in a column. In the lattice, blue traces the normal factor N and red traces the complement K. Red also follows the quotient G/N above N. For direct products, blue similarly follows G/K above K. The catalog favors equivalent factor pairs with parallel opposite sides. Dashed outlines enclose only the conjugacy classes of those two factors.
 
 Choose **Compare decompositions** on any group with multiple decompositions. For example, [D₆](index.html#catalog-semidirect?group=D6&include=1) has D₃ × C₂, D₃ ⋊ C₂, C₆ ⋊ C₂ and C₃ ⋊ V₄. Uncheck **Include direct products** to see only nontrivial actions. The catalog identifies pairs carried to each other by a single automorphism of G and ignores the order of direct factors. The existing **Group properties** list uses the finer relation of simultaneous conjugacy.
 
@@ -65,7 +67,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the five groups of order 27](https://visual-algebra.github.io/small-groups/#order27). On **Cycle graphs**, look for two pairs of groups with identical cycle patterns. Try **Highlight centers** to distinguish the members of each pair. On **Subgroup lattices**, choose **Normal subgroups** and compare the subgroups of order nine.
 
-[Compare all 14 groups of order 16](https://visual-algebra.github.io/small-groups/#order16) or [explore the polyhedral Cayley graphs](https://visual-algebra.github.io/small-groups/#polyhedra) of A₄, S₄ and A₄ × C₂.
+[Compare all 14 groups of order 16](https://visual-algebra.github.io/small-groups/#order16) or [explore the polyhedral Cayley graphs](https://visual-algebra.github.io/small-groups/#polyhedra) of 11 groups. The [simple groups](index.html#simple) gallery compares the 11 cyclic groups of prime order in the catalog with A₅.
 
 [Compare all 15 groups of order 24](https://visual-algebra.github.io/small-groups/#order24). Try order 3 in the lattices. Which groups have a unique Sylow 3-subgroup? Compare with the counts of elements of order 3 on the cycle graphs.
 
@@ -256,6 +258,8 @@ node test/browser.cjs
 node test/catalog-browser.cjs
 node test/catalogue-browser.cjs
 node test/comparisons-browser.cjs
+node test/polyhedra-browser.cjs
+node test/families-browser.cjs
 ```
 
-Only the last three commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.
+Only the last six commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.

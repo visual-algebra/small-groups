@@ -308,7 +308,7 @@ function groupGeometry(A,polar){
         affineRings:levels.map(i=>bends[i])};
     }
     if(key==='Q8rtC9'){
-      // Columns are copies of Q₈. The successive red steps are i,j,k.
+      // Columns are copies of Q₈. The successive blue steps are i,j,k.
       const order=[0,1,2,3,4,7,6,5];
       return {pts:elements.map(x=>polar(Math.floor(x/8),9,108+82*order.indexOf(x%8))),quaternionRings:true};
     }
@@ -1092,9 +1092,11 @@ function groupGeometry(A,polar){
       columns[key]=[[0],[-5.6],[-3.8],[-5.6],sites,below(3,-.43),below(2,.43),[0]];
     }
     if(key==='Q8rtC9'){
-      const match=(m,n)=>rows.get(m).map(h=>rows.get(n).findIndex(k=>A.contains(k.members,h.members)));
-      columns[key]=[[0],[-2.7],spread(4,.8,1.45),[-5,-3.6,-2.2],
-        match(9,18).map(i=>.8+1.45*i),[-5.6],[0],match(4,12).map(i=>-5+1.4*i),[2.8],[-2.7],[0]];
+      // Chapter 4 coordinates from the Isomorphism Theorems app.
+      // Match the two diagonal families by containment, not subgroup ID.
+      const diagonal=(m,n,start)=>rows.get(m).map(h=>start+.7*rows.get(n).findIndex(k=>A.contains(k.members,h.members)));
+      columns[key]=[[-1.75],[-3.5],spread(4,.7,.7),spread(3,-2.45,.7),
+        diagonal(9,18,2.45),[-5.25],[0],diagonal(4,12,-4.2),[1.75],[-1.75],[0]];
     }
     if(key==='GL23'){
       const six=spread(4,-8,1.35);
@@ -1119,7 +1121,7 @@ function groupGeometry(A,polar){
     }
     const axis=columns[key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
+    const step=key==='Q8rtC9'?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
       C4rtC4:154,C3rtC8:128,Q8xC3:150,C24:184,C30:143})[key]||(
       geometry==='circle'&&rows.size===6?139:evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1133,7 +1135,7 @@ function groupGeometry(A,polar){
     const levels=key==='S5'||key==='A5xC2'?[0,1.4,2.6,3.5,4.4,5.25,6,7,7.8,8.7,9.5,10.6,12]:key==='2I'?[0,2,2.7,3.4,4,4.6,5.2,5.9,6.5,7.2,8,9.4]:
       key==='GL23'?[0,1.4,1.85,2.7,3.15,4.55,5.8,6.2,7.65,9]:
       key==='C7rtC6'?[0,1,1.45,2.4,2.8,4,4.6,6]:
-      key==='Q8rtC9'?[0,1.1,1.6,2.45,3.1,3.7,4.25,5,5.65,6.4,7.65]:
+      key==='Q8rtC9'?[0,2.3,3,3.8,4.5,4.8,5.3,6.3,6.8,7.8,9.3]:
       key==='A5'?
       (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
@@ -1153,7 +1155,7 @@ function groupGeometry(A,polar){
       [...rows.keys()].map((_,i)=>i);
     const gap=staircase&&size===27?154:geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:179,Q8rtC9:152,A5:108,S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
+      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:179,Q8rtC9:140,A5:108,S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
       D16:285,SD16:201,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,
       D14:239,Dic14:166,C14xC2:192,C3x3:252,Heis3:215,D15:139,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:169,A4xC2:89,C3rtD3:180,AGL15:175,Dic10:175,C10xC2:175,
@@ -1179,7 +1181,80 @@ function groupGeometry(A,polar){
     }
     return {xs,width,margin,compact,hexagon,ys:levels.map(i=>top+i*stepY),height};
   }
-  return {cayley,cycles,bounds,bend,productBend,lattice,tetra,rowGap,cubeFaces};
+  // Use the duality of finite abelian groups to pair the two copies of
+  // each factor lattice. In cyclic coordinates adapted to N × K, the
+  // annihilator reverses inclusion, exchanges N and K and squares to 1.
+  function annihilators(n,k){
+    const coords=new Map([[0,[]]]),orders=[];
+    for(const factor of [n,k]){
+      const members=[...factor.members].sort((a,b)=>A.order(b)-A.order(a));
+      for(const x of members){
+        const cycle=ring(0,x);
+        if(cycle.slice(1).some(v=>coords.has(v)))continue;
+        orders.push(cycle.length);
+        for(const [y,row] of [...coords])cycle.forEach((v,i)=>coords.set(mul(y,v),[...row,i]));
+      }
+    }
+    const orthogonal=elements.map(x=>elements.map(y=>coords.get(x).reduce((sum,i,j)=>
+      sum+i*coords.get(y)[j]*(size/orders[j]),0)%size===0));
+    return Object.fromEntries(A.subgroups.map(h=>[h.id,
+      A.find(elements.filter(x=>h.gens.every(g=>orthogonal[x][g]))).id]));
+  }
+
+  function productSymmetry({xs,ys,width},n,k){
+    // Pair the heights of complementary orders, retaining their spacing.
+    const sum=ys[0]+ys.at(-1);
+    for(let i=0,j=ys.length-1;i<=j;i++,j--){
+      ys[i]=(ys[i]+sum-ys[j])/2;
+      ys[j]=sum-ys[i];
+    }
+    if(A.center.id!=='G'){
+      // The intervals need not be self-dual. Align the opposite
+      // factors while keeping the book's order within each row.
+      if(['D6','D10','D14'].includes(key)){
+        // Multiplication of subgroup orders becomes a vertical translation.
+        const levels=[...new Set(A.subgroups.map(h=>h.members.length))];
+        const height=ys.at(-1)-ys[0];
+        levels.forEach((m,i)=>ys[i]=ys[0]+height*Math.log(size/m)/Math.log(size));
+      }
+      const shift=(xs[n.id]+xs[k.id]-xs.G-xs.e)/2;
+      xs.G+=shift;xs.e+=shift;
+      return;
+    }
+    const dual=annihilators(n,k);
+    const rows=new Map();
+    for(const h of A.subgroups){
+      if(!rows.has(h.members.length))rows.set(h.members.length,[]);
+      rows.get(h.members.length).push(h.id);
+    }
+    for(const row of rows.values())row.sort((a,b)=>xs[a]-xs[b]);
+    for(const [order,lo] of rows){
+      const hi=rows.get(size/order);
+      if(order*order>size)continue;
+      // Use the original column slots, averaged with the reflected row.
+      const slots=lo.map((id,i)=>(xs[id]+width-xs[hi.at(-1-i)])/2);
+      if(lo!==hi){
+        lo.forEach((id,i)=>{xs[id]=slots[i];xs[dual[id]]=width-slots[i]});
+      }else{
+        // In the middle rank, place each colored pair on opposite
+        // sides. Self-dual subgroups are outside the four intervals.
+        const pairs=lo.filter(id=>xs[id]<xs[dual[id]]).sort((a,b)=>
+          (xs[dual[b]]-xs[b])-(xs[dual[a]]-xs[a]));
+        pairs.forEach((id,i)=>{xs[id]=slots[i];xs[dual[id]]=width-slots[i]});
+        lo.filter(id=>dual[id]===id).forEach((id,i)=>xs[id]=slots[pairs.length+i]);
+      }
+    }
+    // Chapter 6, slide 39. Use the same axes for both decompositions.
+    if(key==='C12'){
+      const offset={1:0,2:1/3,3:-1,4:1,6:-1/3,12:0};
+      for(const h of A.subgroups)xs[h.id]=width/2+139*offset[h.members.length];
+    }
+    if(key==='C6xC2'){
+      xs.G=xs.e=width/2;
+      ys.forEach((_,i)=>ys[i]=ys[0]+i*(ys.at(-1)-ys[0])/(ys.length-1));
+    }
+  }
+  return {cayley,cycles,bounds,bend,productBend,productSymmetry,lattice,tetra,rowGap,cubeFaces};
 }
 // The first layout is the default in the explorer and Visual Catalog.
 groupGeometry.latticeLayouts=key=>{

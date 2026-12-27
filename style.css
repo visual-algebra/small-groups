@@ -914,7 +914,7 @@ body:has(#right.wide.full) main.wrap{width:100%;max-width:none;padding:0}
 #comparison .many-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr))}
 #comparison .lattice-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr))}
 #comparison .lattice-cards[data-comparison="polyhedra"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-#comparison .lattice-cards[data-comparison="polyhedra"] [data-example="S4xC2"]{grid-column:1/-1}
+#comparison .lattice-cards[data-comparison="polyhedra"] :is([data-example="S4xC2"],[data-example="A5"],[data-example="A5xC2"]){grid-column:1/-1}
 @media(max-width:850px){
   #comparison .lattice-cards[data-comparison="polyhedra"]{grid-template-columns:minmax(0,1fr)}
 }
@@ -1011,11 +1011,37 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 #directory section{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
 #directory h2{font:500 25px/1.25 var(--serif)}
 .family-intro{max-width:90ch;margin:0 0 18px;line-height:1.55;color:var(--ink)}
+.family-intro a,.family-product{color:var(--forest);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.family-intro a{display:inline}
+.family-product{justify-content:center;width:100%;padding:7px 6px 0;gap:6px;flex-wrap:wrap}
+.family-product .math{font-size:16px}
+#comparison .family-lattices{display:flex;flex-wrap:wrap;gap:14px}
+#comparison .family-lattices article{display:flex;flex-direction:column;align-items:center;flex:1 1 min(100%,340px)}
+#comparison .family-lattices article.roomy{flex-basis:min(100%,480px)}
+#comparison .family-lattices article.expansive{flex-basis:100%}
+#comparison .family-lattices :is(.example-title,.example-result){width:100%}
+#comparison .family-lattices .example-graph{flex:1 0 auto;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);height:auto;margin:0;padding:10px 8px 2px}
+#comparison .family-lattices .figure{width:100%;height:auto;max-height:330px}
+#comparison .family-lattices .roomy .figure{max-height:440px}
+#comparison .family-lattices .expansive .figure{max-height:900px}
+#comparison .family-lattices [data-example="C2x5"] .figure{min-width:6900px;justify-self:start}
+#comparison .family-lattices [data-example="S4xC2"]:not(.folded) .figure{min-width:1600px;justify-self:start}
+.family-lattices .axis:not(.scaled) text{font-size:21px;fill:#52686e}
+.family-lattices .axis:not(.scaled) text:first-child{font-size:17px}
+#comparison .family-lattices .example-graph .cover{stroke-width:2;stroke:#46535c}
+#comparison .family-lattices .subnode.normal .outline,#comparison .family-lattices .class-ring,
+#comparison .family-lattices .subnode.singleton .outline{stroke-width:2.5;stroke-dasharray:6 4}
+#comparison .family-lattices .subnode.source .outline{stroke-width:3}
+@media(max-width:740px){
+  #comparison .family-lattices article{flex-basis:100%}
+  #comparison .family-lattices .example-title{flex-direction:row;height:auto;min-height:48px;gap:12px}
+}
+
 .starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
 @media(min-width:821px) and (max-width:1120px){
   .starters{grid-template-columns:1fr 1fr}
-  .family-links{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
-  .family-links h2{grid-column:1/-1}
+  .compare-links{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+  .compare-links h2,.compare-links details{grid-column:1/-1}
 }
 .starters h2{margin-bottom:12px}
 #directory a{color:var(--forest)}
@@ -1151,21 +1177,21 @@ body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .
 .vc-panels button+button{border-left:1px solid var(--line)}
 .vc-panels button>span:last-child{display:flex;align-items:center;gap:7px}
 .vc-panels .vc-art{aspect-ratio:1.36}
-.vc .kernel{color:#174eab}
-.vc .complement{color:#b62828}
-.vc-products,.vc-detail{--below:#1855c7;--above:#d52e2b}
-.vc-art [data-interval=below]{--hue:var(--below)}
-.vc-art [data-interval=above]{--hue:var(--above)}
+.vc{--factor-blue:#0000ff;--factor-red:#ff0000}
+.vc .kernel{color:var(--factor-blue)}
+.vc .complement{color:var(--factor-red)}
+.vc-art [data-interval=blue]{--hue:var(--factor-blue)}
+.vc-art [data-interval=red]{--hue:var(--factor-red)}
 .vc-art [data-interval=other]{--hue:#95a3aa}
-.vc-art .cover[data-interval]{stroke:var(--hue);stroke-width:3.5}
+.vc-art .cover[data-interval]{stroke:var(--hue);stroke-width:4.7}
 .vc-art .cover[data-interval=other]{stroke-width:1.5;opacity:.7}
 .vc-art .subnode[data-interval] :is(text,.sub-dot){fill:var(--hue)}
-.vc-art .subnode.complement{--hue:var(--above)}
+.vc-art .subnode.complement{--hue:var(--factor-red)}
 .vc-art .factor-ring{fill:none;stroke:currentColor;stroke-dasharray:8 6;stroke-width:3.4}
 .vc-art .subnode.kernel .outline{fill:#e1edff}
 .vc-art .subnode.complement .outline{fill:#ffe8e6}
-.vc-art .subnode.kernel .sub-dot{fill:var(--below)}
-.vc-art .subnode.complement .sub-dot{fill:var(--above)}
+.vc-art .subnode.kernel .sub-dot{fill:var(--factor-blue)}
+.vc-art .subnode.complement .sub-dot{fill:var(--factor-red)}
 .vc-detail{border:0;border-radius:16px;color:var(--ink);width:min(1100px,95vw);max-height:96dvh;padding:18px}
 .vc-detail::backdrop{background:#10262c80}
 .vc-detail .vc-window{display:block;height:68dvh;overflow:auto;margin:8px 0}
@@ -1217,14 +1243,26 @@ h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-dec
 
 body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .boxes{width:min(76vw,calc(var(--cols)*70px));max-width:100%;container-type:inline-size;height:calc(var(--rows)*40px)}
 body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box .math{font-size:clamp(6px,calc(18cqw / var(--cols)),14px)}
-#comparison .solid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.solid-grid article{text-align:center;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
-.solid-grid h3{margin:0;font-size:1.15rem}
-.solid-grid svg{width:100%;touch-action:none;cursor:grab}
-.solid-grid svg:active{cursor:grabbing}
-.solid-grid article>div{display:flex;align-items:center;justify-content:space-between;font-size:18px}
-.solid-grid b{margin-left:10px;font-size:16px}
-.solid-grid a,.solids a{color:#00675e}
+#comparison .solid-grid,#comparison .many-cards[data-comparison=polyhedra]:not(.lattice-cards){
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px
+}
+.solid-intro,.solid-notes{line-height:1.55;color:var(--ink)}
+.solid-intro{margin:0 0 16px}
+.solid-notes{margin:22px 0 4px}
+.solid-notes p+p{margin-top:6px}
+.solid-notes a{display:inline;font-size:inherit;color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+.solid-link{display:flex;flex-direction:column;justify-content:space-between;gap:0;height:100%;width:100%;font:inherit;color:inherit}
+.solid-link svg{width:94%;margin:3% auto;touch-action:none;cursor:grab;user-select:none}
+.solid-link svg:active{cursor:grabbing}
+.solid-link:hover,.solid-link:focus-visible{background:#fafffd}
+#comparison :is(.solid-link .example-title,a.example-title){display:flex;width:100%;min-height:80px;flex-direction:column;justify-content:center;gap:3px;font:inherit;line-height:1.35;text-align:center;padding:10px 6px}
+#comparison a.example-title:hover{background:var(--mint)}
+.solid-stats{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px;border-top:1px solid var(--line);width:100%;color:var(--soft);padding:12px;font-size:14px}
+.solid-stats .math{font-size:16px}
+.solid-order,.solid-order span{display:inline-flex;align-items:center;gap:6px}
+.solid-order i{height:8px;width:8px;border-radius:50%}
+.solid-order span{gap:3px;font:16px Book,serif;color:var(--ink)}
+@media(max-width:390px){.solid-stats{justify-content:center}}
 #comparison .lattice-cards[data-comparison=order120] .example-graph:has(svg[style*="100%"]) .cover{stroke-width:3}
 @media(max-width:680px){
   body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .group-title span:not(.math){white-space:normal;text-align:left}

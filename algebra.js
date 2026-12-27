@@ -292,13 +292,8 @@ function finiteGroup(data){
   const centralizers = elements.map(x => find(elements.filter(y => mul(x,y) === mul(y,x))));
   // A generator assignment extends to an automorphism exactly when it
   // respects every labeled edge in the Cayley graph and reaches all vertices.
-  let automorphisms=[];
-  function extend(targets){
-    const i=targets.length;
-    if(i<gens.length){
-      for(const x of elements)if(order(x)===order(gens[i])&&!targets.includes(x))extend([...targets,x]);
-      return;
-    }
+  function generatorImages(targets){
+    if(targets.length!==gens.length)return;
     const images=[0], queue=[0];
     for(const x of queue)for(let j=0;j<gens.length;j++){
       const y=mul(x,gens[j]), value=mul(images[x],targets[j]);
@@ -306,6 +301,17 @@ function finiteGroup(data){
       else if(images[y]!==value)return;
     }
     if(queue.length!==size||new Set(images).size!==size)return;
+    return images;
+  }
+  let automorphisms=[];
+  function extend(targets){
+    const i=targets.length;
+    if(i<gens.length){
+      for(const x of elements)if(order(x)===order(gens[i])&&!targets.includes(x))extend([...targets,x]);
+      return;
+    }
+    const images=generatorImages(targets);
+    if(!images)return;
     const inner=elements.some(g=>elements.every(x=>conjugate(g,x)===images[x]));
     automorphisms.push({images,inner});
   }
@@ -381,32 +387,41 @@ function finiteGroup(data){
   // factors extend componentwise to an automorphism of the whole group.
   // This also avoids enumerating GL(5,2) on the elementary abelian group.
   // For a nontrivial action, transport BOTH subgroups by the same map.
-  let representatives;
-  function decompositions(){
-    if(representatives)return representatives;
-    const direct=new Set(),seen=new Set(),rows=[];
-    for(const [n,k] of complements){
+  let orbits;
+  function decompositionOrbits(){
+    if(orbits)return orbits;
+    const direct=new Map(),seen=new Set(),rows=[];
+    for(const pair of complements){
+      const [n,k]=pair;
       if(k.normal){
+        if(n.members.length<k.members.length)continue;
         const types=[n.type,k.type].sort().join('|');
-        if(direct.has(types))continue;
-        direct.add(types);
-        rows.push(n.members.length>=k.members.length?[n,k]:[k,n]);
+        if(!direct.has(types)){
+          direct.set(types,[]);
+          rows.push(direct.get(types));
+        }
+        direct.get(types).push(pair);
       }else{
         if(seen.has(n.id+':'+k.id))continue;
-        rows.push([n,k]);
+        const orbit=[];
         for(const {images} of automorphisms){
-          const image=h=>find(h.members.map(x=>images[x])).id;
-          seen.add(image(n)+':'+image(k));
+          const image=h=>find(h.members.map(x=>images[x]));
+          const u=image(n),v=image(k),key=u.id+':'+v.id;
+          if(seen.has(key))continue;
+          seen.add(key);
+          orbit.push([u,v]);
         }
+        rows.push(orbit);
       }
     }
-    representatives=rows.sort((a,b)=>Number(b[1].normal)-Number(a[1].normal)||
-      b[0].members.length-a[0].members.length);
-    return representatives;
+    orbits=rows.sort(([[n,k]],[[u,v]])=>Number(v.normal)-Number(k.normal)||
+      u.members.length-n.members.length);
+    return orbits;
   }
+  const decompositions=()=>decompositionOrbits().map(options=>options[0]);
   const group={...data,elements,inverse,maximalCycles,same,contains,conjugate,closure,order,cosets,subgroups,byId,
     find,generated,partition,withAction,elementClasses,shoeboxes,quotient,center,centralizers,
-    automorphisms,derived,complements,productClasses,decompositions,cyclicFactors,split};
+    automorphisms,generatorImages,derived,complements,productClasses,decompositions,decompositionOrbits,cyclicFactors,split};
   return withAction('right');
 }
 const Algebra=dihedral(4);

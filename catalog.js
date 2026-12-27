@@ -39,6 +39,13 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     return cache.get(id);
   }
   const url=(v,query='')=>linkTo('catalog-'+v)+(String(query)?'?'+query:'');
+  // Family galleries list a group once even when the catalog has
+  // several rows for its inequivalent decompositions.
+  function productGroups(kind){
+    return [...entries].sort((a,b)=>a.size-b.size||(a.gap||0)-(b.gap||0))
+      .map(e=>model(e.key).a)
+      .filter(a=>a.complements.some(([,k])=>k.normal===(kind==='direct')));
+  }
   function compareLink(a){
     const rows=a.decompositions();
     if(rows.length<2)return '';
@@ -108,8 +115,9 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
         <div class="vc-controls">${options}${filtered?'':'<select name="jump" aria-label="Jump to group"><option value="">Jump to group…</option></select>'}</div>
       </div>
       ${products?`<p class="vc-note">One representative per decomposition up to automorphism.
-        <strong class="kernel">Blue</strong> traces the subgroups of the first factor.
-        <strong class="complement">Red</strong> traces the quotient above it and marks the complement.
+        <strong class="kernel">Blue</strong> traces the first factor.
+        <strong class="complement">Red</strong> traces the second factor and the isomorphic quotient above the first.
+        ${!semi||include?'In direct products, the first factor also appears in blue above the second.':''}
         Dashes enclose the two factors’ conjugacy classes.</p>`:''}
       <div class="vc-list ${products?'vc-products':'vc-grid'}" data-size="${size}"></div>
       <dialog class="vc-detail" aria-label="Enlarged diagram"></dialog>`;
@@ -266,7 +274,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
         const layouts=alternate&&v!=='graph'?groupGeometry.latticeLayouts(e.key):[];
         const item=products||layouts.length||alternate&&v==='graph'?model(e.key):{key:e.key,state:{layout:'auto'}};
         if(products){
-          const pairs=item.a.decompositions().filter(([,k])=>semi?!k.normal||include:k.normal);
+          const pairs=item.d.productPairs().filter(([,k])=>semi?!k.normal||include:k.normal);
           if(!pairs.length)continue;
           for(const pair of pairs){
             add(e,{...item,pair},e.key+'-'+pair.map(h=>h.id).join('-'));
@@ -295,5 +303,5 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     }
     build();
   }
-  return {show,stop,view,home,compareLink,backLink};
+  return {show,stop,view,home,compareLink,backLink,productGroups};
 }

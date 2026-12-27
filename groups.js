@@ -689,16 +689,18 @@ const Catalogue=(()=>{
     if(ico){
       const z=ids.get('4,0,0,4');
       for(const labels of [forward,reverse])for(let x=0;x<120;x++){
+        // Keep the outer decagon in power notation, including a⁵ and a⁶.
+        if(/^a+$/.test(words[x]))continue;
         const opposite=labels[mul(z,x)];
-        if(x===z||opposite.length+1<labels[x].length)labels[x]='−'+opposite;
+        if(opposite.length+1<labels[x].length)labels[x]='−'+opposite;
       }
     }
     const word=(x,t)=>t==='reverse'?reverse[x]:forward[x];
     if(ico)return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:'binaryIcosahedral',
       matrix:x=>matrices[x].map(String),modulus,matrixNames:['a','b'],notation,word,
-      alias:'SL_2(𝔽_5) · Double cover of A_5',aut:'S_5',outer:'C_2',
+      alias:'SL_2(ℤ_5) · Double cover of A_5',aut:'S_5',outer:'C_2',
       presentation:'⟨a,b | a^5 = b^3 = (ab)^2⟩',
-      tip:'Five red steps and three blue steps both reach −I. Collapse the center to obtain the rotations of the icosahedron, A₅.'};
+      tip:'Five red steps and three blue steps both reach the central element a⁵ = b³ = −I. Collapse the center to obtain the rotations of the icosahedron, A₅.'};
     return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:linear?'linear':'binaryOctahedral',
       matrix:(x,signed=false)=>matrices[x].map(v=>linear&&signed&&v===2?'−1':String(v)),modulus,matrixNames:['a','b'],
       notation,word,
