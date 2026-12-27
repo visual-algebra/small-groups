@@ -75,6 +75,10 @@ function smallType(xs,order,commute){
   if(m===9)return 'C_3^2';
   if(m===10)return 'D_5';
   if(m===14)return 'D_7';
+  // Preimages of D₅ and the central quotient of the binary icosahedral group.
+  if(m===20&&orders.includes(10)&&orders.includes(4))return 'Dic_10';
+  if(m===60&&orders.every(n=>[1,2,3,5].includes(n)))return 'A_5';
+  if(m===20)return orders.includes(10)?'D_10':'AGL_1(ℤ_5)';
   if(m===21)return 'C_7 ⋊ C_3';
   if(m===36&&orders.includes(9))return 'V_4 ⋊ C_9';
   if(m===24&&orders.includes(12))return 'Q_8 × C_3';

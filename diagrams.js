@@ -41,7 +41,7 @@ function diagramsFor(A) {
     return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
   const additive=t=>['add','coords','binary'].includes(t);
-  const typeLabel=(type,s)=>['S4','A5'].includes(A.key)&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
+  const typeLabel=(type,s)=>['S4','A5','S5'].includes(A.key)&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
   function name(h,s) {
     if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
@@ -56,7 +56,7 @@ function diagramsFor(A) {
   const set = (xs,s) => '{'+xs.map(x => word(x,s.notation)).join(', ')+'}';
   function typeset(str, svg=false) {
     // Match the upright operators declared in visualalgebra.sty before letters.
-    return str.replace(/_\d+\^\d+|Heis|He|UT|AGL|Fr|Dic|SD|SA|DQ|SL|GL|2T|([_^])(\d+|[a-zA-Z])|([A-Za-z])/g, (token, pos, script, letter) => {
+    return str.replace(/_\d+\^\d+|Heis|He|UT|AGL|Fr|Dic|SD|SA|DQ|SL|GL|2[TOI]|([_^])(\d+|[a-zA-Z])|([A-Za-z])/g, (token, pos, script, letter) => {
       if(token.startsWith('_')&&token.includes('^')){
         const [sub,sup]=token.slice(1).split('^');
         if(!svg)return `<span class="scripts"><sub>${sub}</sub><sup>${sup}</sup></span>`;
@@ -320,7 +320,7 @@ function diagramsFor(A) {
     if(s.radius&&s.notation==='perm')return Math.min(22,s.radius*1.7/(.5*w.length-.2));
     if(s.radius)return Math.min(s.radius*1.02,1.68*s.radius/em(w));
     if(s.notation==='maps'&&w.length>=3)return 14;
-    if(A.key==='S4xC2'||A.key==='2O'||A.key==='GL23')return Math.min(23,38/em(w));
+    if(A.key==='S4xC2'||A.key==='2O'||A.key==='2I'||A.key==='GL23')return Math.min(23,38/em(w));
     if(s.notation==='perm')return 16;
     if(/^[a-zA-Z]+(?:\^\d+[a-zA-Z]*)+$/.test(w))return Math.min(23,Math.floor(37/(em(w)-0.08*(w.match(/[rs]/g)?.length||0))));
     if(A.geometry==='action20'&&w.length>3)return 18;
@@ -588,7 +588,7 @@ function diagramsFor(A) {
         const dx=(j===0?1:-1)*(60+94*i);
         return path('M'+pts[0]+' Q'+(270+2*dx)+' 102.5 '+pts[cycle[cycle.length/2]],color);
       }
-      if(A.key==='2O'){
+      if(A.key==='2O'||A.key==='2I'||A.key==='A5xC2'&&cycle.length>2){
         if(j!==0&&j!==cycle.length/2)return '';
         const dx=(j===0?1:-1)*(48+92*i);
         return path('M'+pts[0]+' Q'+(270+2*dx)+' 196 '+pts[cycle[cycle.length/2]],color);
@@ -807,11 +807,11 @@ function diagramsFor(A) {
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
-    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['GL23','Q8rtC9','C7rtC6','A5','A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','Q8rtC9','C7rtC6','A5','A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
       'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
       'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
     const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
-      GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
@@ -1112,6 +1112,11 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,10,15,20,20,24,30':[...Array(5).fill('gggffffeeeed'),'gggffffcbbbd',...Array(4).fill('gggaaaaabbbd')],
+      '1,1,12,12,12,12,15,15,20,20':['eeeedddddd','eeeedddddd','eeeecbbbbb','aaaaabbbbb','aaaaabbbbb','aaaaabbbbb',
+        'ffffgggggg','ffffgggggg','ffffhiiiii','jjjjjiiiii','jjjjjiiiii','jjjjjiiiii'],
+      '1,1,12,12,12,12,20,20,30':['iiiiihhhhggg','iiiiihhhhggg','iiiiihhhhggg','iiiiihhhhggg',
+        'iiiiihhhhfff','iiiiieeeefff','dddddeeeefff','dddddeeeefff','dddddccccccb','dddddcccccca'],
       '1,6,7,7,7,7,7':['abbbbbb','ccccccc','ddddddd','eeeeeee','fffffff','ggggggg'],
       '1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,6':[
         'abcccccc','ddddeeee','ffffgggg','hijjjjjj','kkkkllll','mmmmnnnn','opqqqqqq','rrrrssss','ttttuuuu'],

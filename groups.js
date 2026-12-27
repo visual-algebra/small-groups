@@ -77,6 +77,9 @@ const Catalogue=(()=>{
     ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
     ['GL23','GL_2(𝔽_3)',48,29,'General linear group','Other named groups'],
     ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
+    ['S5','S_5',120,34,'Symmetric group on five letters','Other named groups'],
+    ['A5xC2','A_5 × C_2',120,35,'Full icosahedral symmetry group','Other named groups'],
+    ['2I','2I',120,5,'Binary icosahedral group','Other named groups'],
     ['A5','A_5',60,5,'Alternating group','Other named groups'],
     ['2O','2O',48,28,'Binary octahedral group','Other named groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
@@ -573,11 +576,11 @@ const Catalogue=(()=>{
       presentation:'⟨a,x | a^3 = x^2 = (ax)^3 = 1⟩',
       tip:'The three double transpositions form a Klein four-group together with the identity. Select it and take the quotient to see a three-cycle.'};
   }
-  function icosahedral(){
+  function icosahedral(symmetric=false){
     // Right action on five letters. Walk with (12345) and (12)(34).
     const permutations=[range(5)],ids=new Map([['01234',0]]);
     const compose=(p,q)=>p.map(i=>q[i]);
-    for(const p of permutations)for(const g of [[1,2,3,4,0],[1,0,3,2,4]]){
+    for(const p of permutations)for(const g of [[1,2,3,4,0],symmetric?[1,0,2,3,4]:[1,0,3,2,4]]){
       const q=compose(p,g),id=q.join('');
       if(ids.has(id))continue;
       ids.set(id,permutations.length);
@@ -598,10 +601,26 @@ const Catalogue=(()=>{
     return {gens:[1,2],alternate:[mul(1,2),2],mul,geometry:'icosahedral',
       notation:{perm:'Permutations'},word:x=>labels[x],
       matrix:x=>range(25).map(i=>permutations[x][Math.floor(i/5)]===i%5?'1':'0'),
-      matrixNames:['A','B'],aut:'S_5',outer:'C_2',
+      matrixNames:['A','B'],aut:'S_5',outer:symmetric?'C_1':'C_2',
+      ...(symmetric?{alias:'Aut(A_5) · Symmetries of the 4-simplex',
+        presentation:'⟨a,b | a^5 = b^2 = (ab)^4 = (aba^−1b)^3 = (a^2ba^−2b)^2 = 1⟩',
+        tip:'The even permutations form a normal copy of A₅. A single transposition swaps the two cosets.'}:{
       alias:'PSL_2(𝔽_5) · Icosahedron and dodecahedron rotations',
       presentation:'⟨a,b | a^5 = b^2 = (ab)^3 = 1⟩',
-      tip:'The twelve red pentagons and twenty alternating hexagons form a soccer ball. Switch to the subgroup diagram to see the five point stabilizers merge into one class of copies of A₄.'};
+      tip:'The twelve red pentagons and twenty alternating hexagons form a soccer ball. Switch to the subgroup diagram to see the five point stabilizers merge into one class of copies of A₄.'})};
+  }
+  function fullIcosahedral(){
+    const a=icosahedral();
+    const mul=(x,y)=>a.mul(x%60,y%60)+((x<60)===(y<60)?0:60);
+    // Multiply every rotation matrix in the faithful permutation model
+    // by the independent central sign.
+    return {mul,gens:[1,62],alternate:[61,2],geometry:'fullIcosahedral',
+      notation:a.notation,word:x=>x<60?a.word(x):'−'+a.word(x-60),
+      matrix:x=>a.matrix(x%60).map(v=>x>=60&&v==='1'?'−1':v),
+      matrixNames:['A','B'],aut:'S_5',outer:'C_2',
+      alias:'Full symmetries of the dodecahedron and icosahedron',
+      presentation:'⟨a,b | a^5 = b^2 = (ab)^6 = 1, a(ab)^3 = (ab)^3a⟩',
+      tip:'Pair each rotation with its product with central inversion. Quotient by the center to recover the rotations.'};
   }
   function affineSeven(){
     const powers=[1,3,2,6,4,5];
@@ -641,11 +660,11 @@ const Catalogue=(()=>{
       presentation:'⟨i,j,s | i^4 = s^9 = 1, i^2 = j^2, ji = i^−1j, sis^−1 = j, sjs^−1 = ij⟩',
       tip:'The action cycles i, j and k. Collapse ⟨s³⟩ to obtain SL₂(𝔽₃), then compare with the quotient by the full center of order six, which gives A₄.'};
   }
-  function octahedralCover(key){
-    // Both covers have an order-eight lift of a four-cycle. In GL₂
+  function matrixCover(key){
+    // The two S₄ covers have an order-eight lift of a four-cycle. In GL₂
     // the second generator has order three and ab is an involution.
-    const linear=key==='GL23',modulus=linear?3:7,product=productMod(modulus);
-    const letters=linear?[[0,1,1,1],[1,2,0,1]]:[[0,6,1,3],[5,5,0,3]];
+    const linear=key==='GL23',ico=key==='2I',modulus=ico?5:linear?3:7,product=productMod(modulus);
+    const letters=ico?[[4,1,0,4],[0,4,1,1]]:linear?[[0,1,1,1],[1,2,0,1]]:[[0,6,1,3],[5,5,0,3]];
     const matrices=[[1,0,0,1]],words=[''];
     const ids=new Map([['1,0,0,1',0]]);
     for(const [i,M] of matrices.entries())letters.forEach((g,j)=>{
@@ -654,17 +673,33 @@ const Catalogue=(()=>{
       ids.set(String(next),matrices.length);
       matrices.push(next);words.push(words[i]+'ab'[j]);
     });
-    const mul=(x,y)=>ids.get(String(product(matrices[x],matrices[y])));
+    const table=matrices.map(a=>matrices.map(b=>ids.get(product(a,b).join())));
+    const mul=(x,y)=>table[x][y];
     const reverse=[];
-    for(let i=0,x=0;i<8;i++,x=mul(x,1))words[x]='a'.repeat(i);
+    for(let i=0,x=0;i<(ico?10:8);i++,x=mul(x,1))words[x]='a'.repeat(i);
     const compact=w=>w.replace(/(.)\1*/g,s=>pow(s[0],s.length))||'1';
     for(const w of words){
       const rev=[...w].reverse();
       reverse[rev.reduce((x,g)=>mul(x,g==='a'?1:2),0)]=compact(rev.join(''));
     }
+    const notation={words:'Words',reverse:'Reversed words'};
+    const forward=words.map(compact);
+    if(ico){
+      const z=ids.get('4,0,0,4');
+      for(const labels of [forward,reverse])for(let x=0;x<120;x++){
+        const opposite=labels[mul(z,x)];
+        if(x===z||opposite.length+1<labels[x].length)labels[x]='−'+opposite;
+      }
+    }
+    const word=(x,t)=>t==='reverse'?reverse[x]:forward[x];
+    if(ico)return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:'binaryIcosahedral',
+      matrix:x=>matrices[x].map(String),modulus,matrixNames:['a','b'],notation,word,
+      alias:'SL_2(𝔽_5) · Double cover of A_5',aut:'S_5',outer:'C_2',
+      presentation:'⟨a,b | a^5 = b^3 = (ab)^2⟩',
+      tip:'Five red steps and three blue steps both reach −I. Collapse the center to obtain the rotations of the icosahedron, A₅.'};
     return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:linear?'linear':'binaryOctahedral',
       matrix:(x,signed=false)=>matrices[x].map(v=>linear&&signed&&v===2?'−1':String(v)),modulus,matrixNames:['a','b'],
-      notation:{words:'Words',reverse:'Reversed words'},word:(x,t)=>t==='reverse'?reverse[x]:compact(words[x]),
+      notation,word,
       alias:linear?'Aut(C_3^2) · SL_2(𝔽_3) ⋊ C_2':'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
       presentation:linear?'⟨a,b | a^8 = b^3 = (ab)^2 = 1, a^4b = ba^4⟩':'⟨a,b | a^4 = b^3 = (ab)^2⟩',
       tip:linear?'The determinant distinguishes the two cosets of SL₂(𝔽₃). Collapse the scalar matrices ±I to obtain S₄ acting on the four lines in the plane.':'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
@@ -705,8 +740,8 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A5'?icosahedral():key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():
-      ['2O','GL23'].includes(key)?octahedralCover(key):key==='SL23'?binary():split(key);
+      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():
+      ['2O','GL23','2I'].includes(key)?matrixCover(key):key==='SL23'?binary():split(key);
     if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){
       reverseProducts(model,'rs',model.gens,[5,4]);

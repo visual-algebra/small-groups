@@ -2,11 +2,17 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 111 examples covering every isomorphism type through order 31, twelve groups of order 32, and selected groups of orders 42, 48, 60 and 72. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 114 examples covering every isomorphism type through order 31, twelve groups of order 32, and selected groups of orders 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
-The home page offers five starting examples, comparisons, and a complete catalogue sorted by family or order. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
+The home page offers five starting examples, comparisons, six family galleries, and a complete catalogue sorted by family or order. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
+
+[Finite subgroups of the unit quaternions](index.html#quaternions) includes even cyclic groups, dicyclic groups and the three exceptional binary groups. Highlight −1, then choose **Quotient by {±1}** to see the corresponding rotation groups. The gallery computes each central quotient and displays the standard layout for its isomorphism type.
+
+[Compare three groups of order 120](index.html#order120) opens on the subgroup diagrams. In [2I](index.html#2I), modeled by determinant-one matrices over 𝔽₅, the quotient by the center is A₅. In [A₅ × C₂](index.html#A5xC2), A₅ is also a direct factor. In [S₅](index.html#S5), A₅ is the kernel of the sign map.
+
+[Polyhedral Cayley graphs](index.html#polyhedra) opens a gallery of 20 rotatable examples based on [N. S. Wedd’s list](https://weddslist.com/groups/cayley-plat/index.html). Drag or use the arrow keys. The colored numbers give generator orders. The seven-sided prism and antiprism represent the two infinite series.
 
 [Compare three groups of order 48](index.html#order48). Each of 2O, GL₂(𝔽₃) and S₄ × C₂ has center C₂ and central quotient S₄. Select order 2 to see their 1, 13 and 19 involutions. Switch to cycle graphs, then highlight centers. In the subgroup lattices, select order 24 to compare their index-two subgroups.
 

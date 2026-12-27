@@ -60,7 +60,7 @@ test('both word orders multiply back to the same vertex',()=>{
       const names=a.elements.map(x=>d.word(x,id));
       assert.equal(new Set(names).size,a.size);
       for(const [x,w] of names.entries()){
-        let value=0;
+        let value=w.startsWith('−')?a.center.gens[0]:0;
         for(const [,letter,power] of w.matchAll(/([a-z])(?:\^(\d+))?/g)){
           const g=names.indexOf(letter);
           assert.ok(g>0,a.key+' '+w);
@@ -113,7 +113,7 @@ test('products of displayed permutations compose in the selected direction',()=>
     if(base.dic||!base.shape&&!base.notation?.perm)continue;
     for(const side of ['right','left']){
       const a=base.withAction(side),d=D.forGroup(a),label=x=>d.word(x,'perm');
-      const points=Array.from({length:a.shape?a.n:a.key==="A5"?5:4},(_,i)=>i+1);
+      const points=Array.from({length:a.shape?a.n:['A5','S5','A5xC2'].includes(a.key)?5:4},(_,i)=>i+1);
       const images=a.elements.map(x=>points.map(i=>apply(label(x),i)));
       if(a.key==='D3'){
         assert.equal(label(1),'(123)');
@@ -125,6 +125,7 @@ test('products of displayed permutations compose in the selected direction',()=>
         for(const y of a.elements){
           const z=a.mul(x,y),[first,last]=side==='right'?[x,y]:[y,x];
           assert.deepEqual(images[z],images[first].map(v=>images[last][v-1]),a.key);
+          if(a.key==='A5xC2')assert.equal(label(z).startsWith('−'),label(x).startsWith('−')!==label(y).startsWith('−'));
           assert.equal(label(z).endsWith('c'),label(x).endsWith('c')!==label(y).endsWith('c'));
         }
       }

@@ -309,6 +309,34 @@ function groupGeometry(A,polar){
       const order=[0,1,2,3,4,7,6,5];
       return {pts:elements.map(x=>polar(Math.floor(x/8),9,108+82*order.indexOf(x%8))),quaternionRings:true};
     }
+    if(key==='S5'||key==='A5xC2'){
+      // Place the 24 cosets of the selected five-cycle as two
+      // staggered rings. Its involution interchanges the two layers.
+      const [a,b]=gens,queue=[0],layers=[0,0];
+      for(const v of queue)if(!pts[v]){
+        const layer=A.derived.members.includes(v)?0:1;
+        const t=layers[layer]+++.5*layer;
+        const [cx,cy]=polar(t,12,layer?1260:768);
+        ring(v,a).forEach((x,j)=>{
+          const angle=2*Math.PI*(j/5-t/12);
+          pts[x]=[cx+142*Math.cos(angle),cy+142*Math.sin(angle)];
+          queue.push(mul(x,b));
+        });
+      }
+      return {pts};
+    }
+    if(key==='2I'){
+      // The left action of a gives twelve decagonal orbits. Each
+      // successive pair of b-triangles lifts to a single hexagon.
+      const reps=[],powers=ring(0,gens[0]);
+      const phases=[0,.35,-.35,-.5,-1.2,-1.6,-1,-2,-1.9,-2,-1.4,-1.8];
+      for(const v of elements)if(!pts[v]){
+        const i=reps.length;
+        reps.push(v);
+        powers.forEach((x,j)=>pts[mul(x,v)]=polar(j+phases[i],10,1080-86*i));
+      }
+      return {pts};
+    }
     if(key==='2O'||key==='GL23'){
       const [a,b]=gens,B=A.inverse(b),ba=mul(b,A.inverse(a));
       // Left translates of the six representatives, as in Group Presentations.
@@ -387,6 +415,19 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(key==='S5'){
+      // The maximal cycles only meet at 1. Give each one a sector.
+      pts[0]=[270,196];
+      let cursor=0;
+      for(const cycle of paths){
+        cycle.slice(1).forEach((x,j)=>{
+          const t=(j+1)/cycle.length;
+          pts[x]=polar(cursor+j,119,1160+480*Math.sin(Math.PI*t));
+        });
+        cursor+=cycle.length-1;
+      }
+      return {pts,paths};
+    }
     if(key==='A5'){
       // The 31 maximal cyclic subgroups meet only at the identity.
       pts[0]=[270,196];
@@ -449,13 +490,18 @@ function groupGeometry(A,polar){
       });
       return {pts,paths};
     }
-    if(key==='2O'){
+    if(key==='2O'||key==='2I'||key==='A5xC2'){
+      const height=key==='2I'?3280:key==='A5xC2'?2010:1320;
       // Every maximal cycle runs from 1 to −1 and back. Put each half
       // on a parabola with a common vertical parameter, nested by order.
       paths.forEach((cycle,i)=>cycle.forEach((x,j)=>{
+        if(cycle.length===2){
+          if(j)pts[x]=[270+1320*Math.sin((i-30.5)*.095),196-height/2-850*Math.cos((i-30.5)*.095)];
+          return;
+        }
         const t=2*Math.min(j,cycle.length-j)/cycle.length;
         const dx=(j*2<cycle.length?1:-1)*(48+92*i);
-        pts[x]=[270+4*dx*t*(1-t),196+1320*(t-.5)];
+        pts[x]=[270+4*dx*t*(1-t),196+height*(t-.5)];
       }));
       return {pts,paths};
     }
@@ -800,8 +846,8 @@ function groupGeometry(A,polar){
   function lattice(diagram,overview=false,groups=A.subgroups,layout){
     // Focusing the cube diagram hides classes. Keep the two branches
     // in place so an unrelated cover cannot run through a retained label.
-    if(diagram&&key==='S4xC2'&&groups!==A.subgroups){
-      const full=lattice(true,overview,A.subgroups,layout);
+    if((key==='S4xC2'&&diagram||size===120)&&groups!==A.subgroups){
+      const full=lattice(diagram,overview,A.subgroups,layout);
       const orders=[...new Set(A.subgroups.map(h=>h.members.length))];
       const visible=new Set(groups.map(h=>h.members.length));
       return {...full,ys:full.ys.filter((_,i)=>visible.has(orders[i]))};
@@ -1022,6 +1068,21 @@ function groupGeometry(A,polar){
           return 2.55*column(k)+.85*(twos.filter(t=>A.contains(k.members,t.members)).indexOf(h)-1);
         }),[2]];
     }
+    if(key==='2I'){
+      // Lift the three branches of the Chapter 3 A₅ lattice. Groups
+      // of odd order sit below their respective cyclic double covers.
+      const columnsFor=(n,center,pitch=1)=>spread(n,center-(n-1)*pitch/2,pitch);
+      const above=(order,h)=>rows.get(order).findIndex(k=>A.contains(k.members,h.members));
+      const mid=columnsFor(5,0,2.7),left=columnsFor(10,-14.5),right=columnsFor(6,16.5);
+      const under=(m,n,cols)=>rows.get(m).map(h=>cols[above(n,h)]);
+      const fours=rows.get(4);
+      columns[key]=diagram?[0,0,3,-3,3,0,-3,3,0,-3,0,0].map((x,i)=>
+        [...rows.values()][i].map(()=>x)):[[2],mid,right,left,under(10,20,right),
+        under(8,24,mid),under(6,12,left),under(5,20,right),fours.map(h=>{
+          const q=rows.get(8)[above(8,h)];
+          return mid[above(24,q)]+.9*(fours.filter(t=>A.contains(q.members,t.members)).indexOf(h)-1);
+        }),under(3,12,left),[0],[2]];
+    }
     if(key==='C7rtC6'){
       const complements=rows.get(6),sites=spread(7,-2.5,1.3);
       const below=(m,dx)=>rows.get(m).map(h=>sites[complements.findIndex(k=>A.contains(k.members,h.members))]+dx);
@@ -1039,9 +1100,23 @@ function groupGeometry(A,polar){
         [-2.6,-1.3,0,...spread(6,1.35,1.25)],
         six,[...spread(12,-3.4,1.08),-5.8],[0]];
     }
+    if(key==='S5'||key==='A5xC2'){
+      // Chapter 6 branches. Separate classes of isomorphic subgroups
+      // according to their intersection with the alternating group.
+      const sites=key==='S5'?
+        {G:0,h1:0,h2:-2,h7:5,h13:-6,h20:0,h28:5,h34:0,h59:-8,h49:-6,h62:-4,
+          rot:5,h100:-2,h85:0,h103:2,h120:-6,h130:-2,h131:0,e:0}:
+        {G:0,h1:0,h2:0,h7:6,h14:-6,h13:0,h28:6,h34:4,h35:8,h46:0,h51:-6,
+          h61:-4,h64:-8,rot:6,h87:0,h88:-3,h89:3,h122:-6,h132:-3,center:0,h148:3,e:0};
+      columns[key]=[...rows.values()].map(row=>{
+        const classes=[...new Set(row.map(h=>h.rep))].sort((a,b)=>sites[a]-sites[b]);
+        const ordered=classes.flatMap(id=>row.filter(h=>h.rep===id));
+        return row.map(h=>diagram?sites[h.rep]:ordered.indexOf(h)-(row.length-1)/2);
+      });
+    }
     const axis=columns[key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
+    const step=diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
       C4rtC4:154,C3rtC8:128,Q8xC3:150,C24:184,C30:143})[key]||(
       geometry==='circle'&&rows.size===6?139:evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1051,8 +1126,9 @@ function groupGeometry(A,polar){
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const margin=key==='A5'&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
-    const levels=key==='GL23'?[0,1.4,1.85,2.7,3.15,4.55,5.8,6.2,7.65,9]:
+    const margin=['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
+    const levels=key==='S5'||key==='A5xC2'?[0,1.4,2.6,3.5,4.4,5.25,6,7,7.8,8.7,9.5,10.6,12]:key==='2I'?[0,2,2.7,3.4,4,4.6,5.2,5.9,6.5,7.2,8,9.4]:
+      key==='GL23'?[0,1.4,1.85,2.7,3.15,4.55,5.8,6.2,7.65,9]:
       key==='C7rtC6'?[0,1,1.45,2.4,2.8,4,4.6,6]:
       key==='Q8rtC9'?[0,1.1,1.6,2.45,3.1,3.7,4.25,5,5.65,6.4,7.65]:
       key==='A5'?
@@ -1074,7 +1150,7 @@ function groupGeometry(A,polar){
       [...rows.keys()].map((_,i)=>i);
     const gap=staircase&&size===27?154:geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      GL23:168,C7rtC6:179,Q8rtC9:152,A5:108,S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
+      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:179,Q8rtC9:152,A5:108,S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
       D16:285,SD16:201,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,
       D14:239,Dic14:166,C14xC2:192,C3x3:252,Heis3:215,D15:139,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:169,A4xC2:89,C3rtD3:180,AGL15:175,Dic10:175,C10xC2:175,

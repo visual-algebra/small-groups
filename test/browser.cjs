@@ -19,10 +19,10 @@ const A=require('../algebra.js');
     const text=sel=>p.locator(sel).first().textContent();
     async function open(file){
       await p.goto(pathToFileURL(path.resolve(file)).href);
-      assert.equal(await count('#group-list a'),111);
-      assert.equal(await count('.starters a:not([data-example])'),16);
+      assert.equal(await count('#group-list a'),114);
+      assert.equal(await count('.starters a:not([data-example])'),22);
       await p.click('[data-sort="order"]');
-      assert.equal(await count('#group-list .directory-row'),36);
+      assert.equal(await count('#group-list .directory-row'),37);
       await p.click('#group-list [data-example="S4xC2"]');
       await p.waitForSelector('#left .vertex');
       assert.equal(await count('#left .vertex'),48);

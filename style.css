@@ -1010,7 +1010,13 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 #directory{max-width:1250px;margin:26px auto;padding-inline:clamp(12px,3vw,36px)}
 #directory section{min-width:0;background:white;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
 #directory h2{font:500 25px/1.25 var(--serif)}
-.starters{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.family-intro{max-width:90ch;margin:0 0 18px;line-height:1.55;color:var(--ink)}
+.starters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}
+@media(min-width:821px) and (max-width:1120px){
+  .starters{grid-template-columns:1fr 1fr}
+  .family-links{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+  .family-links h2{grid-column:1/-1}
+}
 .starters h2{margin-bottom:12px}
 #directory a{color:var(--forest)}
 .starter{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:10px 4px;min-height:83px;font-size:15px}
@@ -1208,3 +1214,20 @@ body:is([data-group=S4],[data-group=A4],[data-group=A4xC2]) .class-blocks .box .
 
 h1 .app-home{display:inline;font:inherit;letter-spacing:inherit;color:inherit;background:none;padding:0;margin:0;border:0;white-space:inherit;text-decoration:none;cursor:pointer}
 h1 .app-home:hover,h1 .app-home:focus-visible{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.17em}
+
+body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .boxes{width:min(76vw,calc(var(--cols)*70px));max-width:100%;container-type:inline-size;height:calc(var(--rows)*40px)}
+body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box .math{font-size:clamp(6px,calc(18cqw / var(--cols)),14px)}
+#comparison .solid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.solid-grid article{text-align:center;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.solid-grid h3{margin:0;font-size:1.15rem}
+.solid-grid svg{width:100%;touch-action:none;cursor:grab}
+.solid-grid svg:active{cursor:grabbing}
+.solid-grid article>div{display:flex;align-items:center;justify-content:space-between;font-size:18px}
+.solid-grid b{margin-left:10px;font-size:16px}
+.solid-grid a,.solids a{color:#00675e}
+#comparison .lattice-cards[data-comparison=order120] .example-graph:has(svg[style*="100%"]) .cover{stroke-width:3}
+@media(max-width:680px){
+  body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .group-title span:not(.math){white-space:normal;text-align:left}
+  body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .h-title{max-width:100%}
+  body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .h-title .math{font-size:clamp(14px,4vw,19px);white-space:normal;overflow-wrap:anywhere}
+}

@@ -7,6 +7,8 @@ const geometry=require('../geometry');
 const counts={
   GL23:[55,5,8,48],C7rtC6:[26,5,7,42],Q8rtC9:[21,7,21,72],
   A5:[59,2,5,120],
+  S5:[156,3,7,120],A5xC2:[164,4,10,120],
+  '2I':[76,3,9,120],
   '2O':[35,5,8,48],
   S4xC2:[98,9,10,48],
   C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
@@ -536,7 +538,7 @@ test('subgroup diagrams collapse conjugates in lattice order with the same verti
           const expected={60:0,12:2,10:2.75,6:3.5,5:4,4:4.6,3:5.1,2:5.7,1:7};
           assert.ok(Math.abs(level(diagram,h.id)*7-expected[h.members.length])<1e-6);
         }else assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
-        if(!['S4xC2','D10','D14','A5'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
+        if(!['S4xC2','D10','D14','A5','2I','S5','A5xC2'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
         for(const k of classes)if(h.members.length===k.members.length&&midpoint(k)<midpoint(h)){
           assert.ok(diagram[k.id][0]<x,a.key+' '+k.id+' before '+h.id);
         }
@@ -707,5 +709,25 @@ test('A4 thumbnails leave more space for arrows while the explorer retains full 
   for(const preview of [{thumbnail:true},{bare:true,previewHeadSize:29}]){
     const [r,l]=dimensions(preview);
     assert.ok(r<radius&&l>length);
+  }
+});
+
+test('Chapter 6 composition factors and the central involution of 2I',()=>{
+  const g=C.create('2I'),[a,b]=g.gens,z=g.center.gens[0];
+  assert.deepEqual(g.center.members,[0,z]);
+  assert.equal(g.word(z),'−1');
+  assert.equal(g.mul(g.mul(a,b),g.mul(a,b)),z);
+  assert.equal(g.mul(g.mul(b,b),b),z);
+  assert.equal(Array(5).fill(a).reduce(g.mul),z);
+  assert.equal(g.maximalCycles.length,31);
+  assert.ok(g.maximalCycles.every(h=>h.members.includes(z)));
+  assert.equal(g.subgroups.filter(h=>h.members.includes(z)).length,59);
+  assert.equal(g.quotient(g.center).type,'A_5');
+  for(const key of ['A5xC2','S5']){
+    const a=C.create(key);
+    assert.equal(a.derived.type,'A_5');
+    assert.equal(a.quotient(a.derived).type,'C_2');
+    if(key==='A5xC2')assert.equal(a.quotient(a.center).type,'A_5');
+    else assert.equal(a.center.members.length,1);
   }
 });
