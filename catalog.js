@@ -196,7 +196,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const labels=['Cayley graph','Product layout','Subgroup lattice'];
     function render(item,index){
       const {a,d,state,pair}=item;
-      const s={...state,bare:hide,dots:hide,diagram:v==='diagram',index:!hide,order:!hide};
+      const s={...state,types:['A5','GL23','Q8rtC9','C7rtC6'].includes(a.key),bare:hide,dots:hide,diagram:v==='diagram',index:!hide,order:!hide};
       if(pair){
         s.factors=pair;
         s.gens=pair.flatMap(h=>h.gens);

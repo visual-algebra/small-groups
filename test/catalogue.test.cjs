@@ -5,6 +5,8 @@ const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
 const counts={
+  GL23:[55,5,8,48],C7rtC6:[26,5,7,42],Q8rtC9:[21,7,21,72],
+  A5:[59,2,5,120],
   '2O':[35,5,8,48],
   S4xC2:[98,9,10,48],
   C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
@@ -530,8 +532,11 @@ test('subgroup diagrams collapse conjugates in lattice order with the same verti
       const level=(map,id)=>a.size===1?0:(map[id][1]-map.G[1])/(map.e[1]-map.G[1]||1);
       for(const h of classes){
         const [x]=diagram[h.id];
-        assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
-        if(!['S4xC2','D10','D14'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
+        if(a.key==='A5'){
+          const expected={60:0,12:2,10:2.75,6:3.5,5:4,4:4.6,3:5.1,2:5.7,1:7};
+          assert.ok(Math.abs(level(diagram,h.id)*7-expected[h.members.length])<1e-6);
+        }else assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
+        if(!['S4xC2','D10','D14','A5'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
         for(const k of classes)if(h.members.length===k.members.length&&midpoint(k)<midpoint(h)){
           assert.ok(diagram[k.id][0]<x,a.key+' '+k.id+' before '+h.id);
         }
@@ -634,4 +639,73 @@ test('binary octahedral cover and maximal cycles',()=>{
   assert.equal(g.derived.type,'SL_2(ℤ_3)');
   assert.deepEqual(g.maximalCycles.map(h=>h.members.length),[8,8,8,6,6,6,6,4,4,4,4,4,4]);
   for(const h of g.maximalCycles)assert.ok(h.members.includes(z));
+});
+
+test('A5 has a planar soccer ball with 12 pentagons and 20 alternating hexagons',()=>{
+  for(const side of ['left','right']){
+    const a=C.create('A5').withAction(side),[r,b]=a.gens;
+    const pts=D.forGroup(a).layout({layout:'auto',gens:a.gens}).pts;
+    assert.equal(a.order(r),5);
+    assert.equal(a.order(b),2);
+    assert.equal(a.order(a.mul(r,b)),3);
+    assert.equal(a.derived.id,'G');
+    assert.equal(a.maximalCycles.length,31);
+    assert.equal(a.subgroups.filter(h=>h.id===h.rep).length,9);
+    const edges=a.elements.flatMap(x=>a.gens.filter(g=>g===r||x<a.step(x,g)).map(g=>[x,a.step(x,g)]));
+    assert.equal(edges.length,90);
+    const cross=([x,y],[u,v],[p,q])=>(u-x)*(q-y)-(v-y)*(p-x);
+    for(const [i,j] of edges)for(const [k,l] of edges){
+      if([i,j].includes(k)||[i,j].includes(l))continue;
+      const [p,q,u,v]=[i,j,k,l].map(x=>pts[x]);
+      assert.ok(cross(p,q,u)*cross(p,q,v)>=0||cross(u,v,p)*cross(u,v,q)>=0);
+    }
+  }
+});
+
+test('the three order-48 groups have central quotient S4 and distinct involution counts',()=>{
+  for(const [key,count] of [['2O',1],['GL23',13],['S4xC2',19]]){
+    const a=C.create(key);
+    assert.equal(a.center.members.length,2);
+    assert.equal(a.quotient(a.center).type,'S_4');
+    assert.equal(a.elements.filter(x=>a.order(x)===2).length,count);
+  }
+  const g=C.create('GL23');
+  assert.equal(g.derived.type,'SL_2(ℤ_3)');
+  assert.deepEqual(g.derived.members,g.elements.filter(x=>{
+    const [a,b,c,d]=g.matrix(x);
+    return (a*d-b*c+6)%3===1;
+  }));
+});
+
+test('the two new semidirect products realize their advertised actions and kernels',()=>{
+  const g=C.create('C7rtC6'),[r,s]=g.gens;
+  assert.equal(g.conjugate(s,r),g.mul(r,g.mul(r,r)));
+  assert.equal(g.quotient(g.generated([r])).type,'C_6');
+  const a=C.create('Q8rtC9'),[i,t]=a.gens,j=a.conjugate(t,i);
+  assert.equal(a.conjugate(t,j),a.mul(i,j));
+  assert.equal(a.generated([i,j]).type,'Q_8');
+  assert.equal(a.center.type,'C_6');
+  assert.equal(a.quotient(a.center).type,'A_4');
+  assert.equal(a.quotient(a.generated([a.mul(t,a.mul(t,t))])).type,'SL_2(ℤ_3)');
+  for(const group of [a,g,C.create('GL23')]){
+    const polar=(i,n,r)=>[270+r*Math.cos(2*i*Math.PI/n),196-r*Math.sin(2*i*Math.PI/n)];
+    const {paths,pts}=geometry(group,polar).cycles();
+    assert.equal(new Set(pts.map(String)).size,group.size);
+    for(const path of paths)for(const [k,x] of path.entries()){
+      assert.equal(group.mul(x,path[1]),path[(k+1)%path.length]);
+    }
+  }
+});
+
+test('A4 thumbnails leave more space for arrows while the explorer retains full nodes',()=>{
+  const a=C.create('A4'),d=D.forGroup(a);
+  function dimensions(options){
+    const svg=d.cayley({gens:a.gens,layout:'auto',notation:'perm',...options});
+    return [+svg.match(/<circle r="([^"]+)" class="disc"/)[1],+svg.match(/rotate\([^)]+\) scale\(([^)]+)\) translate/)[1]];
+  }
+  const [radius,length]=dimensions({});
+  for(const preview of [{thumbnail:true},{bare:true,previewHeadSize:29}]){
+    const [r,l]=dimensions(preview);
+    assert.ok(r<radius&&l>length);
+  }
 });

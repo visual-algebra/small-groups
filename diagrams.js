@@ -41,7 +41,7 @@ function diagramsFor(A) {
     return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
   const additive=t=>['add','coords','binary'].includes(t);
-  const typeLabel=(type,s)=>A.key==='S4'&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
+  const typeLabel=(type,s)=>['S4','A5'].includes(A.key)&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
   function name(h,s) {
     if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
@@ -320,7 +320,7 @@ function diagramsFor(A) {
     if(s.radius&&s.notation==='perm')return Math.min(22,s.radius*1.7/(.5*w.length-.2));
     if(s.radius)return Math.min(s.radius*1.02,1.68*s.radius/em(w));
     if(s.notation==='maps'&&w.length>=3)return 14;
-    if(A.key==='S4xC2'||A.key==='2O')return Math.min(23,38/em(w));
+    if(A.key==='S4xC2'||A.key==='2O'||A.key==='GL23')return Math.min(23,38/em(w));
     if(s.notation==='perm')return 16;
     if(/^[a-zA-Z]+(?:\^\d+[a-zA-Z]*)+$/.test(w))return Math.min(23,Math.floor(37/(em(w)-0.08*(w.match(/[rs]/g)?.length||0))));
     if(A.geometry==='action20'&&w.length>3)return 18;
@@ -366,10 +366,14 @@ function diagramsFor(A) {
   }
   function cayley(s,h) {
     // Override only this drawing. Keep the selected notation for hover and linked views.
+    if(A.key==='A4'&&(s.thumbnail||s.previewHeadSize||s.compare)){
+      const tiny=!!s.previewHeadSize;
+      s={...s,radius:tiny?16:19,previewHeadSize:tiny?49:27};
+    }
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings}=s.layout==='product'?productGrid(s.factors):layout(s);
+    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings,affineRings,quaternionRings}=s.layout==='product'?productGrid(s.factors):layout(s);
     const look=appearance(s,h),cs=palette(s.gens).slice();
     if(s.factors){
       const ink=[['#1855c7','#3885e6','#173679','#007ca4'],['#d52e2b','#a31c53','#f06238']];
@@ -422,7 +426,7 @@ function diagramsFor(A) {
       // vertices and shares their arrowheads. Only neighbors use the rim.
       const single=s.layout==='circle'||(A.geometry==='circle'&&(!s.layout||s.layout==='auto'));
       const jump=single&&Math.acos(Math.cos(angle(a)-angle(b)))>2*Math.PI/size+.001;
-      const circle=geo&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
+      const circle=geo&&A.key!=='A5'&&!(A.key==='GL23'&&octagons&&g===2)&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01 && (A.geometry!=='rings'||g===1||g===n-1);
       if((geo||s.factors)&&!split&&!spokes&&!depth&&s.layout!=='prism'&&s.layout!=='product'){
         if(jump&&!reverse&&Math.acos(Math.cos(angle(a)-angle(b)))<1.2){
@@ -514,6 +518,8 @@ function diagramsFor(A) {
           bend=20;
         }
       }
+      if(affineRings&&g===7&&chord>400)bend=174;
+      if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
       if(s.factors&&!grid&&!onRim&&bend){
@@ -577,6 +583,11 @@ function diagramsFor(A) {
       if(cycle.length===1||cycle.length===2&&j)return '';
       const u=cycle[(j+1)%cycle.length];
       const color=cycle.length===2?'#283d47':cycleInk[i%cycleInk.length];
+      if(A.key==='GL23'&&cycle.length>2){
+        if(j!==0&&j!==cycle.length/2)return '';
+        const dx=(j===0?1:-1)*(60+94*i);
+        return path('M'+pts[0]+' Q'+(270+2*dx)+' 102.5 '+pts[cycle[cycle.length/2]],color);
+      }
       if(A.key==='2O'){
         if(j!==0&&j!==cycle.length/2)return '';
         const dx=(j===0?1:-1)*(48+92*i);
@@ -603,6 +614,7 @@ function diagramsFor(A) {
         const delta=tip[0]-270;
         return path(`M${pole} Q${270+delta*.66} ${(pole[1]+196)/2} ${tip}`,color);
       }
+      if(A.key==='Q8rtC9')return path('M'+pts[v]+' L'+pts[u],color);
       return edge(pts[v],pts[u],color,geometry.bend(pts,v,u,disc(s)));
     }).join('')).join('');
     if(mini){
@@ -768,8 +780,8 @@ function diagramsFor(A) {
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
-    const numberSize=overview?96:scales?Math.round(Math.min(48,spacing*.8,Math.max(28,custom.width*.041))):0;
-    const titleSize=overview?61:Math.min(31,Math.round(numberSize*.74));
+    const numberSize=A.key==='A5'&&!diagram?68:overview?96:scales?Math.round(Math.min(48,spacing*.8,Math.max(28,custom.width*.041))):0;
+    const titleSize=A.key==='A5'&&!diagram?54:overview?61:Math.min(31,Math.round(numberSize*.74));
     const inset=Math.ceil(1.55*titleSize);
     // On narrow portrait screens the 35 order-four subgroups run down
     // the page. Keep their labels horizontal and transpose both scales.
@@ -795,11 +807,11 @@ function diagramsFor(A) {
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
-    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['GL23','Q8rtC9','C7rtC6','A5','A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
       'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
       'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
     const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
-      A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
@@ -1100,6 +1112,10 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,6,7,7,7,7,7':['abbbbbb','ccccccc','ddddddd','eeeeeee','fffffff','ggggggg'],
+      '1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,6':[
+        'abcccccc','ddddeeee','ffffgggg','hijjjjjj','kkkkllll','mmmmnnnn','opqqqqqq','rrrrssss','ttttuuuu'],
+      '1,12,12,15,20':['eeeedddddd','eeeedddddd','eeeecbbbbb','aaaaabbbbb','aaaaabbbbb','aaaaabbbbb'],
       '1,1,6,6,6,8,8,12':['abcccccc','ddeeffff','ddeeffff','ddeeffff','gggggggg','hhhhhhhh'],
       '1,1,2,2,2,2,2,2,2,8,8':['acdefghi','bcdefghi','jjjjjjjj','kkkkkkkk'],
       '1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2':['abcdefgh','iijjkkll','mmnnoopp','qqrrsstt'],

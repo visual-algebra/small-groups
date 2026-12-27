@@ -74,6 +74,10 @@ const Catalogue=(()=>{
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
+    ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
+    ['GL23','GL_2(𝔽_3)',48,29,'General linear group','Other named groups'],
+    ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
+    ['A5','A_5',60,5,'Alternating group','Other named groups'],
     ['2O','2O',48,28,'Binary octahedral group','Other named groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
@@ -569,11 +573,80 @@ const Catalogue=(()=>{
       presentation:'⟨a,x | a^3 = x^2 = (ax)^3 = 1⟩',
       tip:'The three double transpositions form a Klein four-group together with the identity. Select it and take the quotient to see a three-cycle.'};
   }
-  function binaryOctahedral(){
-    // Inside SL₂(F₇), a⁴ = b³ = (ab)² = −I. Enumerate shortest positive
-    // words, reserving the eight powers of a for the outer octagon.
-    const product=([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%7);
-    const letters=[[0,6,1,3],[5,5,0,3]], matrices=[[1,0,0,1]],words=[''];
+  function icosahedral(){
+    // Right action on five letters. Walk with (12345) and (12)(34).
+    const permutations=[range(5)],ids=new Map([['01234',0]]);
+    const compose=(p,q)=>p.map(i=>q[i]);
+    for(const p of permutations)for(const g of [[1,2,3,4,0],[1,0,3,2,4]]){
+      const q=compose(p,g),id=q.join('');
+      if(ids.has(id))continue;
+      ids.set(id,permutations.length);
+      permutations.push(q);
+    }
+    const table=permutations.map(p=>permutations.map(q=>ids.get(compose(p,q).join(''))));
+    const mul=(x,y)=>table[x][y];
+    const labels=permutations.map(p=>{
+      let label='';
+      const seen=new Set();
+      for(let i=0;i<5;i++){
+        let cycle='';
+        for(let j=i;!seen.has(j);j=p[j]){seen.add(j);cycle+=j+1}
+        if(cycle.length>1)label+='('+cycle+')';
+      }
+      return label||'1';
+    });
+    return {gens:[1,2],alternate:[mul(1,2),2],mul,geometry:'icosahedral',
+      notation:{perm:'Permutations'},word:x=>labels[x],
+      matrix:x=>range(25).map(i=>permutations[x][Math.floor(i/5)]===i%5?'1':'0'),
+      matrixNames:['A','B'],aut:'S_5',outer:'C_2',
+      alias:'PSL_2(𝔽_5) · Icosahedron and dodecahedron rotations',
+      presentation:'⟨a,b | a^5 = b^2 = (ab)^3 = 1⟩',
+      tip:'The twelve red pentagons and twenty alternating hexagons form a soccer ball. Switch to the subgroup diagram to see the five point stabilizers merge into one class of copies of A₄.'};
+  }
+  function affineSeven(){
+    const powers=[1,3,2,6,4,5];
+    const matrix=x=>[powers[Math.floor(x/7)],x%7,0,1].map(String);
+    return {gens:[1,7],alternate:[7,8],geometry:'affineSeven',modulus:7,matrix,matrixNames:['R','S'],
+      mul:(x,y)=>(x%7+powers[Math.floor(x/7)]*(y%7))%7+7*((Math.floor(x/7)+Math.floor(y/7))%6),
+      notation:{rs:'Generators · r, s',maps:'Affine maps'},
+      word:(x,t)=>{
+        const [a,b]=matrix(x);
+        if(t==='maps')return (a==='1'?'':a)+'x'+(b==='0'?'':'+'+b);
+        return pow('r',x%7)+pow('s',Math.floor(x/7))||'1';
+      },
+      alias:'AGL_1(𝔽_7) · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
+      presentation:'⟨r,s | r^7 = s^6 = 1, srs^−1 = r^3⟩',
+      tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
+  }
+  const productMod=p=>([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%p);
+  function quaternionByNine(){
+    // Over F₁₉, u = −(1+i+j+k)/2 cycles i,j,k. The scalar 4 has order 9.
+    const product=productMod(19),one=[1,0,0,1],i=[0,1,18,0],j=[1,6,6,18],k=product(i,j);
+    const neg=a=>a.map(v=>(19-v)%19);
+    const quats=[one,i,neg(one),neg(i),j,k,neg(j),neg(k)];
+    const s=one.map((v,t)=>17*(v+i[t]+j[t]+k[t])%19);
+    const matrices=[];
+    let power=one;
+    for(let m=0;m<9;m++){
+      matrices.push(...quats.map(q=>product(q,power)));
+      power=product(power,s);
+    }
+    const ids=new Map(matrices.map((m,x)=>[m.join(),x]));
+    const table=matrices.map(a=>matrices.map(b=>ids.get(product(a,b).join())));
+    return {gens:[1,8],alternate:[4,8],geometry:'quaternionNine',modulus:19,
+      mul:(x,y)=>table[x][y],matrix:x=>matrices[x].map(String),matrixNames:['i','s'],
+      notation:{quat:'Quaternions and s'},word:x=>x<8?unit[x]:
+        (['','i','−','−i','j','k','−j','−k'][x%8]+pow('s',Math.floor(x/8))),
+      alias:'Extension of SL_2(𝔽_3) by C_3',aut:'C_3 × S_4',outer:'C_6',
+      presentation:'⟨i,j,s | i^4 = s^9 = 1, i^2 = j^2, ji = i^−1j, sis^−1 = j, sjs^−1 = ij⟩',
+      tip:'The action cycles i, j and k. Collapse ⟨s³⟩ to obtain SL₂(𝔽₃), then compare with the quotient by the full center of order six, which gives A₄.'};
+  }
+  function octahedralCover(key){
+    // Both covers have an order-eight lift of a four-cycle. In GL₂
+    // the second generator has order three and ab is an involution.
+    const linear=key==='GL23',modulus=linear?3:7,product=productMod(modulus);
+    const letters=linear?[[0,1,1,1],[1,2,0,1]]:[[0,6,1,3],[5,5,0,3]];
+    const matrices=[[1,0,0,1]],words=[''];
     const ids=new Map([['1,0,0,1',0]]);
     for(const [i,M] of matrices.entries())letters.forEach((g,j)=>{
       const next=product(M,g);
@@ -589,12 +662,12 @@ const Catalogue=(()=>{
       const rev=[...w].reverse();
       reverse[rev.reduce((x,g)=>mul(x,g==='a'?1:2),0)]=compact(rev.join(''));
     }
-    return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:'binaryOctahedral',
-      matrix:x=>matrices[x].map(String),modulus:7,matrixNames:['a','b'],
+    return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:linear?'linear':'binaryOctahedral',
+      matrix:(x,signed=false)=>matrices[x].map(v=>linear&&signed&&v===2?'−1':String(v)),modulus,matrixNames:['a','b'],
       notation:{words:'Words',reverse:'Reversed words'},word:(x,t)=>t==='reverse'?reverse[x]:compact(words[x]),
-      alias:'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
-      presentation:'⟨a,b | a^4 = b^3 = (ab)^2⟩',
-      tip:'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
+      alias:linear?'Aut(C_3^2) · SL_2(𝔽_3) ⋊ C_2':'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
+      presentation:linear?'⟨a,b | a^8 = b^3 = (ab)^2 = 1, a^4b = ba^4⟩':'⟨a,b | a^4 = b^3 = (ab)^2⟩',
+      tip:linear?'The determinant distinguishes the two cosets of SL₂(𝔽₃). Collapse the scalar matrices ±I to obtain S₄ acting on the four lines in the plane.':'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
   }
   function binary(){
     // Work directly over ℤ₃. R = −u and S = i, with u cycling i,j,k.
@@ -632,7 +705,9 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A4'?alternating():key==='2O'?binaryOctahedral():key==='SL23'?binary():split(key);
+      key==='A5'?icosahedral():key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():
+      ['2O','GL23'].includes(key)?octahedralCover(key):key==='SL23'?binary():split(key);
+    if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){
       reverseProducts(model,'rs',model.gens,[5,4]);
       reverseProducts(model,'ab',model.gens,[5,4],'ba');

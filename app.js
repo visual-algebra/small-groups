@@ -48,6 +48,7 @@
     order20:{title:'All five groups of order 20',keys:['C20','C10xC2','D10','Dic10','AGL15']},
     order24:{title:'All fifteen groups of order 24',keys:Catalogue.entries.filter(e=>e.size===24).sort((a,b)=>a.gap-b.gap).map(e=>e.key)},
     order27:{title:'All five groups of order 27',keys:['C27','C9xC3','C3x3','C9rtC3','Heis3']},
+    order48:{title:'Three groups of order 48 · Central quotients {S_4}',keys:['2O','GL23','S4xC2']},
     order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key)},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key)},
     dicyclic:{title:'Seven dicyclic groups',keys:['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']},
@@ -62,7 +63,7 @@
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
   const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
-    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    types:['A5','GL23','Q8rtC9','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
@@ -77,6 +78,7 @@
       if(A.key==='DQ8'&&s.notation==='pauli')return m('⟨X,Y,Z | X^2 = Y^2 = Z^2 = I, (XY)^2 = (YZ)^2 = (ZX)^2, (XY)^4 = I⟩');
       if(A.key==='DQ8'&&s.notation==='words')return m('⟨r,s,f | r^4 = f^2 = 1, r^2 = s^2, rsr = s, frf = r^3, fsf = s^3⟩');
       if(A.shape&&s.notation==='perm')return m('r = '+W(1)+',  f = '+W(n));
+      if(A.key==='A5')return m('a = '+W(1)+', b = '+W(2));
       if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
       if(A.key==='V4')return m(A.presentation);
@@ -164,7 +166,7 @@
     const lattice=compareView==='lattice',groups=comparedGroups();
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
-    const help=lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
+    const help=comparisonId==='order48'?'Each center has order 2 and each central quotient is '+m('S_4')+'. Choose order 2 to compare the involutions, then explore a group and collapse its center.':lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'. Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
@@ -287,7 +289,7 @@
       const config=comparisons[id];
       examples=id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView='graph';compareTypes=id==='order12';compareCenter=false;compareNormal=false;compareClasses=false;
+      compareView='graph';compareTypes=id==='order12'||id==='order48';compareCenter=false;compareNormal=false;compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
@@ -800,6 +802,10 @@
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
     }
+    if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.gens];
+    if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
+    if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
+    if(A.key==='A5')items[0]=['auto','Truncated icosahedron · Soccer ball',A.gens];
     if(A.key==='S4xC2'){
       items[0]=['auto','Octagonal face · Six rings',A.gens];
       items.push(['hexFace','Hexagonal face',A.gens],['squareFace','Square face',A.gens],
@@ -982,7 +988,7 @@
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -990,7 +996,7 @@
       ${pair('GAP SmallGroup ID','['+size+', '+A.gap+'] &nbsp; '+lmfdb())}
       ${pair('Presentation',A.custom&&A.key!=='DQ8'?m(A.presentation):presentation())}
       ${pair('Matrix representation '+m(matrixGroup),representation())}
-      ${pair('Properties',abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(size===32?' · Nilpotent of class '+(A.key==='SA16'?2:A.key==='DQ16'?3:4):A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
+      ${pair('Properties',A.key==='A5'?'Nonabelian · Simple · Perfect':abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(size===32?' · Nilpotent of class '+(A.key==='SA16'?2:A.key==='DQ16'?3:4):A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
       ${pair('Exponent',A.elements.slice(1).map(x=>A.order(x)).reduce((k,v)=>{let r=k;while(r%v)r+=k;return r},1))}
       ${pair('Center '+m('Z(G)'),pick(A.center))}
       ${pair('Commutator '+m('G')+'<sup class="prime">′</sup>',pick(A.derived))}
@@ -1786,6 +1792,7 @@
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
       ['compare16','Follow a generator to see how the four actions change the edges.'],
+      ['order48','Compare three groups with center of order two and quotient S₄.'],
       ['polyhedra','Compare the tetrahedron and cube groups through their Cayley graphs.'],
       ['order27','Compare element orders in the five groups, including the Heisenberg group.']
     ];

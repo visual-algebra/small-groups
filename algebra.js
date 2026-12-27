@@ -75,6 +75,9 @@ function smallType(xs,order,commute){
   if(m===9)return 'C_3^2';
   if(m===10)return 'D_5';
   if(m===14)return 'D_7';
+  if(m===21)return 'C_7 ⋊ C_3';
+  if(m===36&&orders.includes(9))return 'V_4 ⋊ C_9';
+  if(m===24&&orders.includes(12))return 'Q_8 × C_3';
   // The index-two subgroups and central quotient of the full cube group.
   if(m===24&&orders.filter(x=>x===2).length===1)return 'SL_2(ℤ_3)';
   if(m===24&&!orders.includes(6)&&orders.includes(4))return 'S_4';

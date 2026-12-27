@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore Cayley graphs, cycle graphs, and subgroup lattices of groups through order 32 and the full symmetry group of the cube. Compare left and right cosets, collapse cosets to see quotient groups, and select a conjugacy class to find centralizers and normalizers.">
+  <meta name="description" content="Explore Cayley graphs, cycle graphs, and subgroup lattices of groups through order 31 and selected groups of orders 32, 42, 48, 60 and 72. Compare left and right cosets, collapse cosets to see quotient groups, and select a conjugacy class to find centralizers and normalizers.">
   <title>Small group explorer · Visual Algebra</title>
   <style>
 /* KaTeX fonts
@@ -1470,6 +1470,9 @@ function smallType(xs,order,commute){
   if(m===9)return 'C_3^2';
   if(m===10)return 'D_5';
   if(m===14)return 'D_7';
+  if(m===21)return 'C_7 ⋊ C_3';
+  if(m===36&&orders.includes(9))return 'V_4 ⋊ C_9';
+  if(m===24&&orders.includes(12))return 'Q_8 × C_3';
   // The index-two subgroups and central quotient of the full cube group.
   if(m===24&&orders.filter(x=>x===2).length===1)return 'SL_2(ℤ_3)';
   if(m===24&&!orders.includes(6)&&orders.includes(4))return 'S_4';
@@ -1881,6 +1884,10 @@ const Catalogue=(()=>{
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
+    ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
+    ['GL23','GL_2(𝔽_3)',48,29,'General linear group','Other named groups'],
+    ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
+    ['A5','A_5',60,5,'Alternating group','Other named groups'],
     ['2O','2O',48,28,'Binary octahedral group','Other named groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
@@ -2376,11 +2383,80 @@ const Catalogue=(()=>{
       presentation:'⟨a,x | a^3 = x^2 = (ax)^3 = 1⟩',
       tip:'The three double transpositions form a Klein four-group together with the identity. Select it and take the quotient to see a three-cycle.'};
   }
-  function binaryOctahedral(){
-    // Inside SL₂(F₇), a⁴ = b³ = (ab)² = −I. Enumerate shortest positive
-    // words, reserving the eight powers of a for the outer octagon.
-    const product=([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%7);
-    const letters=[[0,6,1,3],[5,5,0,3]], matrices=[[1,0,0,1]],words=[''];
+  function icosahedral(){
+    // Right action on five letters. Walk with (12345) and (12)(34).
+    const permutations=[range(5)],ids=new Map([['01234',0]]);
+    const compose=(p,q)=>p.map(i=>q[i]);
+    for(const p of permutations)for(const g of [[1,2,3,4,0],[1,0,3,2,4]]){
+      const q=compose(p,g),id=q.join('');
+      if(ids.has(id))continue;
+      ids.set(id,permutations.length);
+      permutations.push(q);
+    }
+    const table=permutations.map(p=>permutations.map(q=>ids.get(compose(p,q).join(''))));
+    const mul=(x,y)=>table[x][y];
+    const labels=permutations.map(p=>{
+      let label='';
+      const seen=new Set();
+      for(let i=0;i<5;i++){
+        let cycle='';
+        for(let j=i;!seen.has(j);j=p[j]){seen.add(j);cycle+=j+1}
+        if(cycle.length>1)label+='('+cycle+')';
+      }
+      return label||'1';
+    });
+    return {gens:[1,2],alternate:[mul(1,2),2],mul,geometry:'icosahedral',
+      notation:{perm:'Permutations'},word:x=>labels[x],
+      matrix:x=>range(25).map(i=>permutations[x][Math.floor(i/5)]===i%5?'1':'0'),
+      matrixNames:['A','B'],aut:'S_5',outer:'C_2',
+      alias:'PSL_2(𝔽_5) · Icosahedron and dodecahedron rotations',
+      presentation:'⟨a,b | a^5 = b^2 = (ab)^3 = 1⟩',
+      tip:'The twelve red pentagons and twenty alternating hexagons form a soccer ball. Switch to the subgroup diagram to see the five point stabilizers merge into one class of copies of A₄.'};
+  }
+  function affineSeven(){
+    const powers=[1,3,2,6,4,5];
+    const matrix=x=>[powers[Math.floor(x/7)],x%7,0,1].map(String);
+    return {gens:[1,7],alternate:[7,8],geometry:'affineSeven',modulus:7,matrix,matrixNames:['R','S'],
+      mul:(x,y)=>(x%7+powers[Math.floor(x/7)]*(y%7))%7+7*((Math.floor(x/7)+Math.floor(y/7))%6),
+      notation:{rs:'Generators · r, s',maps:'Affine maps'},
+      word:(x,t)=>{
+        const [a,b]=matrix(x);
+        if(t==='maps')return (a==='1'?'':a)+'x'+(b==='0'?'':'+'+b);
+        return pow('r',x%7)+pow('s',Math.floor(x/7))||'1';
+      },
+      alias:'AGL_1(𝔽_7) · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
+      presentation:'⟨r,s | r^7 = s^6 = 1, srs^−1 = r^3⟩',
+      tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
+  }
+  const productMod=p=>([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%p);
+  function quaternionByNine(){
+    // Over F₁₉, u = −(1+i+j+k)/2 cycles i,j,k. The scalar 4 has order 9.
+    const product=productMod(19),one=[1,0,0,1],i=[0,1,18,0],j=[1,6,6,18],k=product(i,j);
+    const neg=a=>a.map(v=>(19-v)%19);
+    const quats=[one,i,neg(one),neg(i),j,k,neg(j),neg(k)];
+    const s=one.map((v,t)=>17*(v+i[t]+j[t]+k[t])%19);
+    const matrices=[];
+    let power=one;
+    for(let m=0;m<9;m++){
+      matrices.push(...quats.map(q=>product(q,power)));
+      power=product(power,s);
+    }
+    const ids=new Map(matrices.map((m,x)=>[m.join(),x]));
+    const table=matrices.map(a=>matrices.map(b=>ids.get(product(a,b).join())));
+    return {gens:[1,8],alternate:[4,8],geometry:'quaternionNine',modulus:19,
+      mul:(x,y)=>table[x][y],matrix:x=>matrices[x].map(String),matrixNames:['i','s'],
+      notation:{quat:'Quaternions and s'},word:x=>x<8?unit[x]:
+        (['','i','−','−i','j','k','−j','−k'][x%8]+pow('s',Math.floor(x/8))),
+      alias:'Extension of SL_2(𝔽_3) by C_3',aut:'C_3 × S_4',outer:'C_6',
+      presentation:'⟨i,j,s | i^4 = s^9 = 1, i^2 = j^2, ji = i^−1j, sis^−1 = j, sjs^−1 = ij⟩',
+      tip:'The action cycles i, j and k. Collapse ⟨s³⟩ to obtain SL₂(𝔽₃), then compare with the quotient by the full center of order six, which gives A₄.'};
+  }
+  function octahedralCover(key){
+    // Both covers have an order-eight lift of a four-cycle. In GL₂
+    // the second generator has order three and ab is an involution.
+    const linear=key==='GL23',modulus=linear?3:7,product=productMod(modulus);
+    const letters=linear?[[0,1,1,1],[1,2,0,1]]:[[0,6,1,3],[5,5,0,3]];
+    const matrices=[[1,0,0,1]],words=[''];
     const ids=new Map([['1,0,0,1',0]]);
     for(const [i,M] of matrices.entries())letters.forEach((g,j)=>{
       const next=product(M,g);
@@ -2396,12 +2472,12 @@ const Catalogue=(()=>{
       const rev=[...w].reverse();
       reverse[rev.reduce((x,g)=>mul(x,g==='a'?1:2),0)]=compact(rev.join(''));
     }
-    return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:'binaryOctahedral',
-      matrix:x=>matrices[x].map(String),modulus:7,matrixNames:['a','b'],
+    return {mul,gens:[1,2],alternate:[1,mul(1,2)],geometry:linear?'linear':'binaryOctahedral',
+      matrix:(x,signed=false)=>matrices[x].map(v=>linear&&signed&&v===2?'−1':String(v)),modulus,matrixNames:['a','b'],
       notation:{words:'Words',reverse:'Reversed words'},word:(x,t)=>t==='reverse'?reverse[x]:compact(words[x]),
-      alias:'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
-      presentation:'⟨a,b | a^4 = b^3 = (ab)^2⟩',
-      tip:'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
+      alias:linear?'Aut(C_3^2) · SL_2(𝔽_3) ⋊ C_2':'Double cover of S_4',aut:'S_4 × C_2',outer:'C_2',
+      presentation:linear?'⟨a,b | a^8 = b^3 = (ab)^2 = 1, a^4b = ba^4⟩':'⟨a,b | a^4 = b^3 = (ab)^2⟩',
+      tip:linear?'The determinant distinguishes the two cosets of SL₂(𝔽₃). Collapse the scalar matrices ±I to obtain S₄ acting on the four lines in the plane.':'Four red steps reach the unique involution. Collapse the center to obtain the octahedral rotation group S₄.'};
   }
   function binary(){
     // Work directly over ℤ₃. R = −u and S = i, with u cycling i,j,k.
@@ -2439,7 +2515,9 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A4'?alternating():key==='2O'?binaryOctahedral():key==='SL23'?binary():split(key);
+      key==='A5'?icosahedral():key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():
+      ['2O','GL23'].includes(key)?octahedralCover(key):key==='SL23'?binary():split(key);
+    if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){
       reverseProducts(model,'rs',model.gens,[5,4]);
       reverseProducts(model,'ab',model.gens,[5,4],'ba');
@@ -2631,6 +2709,21 @@ function groupGeometry(A,polar){
       return {pts,grid:!layers,layers,width,height};
     }
     if(s.layout==='circle'||geometry==='circle')return {pts:elements.map(i=>polar(i,size,Math.max(114,size*12)))};
+    if(key==='A5'){
+      // Schlegel diagram of a truncated icosahedron. Cross a blue edge
+      // to reach the next pentagon, then walk around it with a.
+      const [a,b]=gens;
+      ring(0,a).forEach((v,i)=>{
+        const place=(x,deg,r)=>pts[x]=point((90+i*72+deg)*Math.PI/180,r);
+        place(v,0,90);
+        const near=ring(mul(v,b),a);
+        near.forEach((x,j)=>place(x,[0,-20,-11,11,20][j],[188,253,349,349,253][j]));
+        const far=ring(mul(near[2],b),a);
+        far.forEach((x,j)=>place(x,[-22,-50,-56,-36,-16][j],[445,445,554,650,554][j]));
+        place(mul(far[3],b),-36,850);
+      });
+      return {pts};
+    }
     if(key==='V4')return {pts:elements.map(x=>polar([0,1,3,2][x]+.5,4,170))};
     if(geometry==='truncated')return truncatedCube();
     if(geometry==='octahedral'&&s.layout==='prism'){
@@ -2793,11 +2886,23 @@ function groupGeometry(A,polar){
       }
       return {pts};
     }
-    if(key==='2O'){
+    if(key==='C7rtC6'){
+      // Each spoke is a coset of the complement. Moving inward changes
+      // the translation step by a factor of three modulo seven.
+      return {pts:elements.map(x=>polar(x%7,7,526-84*Math.floor(x/7))),affineRings:true};
+    }
+    if(key==='Q8rtC9'){
+      // Columns are copies of Q₈. The successive red steps are i,j,k.
+      const order=[0,1,2,3,4,7,6,5];
+      return {pts:elements.map(x=>polar(Math.floor(x/8),9,108+82*order.indexOf(x%8))),quaternionRings:true};
+    }
+    if(key==='2O'||key==='GL23'){
       const [a,b]=gens,B=A.inverse(b),ba=mul(b,A.inverse(a));
       // Left translates of the six representatives, as in Group Presentations.
-      for(const [v,r,phase] of [[0,540,0],[b,448,.171],[B,356,5.283],[ba,264,5.994],
-        [mul(B,a),172,6.259],[mul(ba,b),80,5.903]]){
+      const sites=key==='GL23'?
+        [[0,585,0],[b,466,-.32],[B,466,.32],[ba,283,.78],[mul(B,a),283,-.78],[mul(ba,b),138,0]]:
+        [[0,540,0],[b,448,.171],[B,356,5.283],[ba,264,5.994],[mul(B,a),172,6.259],[mul(ba,b),80,5.903]];
+      for(const [v,r,phase] of sites){
         ring(0,a).forEach((x,j)=>pts[mul(x,v)]=point((phase+j)*Math.PI/4-(r===80?.15:0),r));
       }
       return {pts,octagons:true};
@@ -2869,6 +2974,68 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(key==='A5'){
+      // The 31 maximal cyclic subgroups meet only at the identity.
+      pts[0]=[270,196];
+      // Center the six pentagons above and the involutions below.
+      const ofOrder=n=>paths.filter(c=>c.length===n);
+      const triangles=ofOrder(3);
+      let sector=53/4-9;
+      for(const cycle of [...ofOrder(5),...triangles.slice(0,5),...ofOrder(2),...triangles.slice(5)]){
+        const width=cycle.length===5?3:cycle.length===3?2:1;
+        const mid=sector+width/2;
+        cycle.slice(1).forEach((x,i)=>{
+          const offsets=width===3?[-1,-.52,.52,1]:width===2?[-.51,.51]:[0];
+          pts[x]=polar(mid+offsets[i],53,width===3&&(i===1||i===2)?670:520);
+        });
+        sector+=width;
+      }
+      return {pts,paths};
+    }
+    if(key==='C7rtC6'){
+      // Seven point stabilizers and the translation group meet only at 1.
+      pts[0]=[270,196];
+      paths.forEach((p,i)=>p.slice(1).forEach((x,j)=>{
+        const t=(j+1)/p.length;
+        pts[x]=point(Math.PI/2+i*Math.PI/4+(t-.5)*.93,200+220*Math.sin(Math.PI*t));
+      }));
+      return {pts,paths};
+    }
+    if(key==='Q8rtC9'){
+      // Every maximal cycle contains the center C₆. Orient each cycle
+      // consistently, then place its intervening vertices on a separate track.
+      const hubs=ring(0,26);
+      hubs.forEach((x,i)=>pts[x]=polar(i,6,460));
+      paths.forEach((path,i)=>{
+        const step=path.length/6;
+        if(path[step]!==hubs[1])path=paths[i]=[0,...path.slice(1).reverse()];
+        path.forEach((x,j)=>{
+          if(j%step===0)return;
+          const side=Math.floor(j/step),t=(j%step)/step;
+          const a=pts[hubs[side]],b=pts[hubs[(side+1)%6]];
+          const offset=(i-3)*83;
+          pts[x]=[a[0]*(1-t)+b[0]*t+offset*(a[0]+b[0]-540)/(460*Math.sqrt(3)),
+            a[1]*(1-t)+b[1]*t+offset*(a[1]+b[1]-392)/(460*Math.sqrt(3))];
+        });
+      });
+      return {pts,paths};
+    }
+    if(key==='GL23'){
+      // Seven even cycles share ±I. Twelve additional involutions are
+      // leaves of the identity on the opposite side.
+      const z=A.center.members.find(Boolean);
+      pts[0]=[270,430];pts[z]=[270,-225];
+      paths.forEach((p,i)=>{
+        if(p.length===2){pts[p[1]]=point(-Math.PI/2+(i-12.5)*.25,345);return}
+        p.forEach((x,j)=>{
+          if(!j||x===z)return;
+          const t=Math.min(j,p.length-j)*2/p.length;
+          const dx=(j*2<p.length?1:-1)*(60+94*i);
+          pts[x]=[270+dx*4*t*(1-t),430-655*t];
+        });
+      });
+      return {pts,paths};
+    }
     if(key==='2O'){
       // Every maximal cycle runs from 1 to −1 and back. Put each half
       // on a parabola with a common vertical parameter, nested by order.
@@ -3425,6 +3592,40 @@ function groupGeometry(A,polar){
       });
       columns[key]=ranks;
     }
+    if(key==='A5'){
+      // Chapter 3, slides 74 and 43. Align each Sylow subgroup with
+      // its normalizer. Three involutions sit below each Klein four.
+      const span=(n,c,d=1)=>spread(n,c-(n-1)*d/2,d);
+      const above=(row,h)=>row.findIndex(k=>A.contains(k.members,h.members));
+      const fours=rows.get(4),twos=rows.get(2);
+      const positions=span(5,0),left=span(10,-14.5),right=span(6,16.5);
+      const column=h=>positions[above(rows.get(12),h)];
+      columns.A5=diagram?[0,0,2.65,-2.65,2.65,0,-2.65,0,0].map((x,i)=>
+        [...rows.values()][i].map(()=>x)):[[2],positions,right,left,
+        rows.get(5).map(h=>right[above(rows.get(10),h)]),fours.map(column),
+        rows.get(3).map(h=>left[above(rows.get(6),h)]),
+        twos.map(h=>{
+          const k=fours[above(fours,h)];
+          return 2.55*column(k)+.85*(twos.filter(t=>A.contains(k.members,t.members)).indexOf(h)-1);
+        }),[2]];
+    }
+    if(key==='C7rtC6'){
+      const complements=rows.get(6),sites=spread(7,-2.5,1.3);
+      const below=(m,dx)=>rows.get(m).map(h=>sites[complements.findIndex(k=>A.contains(k.members,h.members))]+dx);
+      columns[key]=[[0],[-5.6],[-3.8],[-5.6],sites,below(3,-.43),below(2,.43),[0]];
+    }
+    if(key==='Q8rtC9'){
+      const match=(m,n)=>rows.get(m).map(h=>rows.get(n).findIndex(k=>A.contains(k.members,h.members)));
+      columns[key]=[[0],[-2.7],spread(4,.8,1.45),[-5,-3.6,-2.2],
+        match(9,18).map(i=>.8+1.45*i),[-5.6],[0],match(4,12).map(i=>-5+1.4*i),[2.8],[-2.7],[0]];
+    }
+    if(key==='GL23'){
+      const six=spread(4,-8,1.35);
+      columns[key]=[[0],[-2.6],[1,3.7,6.4],six,[.85,2.15,3.45,5,6.3,7.6,-.6],
+        [...six,...spread(4,-2.4,1.35),...spread(4,3.4,1.35)],
+        [-2.6,-1.3,0,...spread(6,1.35,1.25)],
+        six,[...spread(12,-3.4,1.08),-5.8],[0]];
+    }
     const axis=columns[key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
     const step=staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
@@ -3437,8 +3638,12 @@ function groupGeometry(A,polar){
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const margin=['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
-    const levels=key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'?[0,2,3,4,6]:
+    const margin=key==='A5'&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:key==='S4'?135:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
+    const levels=key==='GL23'?[0,1.4,1.85,2.7,3.15,4.55,5.8,6.2,7.65,9]:
+      key==='C7rtC6'?[0,1,1.45,2.4,2.8,4,4.6,6]:
+      key==='Q8rtC9'?[0,1.1,1.6,2.45,3.1,3.7,4.25,5,5.65,6.4,7.65]:
+      key==='A5'?
+      (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.2,1.65,2.5,3.1,4,4.65,5.65,6.2,7.5]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.42,3.1,3.42,5.1,5.42,7.1,7.42,8.82]:key==='A4'?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='D9'?[0,.85,1.85,3.05,3.45,5.15]:
       key==='D16'?[0,.65,1.3,2.2,3.6,5]:
@@ -3456,13 +3661,13 @@ function groupGeometry(A,polar){
       [...rows.keys()].map((_,i)=>i);
     const gap=staircase&&size===27?154:geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
+      GL23:168,C7rtC6:179,Q8rtC9:152,A5:108,S4xC2:155,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
       D16:285,SD16:201,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C2x5:109,C4xC2x3:109,
       D14:239,Dic14:166,C14xC2:192,C3x3:252,Heis3:215,D15:139,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:169,A4xC2:89,C3rtD3:180,AGL15:175,Dic10:175,C10xC2:175,
       D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:218,D4xC2:275,Q8xC2:147,C6xV4:130,D3xV4:185,V4rtC4:160,
       D3xC3:151,D3xC4:146,D4xC3:117,D5xC3:120})[key]||110;
-    const top=overview?160:groups.length>300?110:77;
+    const top=key==='A5'&&!diagram?158:overview?160:groups.length>300?110:77;
     // Wide diagrams have room to separate the levels without moving
     // any class horizontally or changing the relative order heights.
     const stepY=diagram&&A.center.id!=='G'&&levels.at(-1)?
@@ -3537,7 +3742,7 @@ function diagramsFor(A) {
     return notation==='fr'?'f'+exp((size-x)%n):exp(x-n)+'f';
   }
   const additive=t=>['add','coords','binary'].includes(t);
-  const typeLabel=(type,s)=>A.key==='S4'&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
+  const typeLabel=(type,s)=>['S4','A5'].includes(A.key)&&type==='D_3'?'S_3':additive(s.notation)?type.replaceAll('V_4','ℤ_2^2').replaceAll('C_','ℤ_'):type;
   function name(h,s) {
     if(h.id==='G')return !A.custom&&n===3 && s.notation==='perm'?'S_3':typeLabel(A.type,s);
     if(A.custom){
@@ -3816,7 +4021,7 @@ function diagramsFor(A) {
     if(s.radius&&s.notation==='perm')return Math.min(22,s.radius*1.7/(.5*w.length-.2));
     if(s.radius)return Math.min(s.radius*1.02,1.68*s.radius/em(w));
     if(s.notation==='maps'&&w.length>=3)return 14;
-    if(A.key==='S4xC2'||A.key==='2O')return Math.min(23,38/em(w));
+    if(A.key==='S4xC2'||A.key==='2O'||A.key==='GL23')return Math.min(23,38/em(w));
     if(s.notation==='perm')return 16;
     if(/^[a-zA-Z]+(?:\^\d+[a-zA-Z]*)+$/.test(w))return Math.min(23,Math.floor(37/(em(w)-0.08*(w.match(/[rs]/g)?.length||0))));
     if(A.geometry==='action20'&&w.length>3)return 18;
@@ -3862,10 +4067,14 @@ function diagramsFor(A) {
   }
   function cayley(s,h) {
     // Override only this drawing. Keep the selected notation for hover and linked views.
+    if(A.key==='A4'&&(s.thumbnail||s.previewHeadSize||s.compare)){
+      const tiny=!!s.previewHeadSize;
+      s={...s,radius:tiny?16:19,previewHeadSize:tiny?49:27};
+    }
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings}=s.layout==='product'?productGrid(s.factors):layout(s);
+    const {pts,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings,affineRings,quaternionRings}=s.layout==='product'?productGrid(s.factors):layout(s);
     const look=appearance(s,h),cs=palette(s.gens).slice();
     if(s.factors){
       const ink=[['#1855c7','#3885e6','#173679','#007ca4'],['#d52e2b','#a31c53','#f06238']];
@@ -3918,7 +4127,7 @@ function diagramsFor(A) {
       // vertices and shares their arrowheads. Only neighbors use the rim.
       const single=s.layout==='circle'||(A.geometry==='circle'&&(!s.layout||s.layout==='auto'));
       const jump=single&&Math.acos(Math.cos(angle(a)-angle(b)))>2*Math.PI/size+.001;
-      const circle=geo&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
+      const circle=geo&&A.key!=='A5'&&!(A.key==='GL23'&&octagons&&g===2)&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01 && (A.geometry!=='rings'||g===1||g===n-1);
       if((geo||s.factors)&&!split&&!spokes&&!depth&&s.layout!=='prism'&&s.layout!=='product'){
         if(jump&&!reverse&&Math.acos(Math.cos(angle(a)-angle(b)))<1.2){
@@ -4010,6 +4219,8 @@ function diagramsFor(A) {
           bend=20;
         }
       }
+      if(affineRings&&g===7&&chord>400)bend=174;
+      if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
       if(s.factors&&!grid&&!onRim&&bend){
@@ -4073,6 +4284,11 @@ function diagramsFor(A) {
       if(cycle.length===1||cycle.length===2&&j)return '';
       const u=cycle[(j+1)%cycle.length];
       const color=cycle.length===2?'#283d47':cycleInk[i%cycleInk.length];
+      if(A.key==='GL23'&&cycle.length>2){
+        if(j!==0&&j!==cycle.length/2)return '';
+        const dx=(j===0?1:-1)*(60+94*i);
+        return path('M'+pts[0]+' Q'+(270+2*dx)+' 102.5 '+pts[cycle[cycle.length/2]],color);
+      }
       if(A.key==='2O'){
         if(j!==0&&j!==cycle.length/2)return '';
         const dx=(j===0?1:-1)*(48+92*i);
@@ -4099,6 +4315,7 @@ function diagramsFor(A) {
         const delta=tip[0]-270;
         return path(`M${pole} Q${270+delta*.66} ${(pole[1]+196)/2} ${tip}`,color);
       }
+      if(A.key==='Q8rtC9')return path('M'+pts[v]+' L'+pts[u],color);
       return edge(pts[v],pts[u],color,geometry.bend(pts,v,u,disc(s)));
     }).join('')).join('');
     if(mini){
@@ -4264,8 +4481,8 @@ function diagramsFor(A) {
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
-    const numberSize=overview?96:scales?Math.round(Math.min(48,spacing*.8,Math.max(28,custom.width*.041))):0;
-    const titleSize=overview?61:Math.min(31,Math.round(numberSize*.74));
+    const numberSize=A.key==='A5'&&!diagram?68:overview?96:scales?Math.round(Math.min(48,spacing*.8,Math.max(28,custom.width*.041))):0;
+    const titleSize=A.key==='A5'&&!diagram?54:overview?61:Math.min(31,Math.round(numberSize*.74));
     const inset=Math.ceil(1.55*titleSize);
     // On narrow portrait screens the 35 order-four subgroups run down
     // the page. Keep their labels horizontal and transpose both scales.
@@ -4291,11 +4508,11 @@ function diagramsFor(A) {
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
-    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
+    const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['GL23','Q8rtC9','C7rtC6','A5','A4','S4','Dic6','Dic10','Dic12','Dic14','AGL15',
       'C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32',
       'D7','D11','D13','D10','D14','C7rtC3','C4rtC4','C4xC4','D8','SD8','C3rtC8','Q8xC3','SL23','C6xC3','C12xC2'].includes(A.key));
     const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
-      A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
@@ -4596,6 +4813,10 @@ function diagramsFor(A) {
   function partitionPlan(){
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      '1,6,7,7,7,7,7':['abbbbbb','ccccccc','ddddddd','eeeeeee','fffffff','ggggggg'],
+      '1,1,1,1,1,1,4,4,4,4,4,4,4,4,4,4,4,4,6,6,6':[
+        'abcccccc','ddddeeee','ffffgggg','hijjjjjj','kkkkllll','mmmmnnnn','opqqqqqq','rrrrssss','ttttuuuu'],
+      '1,12,12,15,20':['eeeedddddd','eeeedddddd','eeeecbbbbb','aaaaabbbbb','aaaaabbbbb','aaaaabbbbb'],
       '1,1,6,6,6,8,8,12':['abcccccc','ddeeffff','ddeeffff','ddeeffff','gggggggg','hhhhhhhh'],
       '1,1,2,2,2,2,2,2,2,8,8':['acdefghi','bcdefghi','jjjjjjjj','kkkkkkkk'],
       '1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2':['abcdefgh','iijjkkll','mmnnoopp','qqrrsstt'],
@@ -4907,7 +5128,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const labels=['Cayley graph','Product layout','Subgroup lattice'];
     function render(item,index){
       const {a,d,state,pair}=item;
-      const s={...state,bare:hide,dots:hide,diagram:v==='diagram',index:!hide,order:!hide};
+      const s={...state,types:['A5','GL23','Q8rtC9','C7rtC6'].includes(a.key),bare:hide,dots:hide,diagram:v==='diagram',index:!hide,order:!hide};
       if(pair){
         s.factors=pair;
         s.gens=pair.flatMap(h=>h.gens);
@@ -5061,6 +5282,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     order20:{title:'All five groups of order 20',keys:['C20','C10xC2','D10','Dic10','AGL15']},
     order24:{title:'All fifteen groups of order 24',keys:Catalogue.entries.filter(e=>e.size===24).sort((a,b)=>a.gap-b.gap).map(e=>e.key)},
     order27:{title:'All five groups of order 27',keys:['C27','C9xC3','C3x3','C9rtC3','Heis3']},
+    order48:{title:'Three groups of order 48 · Central quotients {S_4}',keys:['2O','GL23','S4xC2']},
     order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key)},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key)},
     dicyclic:{title:'Seven dicyclic groups',keys:['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']},
@@ -5075,7 +5297,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
   const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
-    types:false, mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    types:['A5','GL23','Q8rtC9','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
@@ -5090,6 +5312,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       if(A.key==='DQ8'&&s.notation==='pauli')return m('⟨X,Y,Z | X^2 = Y^2 = Z^2 = I, (XY)^2 = (YZ)^2 = (ZX)^2, (XY)^4 = I⟩');
       if(A.key==='DQ8'&&s.notation==='words')return m('⟨r,s,f | r^4 = f^2 = 1, r^2 = s^2, rsr = s, frf = r^3, fsf = s^3⟩');
       if(A.shape&&s.notation==='perm')return m('r = '+W(1)+',  f = '+W(n));
+      if(A.key==='A5')return m('a = '+W(1)+', b = '+W(2));
       if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
       if(A.key==='V4')return m(A.presentation);
@@ -5177,7 +5400,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const lattice=compareView==='lattice',groups=comparedGroups();
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
-    const help=lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
+    const help=comparisonId==='order48'?'Each center has order 2 and each central quotient is '+m('S_4')+'. Choose order 2 to compare the involutions, then explore a group and collapse its center.':lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'. Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
@@ -5300,7 +5523,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const config=comparisons[id];
       examples=id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView='graph';compareTypes=id==='order12';compareCenter=false;compareNormal=false;compareClasses=false;
+      compareView='graph';compareTypes=id==='order12'||id==='order48';compareCenter=false;compareNormal=false;compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
@@ -5813,6 +6036,10 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
     }
+    if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.gens];
+    if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
+    if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
+    if(A.key==='A5')items[0]=['auto','Truncated icosahedron · Soccer ball',A.gens];
     if(A.key==='S4xC2'){
       items[0]=['auto','Octagonal face · Six rings',A.gens];
       items.push(['hexFace','Hexagonal face',A.gens],['squareFace','Square face',A.gens],
@@ -5995,7 +6222,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -6003,7 +6230,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       ${pair('GAP SmallGroup ID','['+size+', '+A.gap+'] &nbsp; '+lmfdb())}
       ${pair('Presentation',A.custom&&A.key!=='DQ8'?m(A.presentation):presentation())}
       ${pair('Matrix representation '+m(matrixGroup),representation())}
-      ${pair('Properties',abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(size===32?' · Nilpotent of class '+(A.key==='SA16'?2:A.key==='DQ16'?3:4):A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
+      ${pair('Properties',A.key==='A5'?'Nonabelian · Simple · Perfect':abelian?'Abelian · Solvable':'Nonabelian · Solvable'+(size===32?' · Nilpotent of class '+(A.key==='SA16'?2:A.key==='DQ16'?3:4):A.custom&&size===16?' · Nilpotent of class '+(['D8','SD8','Q16'].includes(A.key)?3:2):size===27||n===4?' · Nilpotent of class 2':''))}
       ${pair('Exponent',A.elements.slice(1).map(x=>A.order(x)).reduce((k,v)=>{let r=k;while(r%v)r+=k;return r},1))}
       ${pair('Center '+m('Z(G)'),pick(A.center))}
       ${pair('Commutator '+m('G')+'<sup class="prime">′</sup>',pick(A.derived))}
@@ -6799,6 +7026,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
       ['compare16','Follow a generator to see how the four actions change the edges.'],
+      ['order48','Compare three groups with center of order two and quotient S₄.'],
       ['polyhedra','Compare the tetrahedron and cube groups through their Cayley graphs.'],
       ['order27','Compare element orders in the five groups, including the Heisenberg group.']
     ];

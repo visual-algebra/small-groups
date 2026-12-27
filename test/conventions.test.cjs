@@ -113,7 +113,7 @@ test('products of displayed permutations compose in the selected direction',()=>
     if(base.dic||!base.shape&&!base.notation?.perm)continue;
     for(const side of ['right','left']){
       const a=base.withAction(side),d=D.forGroup(a),label=x=>d.word(x,'perm');
-      const points=Array.from({length:a.shape?a.n:4},(_,i)=>i+1);
+      const points=Array.from({length:a.shape?a.n:a.key==="A5"?5:4},(_,i)=>i+1);
       const images=a.elements.map(x=>points.map(i=>apply(label(x),i)));
       if(a.key==='D3'){
         assert.equal(label(1),'(123)');
