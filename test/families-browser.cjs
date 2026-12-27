@@ -40,7 +40,7 @@ const {pathToFileURL}=require('node:url');
       assert.equal(new Set(keys).size,keys.length,id);
       const product=id==='direct'||id==='semidirect';
       if(product){
-        assert.equal(keys.length,id==='direct'?52:51);
+        assert.equal(keys.length,id==='direct'?52:60);
         assert.ok(keys.includes('D6'));
         assert.equal(await p.locator('.family-product').count(),keys.length);
         assert.equal(await p.locator('.vc-products,.factor-ring').count(),0);
