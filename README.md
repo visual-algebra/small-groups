@@ -61,7 +61,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the five groups of order 12](https://visual-algebra.github.io/small-groups/#order12) and choose **Subgroup lattices**. The rows show orders 12, 6, 4, 3, 2 and 1 as in Chapter 5. Notice the gap at order 6 in A₄. Toggle **Subgroup conjugacy classes** and select order 4 to compare the Sylow 2-subgroups. All comparisons use the same height for subgroups of the same order within the comparison.
 
-[Chapter 6, SmallGroup(32,15)](index.html#C8dotC4) is the nonsplit extension C₈ · C₄. Follow four blue a-arrows from the identity to b⁴, then collapse the red subgroup ⟨b⟩ to see the quotient C₄.
+[Chapter 6, SmallGroup(32,15)](index.html#C8dotC4) is the nonsplit extension C₈.C₄. Follow four blue a-arrows from the identity to b⁴, then collapse the red subgroup ⟨b⟩ to see the quotient C₄.
 
 [Compare thirteen groups of order 32](https://visual-algebra.github.io/small-groups/#order32) or [just the seven abelian groups](https://visual-algebra.github.io/small-groups/#abelian32). Choose **Cycle graphs** and select order two. How many elements of order two does each group have? Which groups have the same count?
 

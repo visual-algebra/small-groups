@@ -17,7 +17,7 @@ const Catalogue=(()=>{
     ['SD16','SD_16',32,19,'Semidihedral group','Other named groups'],
     ['SA16','SA_16',32,17,'Semiabelian group','Other named groups'],
     ['DQ16','DQ_16',32,42,'Generalized diquaternion group','Other named groups'],
-    ['C8dotC4','C_8 · C_4',32,15,'Nonsplit extension','Other named groups'],
+    ['C8dotC4','C_8.C_4',32,15,'Nonsplit extension','Other named groups'],
     ['Q32','Q_32',32,20,'Generalized quaternion group','Dicyclic groups'],
     ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],

@@ -1278,3 +1278,9 @@ body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box
 .elementary-five .subnode:is(.normal,.picked,.preview,:hover) .sub-dot{fill:var(--green)}
 #right.crowded .wide-overview .cover.incident:not(.dim){stroke-width:24;stroke-opacity:1}
 .symmetry-caption{padding:10px 14px 0;text-align:center;font-size:14px;line-height:1.4;color:var(--soft)}
+
+.lift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}
+.lift-grid article{text-align:center;border:1px solid #cadad7;border-radius:14px;background:white;padding:12px}
+.lift-grid h3,.lift-grid p{margin:8px 0}
+.lift-grid svg{width:100%;max-width:430px;text-anchor:middle;font:16px Georgia,serif;fill:var(--ink)}
+#lift-choice{font:inherit;padding:4px 12px}

@@ -1310,6 +1310,12 @@ body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box
 #right.crowded .wide-overview .cover.incident:not(.dim){stroke-width:24;stroke-opacity:1}
 .symmetry-caption{padding:10px 14px 0;text-align:center;font-size:14px;line-height:1.4;color:var(--soft)}
 
+.lift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}
+.lift-grid article{text-align:center;border:1px solid #cadad7;border-radius:14px;background:white;padding:12px}
+.lift-grid h3,.lift-grid p{margin:8px 0}
+.lift-grid svg{width:100%;max-width:430px;text-anchor:middle;font:16px Georgia,serif;fill:var(--ink)}
+#lift-choice{font:inherit;padding:4px 12px}
+
 </style>
   <style>
     .va-footer .va-author, .va-footer .va-social { display: flex; align-items: center; justify-content: center }
@@ -1918,7 +1924,7 @@ const Catalogue=(()=>{
     ['SD16','SD_16',32,19,'Semidihedral group','Other named groups'],
     ['SA16','SA_16',32,17,'Semiabelian group','Other named groups'],
     ['DQ16','DQ_16',32,42,'Generalized diquaternion group','Other named groups'],
-    ['C8dotC4','C_8 · C_4',32,15,'Nonsplit extension','Other named groups'],
+    ['C8dotC4','C_8.C_4',32,15,'Nonsplit extension','Other named groups'],
     ['Q32','Q_32',32,20,'Generalized quaternion group','Dicyclic groups'],
     ['V4','V_4',4,2,'Klein four-group','Abelian'],
     ['C4xC2','C_4 × C_2',8,2,'Direct product','Abelian'],
@@ -6100,6 +6106,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       intro:'Three groups here are abelian and two are nonabelian. The two nonabelian groups have centers of order three, but only one contains an element of order nine.'},
     order120:{title:'Three groups of order 120',keys:['2I','A5xC2','S5'],
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
+    extensions:{title:'Compare extensions',keys:['C8dotC4']},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
     order32:{title:'Thirteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
@@ -6229,8 +6236,53 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
   const compareList=()=>'<div class="comparison-list">'+Object.entries(comparisons).map(([id,c])=>
     btn(id,icon('columns',16)+mTitle(c.title),'compare-shortcut',`aria-pressed="${id===comparisonId}"`)).join('')+'</div>';
   const mTitle=title=>title.replace(/\{([^}]+)\}/g,(_,formula)=>m(formula));
+  function drawExtensions(){
+    showExample();
+    comparison.innerHTML=`<div class="comparison-intro">
+      ${fromHome?'<a class="choose compare-back" href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back')}
+      <h2>Compare extensions</h2></div>
+      <p class="family-intro">In each group, collapsing the red subgroup ${m('B = ⟨b⟩')} of order eight gives a square, ${m('C_4')}. Can we lift that square to a four-step loop starting at ${m('1')}? If so, its four vertices form a complementary subgroup and the extension splits.</p>
+      <div class="comparison-tools"><label>Lift of ${m('aB')} <select id="lift-choice">${Array.from({length:8},(_,i)=>`<option value="${i}">${i?'b'+(i===1?'':'⁰¹²³⁴⁵⁶⁷'[i]):''}a</option>`).join('')}</select></label>
+      <input id="lift-step" type="range" min="0" max="4" value="4" aria-label="Steps"><output id="lift-count"></output></div>
+      <p>Each row unrolls one coset, with columns numbered by the exponent of ${m('b')} in ${m('b^i a^j')}. The last row repeats the first. Follow the blue path down. One closed loop suffices, even if other choices miss the starting point.</p>
+      <div class="lift-grid" aria-live="polite"></div>
+      <p class="family-intro"><strong>Why no complement?</strong> A complement would contain a lift of ${m('aB')} of order four. In both inversion examples, the powers of ${m('b')} cancel in pairs, so ${m('(b^i a)^2 = a^2')}. In the last group every lift therefore has fourth power ${m('b^4 ≠ 1')} and order eight.</p>
+      <a class="outlink" href="${linkTo('C8dotC4')}">Explore the nonsplit extension →</a>`;
+    const choice=$('lift-choice'),slider=$('lift-step');
+    function update(){
+      const i=+choice.value,steps=+slider.value;
+      const fourth=i===0?'a^4':i===1?'(ba)^4':'(b^'+i+'a)^4';
+      $('lift-count').textContent=steps+' of 4 steps';
+      comparison.querySelector('.lift-grid').innerHTML=[
+        ['×','Direct product',1,0],['⋊','Semidirect product',-1,0],['.','Nonsplit extension',-1,4]
+      ].map(([symbol,name,action,twist],k)=>{
+        // Multiply b^x a^j by b^i a, reducing a^4 at the seam.
+        const path=[0];
+        for(let j=0;j<4;j++)path.push((path[j]+8+i*action**j+(j===3?twist:0))%8);
+        const x=c=>57+34*c,y=j=>37+53*j;
+        const end=path[4]?'b^4':'1';
+        return `<article><h3>${m(symbol==='.'?'C_8.C_4':'C_8 '+symbol+' C_4')}</h3><strong>${name}</strong>
+          <p>${m(action===1?'ab = ba':'ab = b^7a')} &nbsp; ${m('a^4 = '+(twist?'b^4':'1'))}</p>
+          <svg viewBox="0 0 320 267" role="img" aria-label="Exponents visited: ${path.slice(0,steps+1).join(', ')}">
+          <defs><marker id="lift-arrow${k}" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#164ce0" d="M0 0L5 2.5L0 5Z"/></marker></defs>
+          ${Array.from({length:8},(_,c)=>`<text x="${x(c)}" y="14">${c}</text>`).join('')}
+          ${['B','aB','a²B','a³B','B'].map((label,j)=>`
+            <text x="21" y="${y(j)+5}">${label}</text>
+            <path stroke="#ed302d" stroke-width="2" d="M57 ${y(j)}h238"/>
+            ${Array.from({length:8},(_,c)=>`<circle cx="${x(c)}" cy="${y(j)}" r="9" fill="${j<=steps&&path[j]===c?'#164ce0':'white'}" stroke="${c===0&&j%4===0?'#102e32':'#ed302d'}" stroke-width="${c===0&&j%4===0?3:1.6}"/>`).join('')}`).join('')}
+          ${path.slice(1,steps+1).map((c,j)=>{
+            const dx=x(c)-x(path[j]),t=11/Math.hypot(dx,53);
+            return `<path stroke="#164ce0" stroke-width="3" marker-end="url(#lift-arrow${k})" d="M${x(path[j])} ${y(j)}l${dx*(1-t)} ${53*(1-t)}"/>`;
+          }).join('')}</svg>
+          <p>${steps===4?m(fourth+' = '+end)+' · '+(path[4]?'Halfway around':'Closed loop'):'Column '+path[steps]}</p></article>`;
+      }).join('');
+    }
+    choice.onchange=slider.oninput=update;
+    update();
+  }
   function drawComparison(){
     latticeObserver?.disconnect();
+    if(comparisonId==='extensions')return drawExtensions();
     const config=comparisons[comparisonId],byOrder=byOrderView();
     const diagram=compareView==='diagram',lattice=diagram||compareView==='lattice',groups=comparedGroups();
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
@@ -7996,6 +8048,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       ['compare24','How do the red triangles distinguish the two groups?'],
       ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
+      ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.'],
       ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup, a quotient, or both in each of these three groups.'],
       ['polyhedra','Rotate polyhedral Cayley graphs and compare their generators.'],
