@@ -189,6 +189,12 @@ function groupGeometry(A,polar){
     }
     if(geometry==='metacyclic'){
       const n=A.kernel;
+      if(size>=40){
+        // One b-cycle per kernel element. Adjacent levels are a step
+        // of the action apart, with an open central disk for long edges.
+        const m=size/n;
+        return {pts:elements.map(x=>polar(Math.floor(x/n),m,Math.max(185,14*m)+92*(x%n))),quaternionRings:true};
+      }
       // Four right b-cycles. Stagger the middle rings so that the
       // fourth a-step returns radially to the antipode, a⁴ = b⁴.
       if(key==='C8dotC4')return {pts:elements.map(x=>{
@@ -313,14 +319,18 @@ function groupGeometry(A,polar){
       return {pts:elements.map(x=>polar(x%7,7,526-84*levels[x])),
         affineRings:levels.map(i=>bends[i])};
     }
-    if(key==='V4rtC9'){
+    if(key==='V4rtC9'||key==='V4rtC27'){
       // One red nine-cycle per Klein element, in the order 1,a,b,c.
-      return {pts:elements.map(x=>polar(Math.floor(x/4),9,128+96*(x%4))),quaternionRings:true};
+      return {pts:elements.map(x=>polar(Math.floor(x/4),size/4,(size===108?390:128)+96*(x%4))),quaternionRings:true};
     }
-    if(key==='Q8rtC9'){
+    if(key==='AGL18'){
+      const order=[0,1,3,2,6,7,5,4];
+      return {pts:elements.map(x=>polar(x>>3,7,164+96*order.indexOf(x%8))),quaternionRings:true};
+    }
+    if(key==='Q8rtC27'||key==='Q8rtC9'){
       // Columns are copies of Q₈. The successive blue steps are i,j,k.
       const order=[0,1,2,3,4,7,6,5];
-      return {pts:elements.map(x=>polar(Math.floor(x/8),9,108+82*order.indexOf(x%8))),quaternionRings:true};
+      return {pts:elements.map(x=>polar(Math.floor(x/8),size/8,(size===216?392:108)+82*order.indexOf(x%8))),quaternionRings:true};
     }
     if(key==='S5'||key==='A5xC2'){
       // Place the 24 cosets of the selected five-cycle as two
@@ -457,6 +467,35 @@ function groupGeometry(A,polar){
         });
         sector+=width;
       }
+      return {pts,paths};
+    }
+    if(key==='AGL18'){
+      pts[0]=[270,196];
+      paths.filter(p=>p.length===7).forEach((p,i)=>p.slice(1).forEach((x,j)=>{
+        const t=(j+1)/7;
+        pts[x]=polar(i+(t-.5)*.91,8,202+410*Math.sin(Math.PI*t));
+      }));
+      paths.filter(p=>p.length===2).forEach((p,i)=>pts[p[1]]=polar(i+.5,8,300));
+      return {pts,paths};
+    }
+    if(key==='Q8rtC27'||key==='V4rtC27'||geometry==='metacyclic'&&size>=40){
+      // All maximal cycles intersect in Z. Choose a generator on each
+      // track taking the same step around Z, even when |Z| > 6.
+      const z=A.center, count=z.members.length,hubs=ring(0,z.gens[0]);
+      const radius=Math.max(count===3?590:460,78*count);
+      hubs.forEach((x,j)=>pts[x]=polar(j,count,radius));
+      const tracks=[...paths].sort((a,b)=>a.length-b.length);
+      paths.forEach((p,i)=>{
+        const track=tracks.indexOf(p);
+        const stride=p.length/count;
+        const g=p.find(x=>A.order(x)===p.length&&ring(0,x)[stride]===hubs[1]);
+        paths[i]=ring(0,g);
+        paths[i].forEach((x,j)=>{
+          if(j%stride===0)return;
+          const t=j/stride;
+          pts[x]=polar(t,count,radius+102*(track-(paths.length-1)/2));
+        });
+      });
       return {pts,paths};
     }
     if(key==='C7rtC6'){
@@ -1230,9 +1269,37 @@ function groupGeometry(A,polar){
         return row.map(h=>diagram?sites[h.rep]:ordered.indexOf(h)-(row.length-1)/2);
       });
     }
+    if(key==='V4rtC27'){
+      columns[key]=[[-1.8],[-3.6],spread(4,2.4,.82),spread(3,-2.62,.82),
+        [-5.4],[1.8],spread(3,-4.42,.82),[-7.2],[0],spread(3,-6.22,.82),[-1.8]];
+    }
+    if(key==='Q8rtC27'){
+      // The three parallel chains of order 36,12,4 come from i,j,k.
+      columns[key]=[[-1.8],[-3.6],spread(4,.6,.82),spread(3,-2.62,.82),
+        rows.get(27).map(h=>2.4+.82*rows.get(54).findIndex(k=>h.over.includes(k.id))),
+        [-5.4],[0],spread(3,-4.42,.82),[1.8],[-7.2],[-1.8],spread(3,-6.22,.82),[0],[-3.6],[-1.8]];
+    }
+    if(key==='AGL18'){
+      columns[key]=[[0],[-3.7],spread(8,.6,1.05),spread(7,-6.85,1.05),spread(7,-6.85,1.05),[0]];
+    }
+    if(key==='C7rtC9')columns[key]=[[0],[-4.6],spread(7,-1.7,1.15),[-5.6],[-.9],[-1.9]];
+    if(key==='C3rtC16'||key==='C3rtC32'){
+      const depth=Math.log2(size/3);
+      columns[key]=[...rows].map(([n])=>{
+        if(n===size/3)return spread(3,1,1.4);
+        const j=depth-Math.floor(Math.log2(n/(n%3?1:3)));
+        return [(n%3?2:0)-.85*j];
+      });
+    }
+    if(key==='C5rtC8'||key==='C5rtC16'){
+      const n=size/5,sites=spread(5,1.6,1.2);
+      const below=rows.get(n/2).map(h=>sites[rows.get(n).findIndex(k=>h.over.includes(k.id))]-4);
+      columns[key]=[[0],[-2.4],[-4.8],sites,[-6],below,
+        ...(n===16?[[-7.2],[-2.4],[-3.6],[-4.8]]:[[-2.4],[-3.6]])];
+    }
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
+    const step=['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
       C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1243,11 +1310,16 @@ function groupGeometry(A,polar){
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
     const fullOverview=!zoom&&groups===A.subgroups;
-    const margin=key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
+    const margin=['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9','C5rtC8','C5rtC16'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
       ['D5','D7','D9','Dic14','Q8rtC9','V4rtC9','D11','D13','D16','SD16','C4rtC4','C4xC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?196:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
     // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
     const levels=cyclicLevels||
+      (key==='Q8rtC27'?[0,2.3,3,3.8,4.5,4.8,5.3,6.1,6.8,7.1,7.6,8.4,9.1,9.9,11.4]:
+       key==='AGL18'?[0,2,4,5,9,12]:
+       key==='C7rtC9'?[0,1.7,2.5,3.7,4.7,6.7]:
+       key==='C5rtC16'?[0,1.6,3.2,4,4.8,5.6,6.4,7.2,8.8,10.4]:
+       key==='C5rtC8'?[0,1.6,3.2,4,4.8,5.6,7.2,8.8]:null)||
       (key==='Dic6xC2'?[0,1,1.3,2,2.3,3,3.3,4.3]:
       key==='C3rtC8'?[0,1.5,18/7,3.75,4.5,6,6.75,9]:
       key==='C12xC2'||key==='Q8xC3'?[0,2,2.6,4,4.6,6,6.6,8.6]:
@@ -1274,7 +1346,7 @@ function groupGeometry(A,polar){
       fan>7?[0,1.31,1.86,3.2]:fan?[0,1.55-1/fan,1.55+1/fan,3.1]:key==='SL23'?[0,1.65,2.65,3.65,4.65,5.65,7.3]:
       [...rows.keys()].map((_,i)=>i));
     // Keep tall overview ranks separate from the scrollable detail view.
-    const gap=cyclicLevels?(size===30?174:step):
+    const gap=key==='V4rtC27'?155:cyclicLevels?(size===30?174:step):
       key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
       size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:

@@ -80,6 +80,12 @@ function smallType(xs,order,commute,square){
   if(m===60&&orders.every(n=>[1,2,3,5].includes(n)))return 'A_5';
   if(m===20)return orders.includes(10)?'D_10':'AGL_1(ℤ_5)';
   if(m===21)return 'C_7 ⋊ C_3';
+  if(m===24&&orders.includes(8)&&orders.includes(12))return 'C_3 ⋊ C_8';
+  if(m===40)return orders.includes(20)?'C_5 ⋊ C_8 (inversion)':'C_5 ⋊ C_8';
+  if(m===48&&orders.includes(24))return 'C_3 ⋊ C_16';
+  if(m===72)return orders.includes(36)?'Q_8 × C_9':'Q_8 ⋊ C_9';
+  if(m===108)return 'V_4 ⋊ C_27';
+  if(m===36&&orders.includes(18))return 'V_4 × C_9';
   if(m===36&&orders.includes(9))return 'V_4 ⋊ C_9';
   if(m===24&&orders.includes(12))return 'Q_8 × C_3';
   // The index-two subgroups and central quotient of the full cube group.

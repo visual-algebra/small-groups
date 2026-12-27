@@ -2,7 +2,7 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 116 examples covering every isomorphism type through order 31, thirteen groups of order 32, and selected groups of orders 36, 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 124 examples covering every isomorphism type through order 31, thirteen groups of order 32, and selected groups of orders 36, 40, 42, 48, 56, 60, 63, 72, 80, 96, 108, 120, and 216. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
 The home page offers seven starting examples, comparisons, ten family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
@@ -269,3 +269,7 @@ node test/families-browser.cjs
 ```
 
 Only the last six commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.
+
+## [Successive central quotients](index.html#central)
+
+Choose one of four chains and follow the highlighted interval from the kernel up to the whole group. Select a subgroup in either lattice to locate its partner and compare their orders and indices. The longest chain starts with the group of order 96. The quaternion example starts at order 216 and ends at A₄.

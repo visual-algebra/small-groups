@@ -19,7 +19,7 @@ const A=require('../algebra.js');
     const text=sel=>p.locator(sel).first().textContent();
     async function open(file){
       await p.goto(pathToFileURL(path.resolve(file)).href);
-      assert.equal(await count('#group-list a'),116);
+      assert.equal(await count('#group-list a'),124);
       assert.equal(await count('.starters a:not([data-example])'),27);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),

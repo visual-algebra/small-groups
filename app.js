@@ -78,7 +78,7 @@
     symmetries:{title:'Groups of symmetries',keys:Object.keys(symmetryExamples),
       summary:'Rotations and full symmetry groups of polygons, prisms, and the Platonic solids.',
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
-    frobenius:{title:'Frobenius groups',keys:['D3','D5','A4','D7','D9','C3rtD3','AGL15','C7rtC3','D11','D13','D15','C7rtC6'],
+    frobenius:{title:'Frobenius groups',keys:['D3','D5','A4','D7','D9','C3rtD3','AGL15','C7rtC3','D11','D13','D15','C7rtC6','AGL18'],
       summary:'Transitive actions with strong restrictions on fixed points.',
       intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'}
   };
@@ -105,6 +105,7 @@
       intro:'Three groups here are abelian and two are nonabelian. The two nonabelian groups have centers of order three, but only one contains an element of order nine.'},
     order120:{title:'Three groups of order 120',keys:['2I','A5xC2','S5'],
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
+    central:{title:'Successive central quotients',keys:['C3rtC32']},
     extensions:{title:'Compare extensions',keys:['C8dotC4']},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
@@ -281,6 +282,11 @@
   }
   function drawComparison(){
     latticeObserver?.disconnect();
+    if(comparisonId==='central'){
+      showExample();
+      return CentralQuotients.render(comparison,groupFor,linkTo,fromHome?
+        '<a href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back'));
+    }
     if(comparisonId==='extensions')return drawExtensions();
     const config=comparisons[comparisonId],byOrder=byOrderView();
     const diagram=compareView==='diagram',lattice=diagram||compareView==='lattice',groups=comparedGroups();
@@ -1004,8 +1010,8 @@
     }
     if(A.key==='C8dotC4')items[0]=['auto','Four cosets of '+m('⟨b⟩'),A.gens];
     if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
-    if(A.key==='V4rtC9')items[0]=['auto','Four cycles of '+m('s'),A.gens];
-    if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
+    if(A.key==='V4rtC9'||A.key==='V4rtC27')items[0]=['auto','Four cycles of '+m('s'),A.gens];
+    if(A.key==='Q8rtC27'||A.key==='AGL18'||A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
     for(const item of Polyhedra.entries.filter(e=>e.group===A.key)){
       items[0][2]??=A.gens;
@@ -1196,7 +1202,7 @@
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.key==='AGL18'?'GL_4(𝔽_2)':A.key==='Q8rtC27'?'GL_2(𝔽_109)':A.dimension===4?'GL_4(ℂ)':A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -1217,7 +1223,7 @@
       <div class="facts">
         ${pair('Aut('+m('G')+')',(A.custom?(automorphism?m(automorphism)+' · ':''):m(A.quaternion?'S_4':A.dic?'D_6':n===5?'C_5 ⋊ C_4':G)+' · ')+'Order '+A.automorphisms.length)}
         ${pair('Inn('+m('G')+')',m('G/Z(G) ≅ '+A.quotient(A.center).type)+' · Order '+inn)}
-        ${pair('Out('+m('G')+')','Aut('+m('G')+') / Inn('+m('G')+') '+m(A.custom?'≅ '+outer:A.quaternion?'≅ S_3':'≅ C_'+A.automorphisms.length/inn)+' · Order '+A.automorphisms.length/inn)}
+        ${pair('Out('+m('G')+')','Aut('+m('G')+') / Inn('+m('G')+') '+m(A.custom?(outer?'≅ '+outer:''):A.quaternion?'≅ S_3':'≅ C_'+A.automorphisms.length/inn)+' · Order '+A.automorphisms.length/inn)}
       </div>
       ${automorphismList()}
       <h3>${abelian?'Direct products':A.custom||!A.dic&&n===6?"Direct and semidirect products":"Semidirect products"}</h3>
@@ -2053,6 +2059,7 @@
       ['compare24','How do the red triangles distinguish the two groups?'],
       ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
+      ['central','Follow a chain of quotients and match subgroups across each step.'],
       ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.'],
       ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup, a quotient, or both in each of these three groups.'],

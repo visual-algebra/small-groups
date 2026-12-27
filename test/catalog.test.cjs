@@ -86,5 +86,5 @@ test('catalog rows partition all complements and render the correct factor class
     }
     assert.equal(remaining.size,0,a.key);
   }
-  assert.deepEqual({direct,semi},{direct:70,semi:114});
+  assert.deepEqual({direct,semi},{direct:70,semi:122});
 });

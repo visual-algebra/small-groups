@@ -76,6 +76,14 @@ const Catalogue=(()=>{
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
     ['V4rtC9','V_4 ⋊ C_9',36,3,'Semidirect product','Other semidirect products'],
+    ['C5rtC8','C_5 ⋊ C_8',40,3,'Semidirect product','Other semidirect products'],
+    ['C3rtC16','C_3 ⋊ C_16',48,1,'Semidirect product','Other semidirect products'],
+    ['AGL18','AGL_1(𝔽_8)',56,11,'Affine group','Other semidirect products'],
+    ['C7rtC9','C_7 ⋊ C_9',63,1,'Semidirect product','Other semidirect products'],
+    ['C5rtC16','C_5 ⋊ C_16',80,3,'Semidirect product','Other semidirect products'],
+    ['C3rtC32','C_3 ⋊ C_32',96,1,'Semidirect product','Other semidirect products'],
+    ['V4rtC27','V_4 ⋊ C_27',108,3,'Semidirect product','Other semidirect products'],
+    ['Q8rtC27','Q_8 ⋊ C_27',216,3,'Semidirect product','Other semidirect products'],
     ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
     ['GL23','GL_2(𝔽_3)',48,29,'General linear group','Other named groups'],
     ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
@@ -210,6 +218,11 @@ const Catalogue=(()=>{
   }
   function metacyclic(key){
     const [n,m,k,a,b,aut,outer,alias]={
+      C3rtC16:[3,16,2,'a','b','S_3 × C_2 × C_4','C_2 × C_4','C_3 ⋊ C_16 by inversion'],
+      C3rtC32:[3,32,2,'a','b','S_3 × C_2 × C_8','C_2 × C_8','C_3 ⋊ C_32 by inversion'],
+      C5rtC8:[5,8,2,'a','b','C_2 × AGL_1(ℤ_5)','C_2','Central extension of AGL_1(ℤ_5)'],
+      C5rtC16:[5,16,2,'a','b','C_4 × AGL_1(ℤ_5)','C_4','Central extension of AGL_1(ℤ_5)'],
+      C7rtC9:[7,9,2,'a','b','C_3 × AGL_1(ℤ_7)','C_6','Central extension of C_7 ⋊ C_3'],
       C7rtC3:[7,3,2,'a','b','AGL_1(ℤ_7)','C_2','Frobenius group of order 21'],
       C9rtC3:[9,3,4,'r','s','He_3 ⋊ C_2','S_3','Modular group of order 27'],
       C3rtC8:[3,8,2,'a','b','V_4 × S_3','V_4','C_3 ⋊ C_8 by inversion']
@@ -219,19 +232,19 @@ const Catalogue=(()=>{
       const i=x%n,j=x/n|0;
       return (t==='reverse'?pow(b,j)+pow(a,(i*k**(m-j))%n):pow(a,i)+pow(b,j))||'1';
     };
-    // Induce a faithful character of the kernel. For C₈ multiply the swap
-    // matrix by ζ₈ so its square has order four.
+    // The permutation part has order d. The scalar retains the kernel
+    // of the action, so b still has order m in the representation.
+    const d=n===5?4:n===3?2:3,phase=m===d?n:n*m;
     const matrix=x=>{
       const i=x%n,j=x/n|0;
       if(key==='C9rtC3')return [String(k**j%n),String(i),'0','1'];
-      if(m===8){
-        const u=root(24,3*j+8*i),v=root(24,3*j-8*i);
-        return j%2?['0',u,v,'0']:[u,'0','0',v];
-      }
-      return range(9).map(p=>(p%3)===(Math.floor(p/3)+j)%3?root(n,i*k**Math.floor(p/3)):'0');
+      return range(d*d).map(p=>{
+        const row=Math.floor(p/d);
+        return p%d===(row+j)%d?root(phase,(phase/n)*i*k**row+(m===d?0:n*j)):'0';
+      });
     };
     return {gens:[1,n],alternate:[1,(m-1)*n],geometry:'metacyclic',kernel:n,productLetters:a+b,notation:{products:a+' on the left',reverse:b+' on the left'},
-      mul,word,matrix,matrixNames:[a.toUpperCase(),b.toUpperCase()],modulus:key==='C9rtC3'?9:undefined,root:m===8?24:n,alias,aut,outer,
+      mul,word,matrix,matrixNames:[a.toUpperCase(),b.toUpperCase()],modulus:key==='C9rtC3'?9:undefined,root:phase,dimension:d,alias,aut,outer,
       presentation:`⟨${a},${b} | ${pow(a,n)} = ${pow(b,m)} = 1, ${a}${b} = ${b}${pow(a,k**(m-1)%n)}⟩`,
       tip:`Compare a red arrow from the identity with one from {${b}}. Use the relation {${b}${a} = ${a}^${k}${b}} to explain the different steps.`};
   }
@@ -646,6 +659,24 @@ const Catalogue=(()=>{
       presentation:'⟨a,b | a^5 = b^2 = (ab)^6 = 1, a(ab)^3 = (ab)^3a⟩',
       tip:'Pair each rotation with its product with central inversion. Quotient by the center to recover the rotations.'};
   }
+  function affineEight(){
+    // x ↦ αʲx + u. Bits represent coefficients modulo α³ + α + 1.
+    const scale=(x,j)=>{
+      while(j--)x=(x<<1)^(x&4?11:0);
+      return x;
+    };
+    const mul=(x,y)=>((x&7)^scale(y&7,x>>3))+8*(((x>>3)+(y>>3))%7);
+    const matrix=x=>range(16).map(i=>{
+      const row=i>>2,col=i&3;
+      return String(row===3?Number(col===3):((col===3?x:scale(1<<col,x>>3))>>row)&1);
+    });
+    return {gens:[1,8],alternate:[1,48],geometry:'affineEight',mul,matrix,modulus:2,
+      matrixNames:['A','S'],notation:{field:'Translations and dilations'},
+      word:x=>(['','a','b','ab','c','ac','bc','abc'][x&7]+pow('s',x>>3))||'1',
+      alias:'C_2^3 ⋊ C_7',aut:'AΓL_1(𝔽_8)',outer:'C_3',
+      presentation:'⟨a,b,c,s | a^2 = b^2 = c^2 = s^7 = 1, ab = ba, ac = ca, bc = cb, sa = bs, sb = cs, sc = abs⟩',
+      tip:'The translations a, b and c add 1, α and α² in the field with eight elements. Multiplication by α cycles the seven nonzero translations, with α³ = α + 1.'};
+  }
   function affineSeven(){
     const powers=[1,3,2,6,4,5];
     const matrix=x=>[powers[Math.floor(x/7)],x%7,0,1].map(String);
@@ -664,48 +695,51 @@ const Catalogue=(()=>{
       tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
   }
   const productMod=p=>([a,b,c,d],[x,y,z,w])=>[a*x+b*z,a*y+b*w,c*x+d*z,c*y+d*w].map(v=>v%p);
-  function kleinByNine(){
+  function kleinExtension(m){
     // The images of i,j,k modulo ±1 are a,b,c=ab. Conjugation by s
-    // rotates these three elements, while the normal form retains s mod 9.
+    // rotates these three elements, while the normal form retains s mod m.
     const rotate=(v,t)=>v?(v-1+t)%3+1:0;
-    const mul=(x,y)=>4*((Math.floor(x/4)+Math.floor(y/4))%9)
+    const mul=(x,y)=>4*((Math.floor(x/4)+Math.floor(y/4))%m)
       +((x%4)^rotate(y%4,Math.floor(x/4)));
     // a,b,c fix one coordinate and negate the other two. Multiply the
-    // cyclic permutation matrix by a primitive ninth root for s.
+    // cyclic permutation matrix by a primitive m-th root for s.
     const matrix=x=>{
       const v=x%4,t=Math.floor(x/4);
       return range(9).map(i=>{
         const row=Math.floor(i/3);
-        return (i+t)%3===row?root(18,2*t+(v&&v!==row+1?9:0)):'0';
+        return (i+t)%3===row?root(2*m,2*t+(v&&v!==row+1?m:0)):'0';
       });
     };
-    return {gens:[1,4],alternate:[2,4],geometry:'kleinNine',mul,matrix,root:18,matrixNames:['a','s'],
+    return {gens:[1,4],alternate:[2,4],geometry:'kleinNine',mul,matrix,root:2*m,matrixNames:['a','s'],
       notation:{products:'Klein four-group and s'},word:x=>['','a','b','c'][x%4]+pow('s',Math.floor(x/4))||'1',
-      alias:'C_3.A_4',aut:'C_3 × S_4',outer:'C_6',
-      presentation:'⟨a,b,c,s | a^2 = b^2 = c^2 = s^9 = 1, ab = c, sa = bs, sb = cs⟩',
-      tip:'Quotient Q₈ ⋊ C₉ by ⟨−1⟩. The images a, b, c = ab of i, j, k cycle under conjugation by s. Quotient by the center ⟨s³⟩ to get A₄.'};
+      alias:'C_'+m/3+'.A_4',aut:'C_'+m/3+' × S_4',outer:'C_'+2*m/3,
+      presentation:'⟨a,b,c,s | a^2 = b^2 = c^2 = s^'+m+' = 1, ab = c, sa = bs, sb = cs⟩',
+      tip:'Quotient '+(m===9?'Q₈ ⋊ C₉':'Q₈ ⋊ C₂₇')+' by ⟨−1⟩. The images a, b, c = ab of i, j, k cycle under conjugation by s. Quotient by the center ⟨s³⟩ to get A₄.'};
   }
-  function quaternionByNine(){
-    // Over F₁₉, u = −(1+i+j+k)/2 cycles i,j,k. The scalar 4 has order 9.
-    const product=productMod(19),one=[1,0,0,1],i=[0,1,18,0],j=[1,6,6,18],k=product(i,j);
-    const neg=a=>a.map(v=>(19-v)%19);
+  function quaternionExtension(m){
+    // The unit −(1+i+j+k)/2 cycles i,j,k. Multiply by a scalar of
+    // order m to keep the entire acting group visible in GL₂.
+    const [p,scalar,i,j]=m===9?[19,4,[0,1,18,0],[1,6,6,18]]:
+      [109,3,[33,0,0,76],[0,1,108,0]];
+    const product=productMod(p),one=[1,0,0,1],k=product(i,j);
+    const neg=a=>a.map(v=>(p-v)%p);
     const quats=[one,i,neg(one),neg(i),j,k,neg(j),neg(k)];
-    const s=one.map((v,t)=>17*(v+i[t]+j[t]+k[t])%19);
+    const s=one.map((v,t)=>scalar*((p-1)/2)*(v+i[t]+j[t]+k[t])%p);
     const matrices=[];
     let power=one;
-    for(let m=0;m<9;m++){
+    for(let r=0;r<m;r++){
       matrices.push(...quats.map(q=>product(q,power)));
       power=product(power,s);
     }
     const ids=new Map(matrices.map((m,x)=>[m.join(),x]));
     const table=matrices.map(a=>matrices.map(b=>ids.get(product(a,b).join())));
-    return {gens:[1,8],alternate:[4,8],geometry:'quaternionNine',modulus:19,
+    return {gens:[1,8],alternate:[4,8],geometry:'quaternionNine',modulus:p,
       mul:(x,y)=>table[x][y],matrix:x=>matrices[x].map(String),matrixNames:['i','s'],
       notation:{quat:'Quaternions and s'},word:x=>x<8?unit[x]:
         (['','i','−','−i','j','k','−j','−k'][x%8]+pow('s',Math.floor(x/8))),
-      alias:'Extension of SL_2(𝔽_3) by C_3',aut:'C_3 × S_4',outer:'C_6',
-      presentation:'⟨i,j,s | i^4 = s^9 = 1, i^2 = j^2, ji = i^−1j, sis^−1 = j, sjs^−1 = ij⟩',
-      tip:'The action cycles i, j and k. Collapse ⟨s³⟩ to obtain SL₂(𝔽₃), then compare with the quotient by the full center of order six, which gives A₄.'};
+      alias:'Central extension of SL_2(𝔽_3) by C_'+m/3,aut:'C_'+m/3+' × S_4',outer:'C_'+2*m/3,
+      presentation:'⟨i,j,s | i^4 = s^'+m+' = 1, i^2 = j^2, ji = i^−1j, sis^−1 = j, sjs^−1 = ij⟩',
+      tip:m===27?'Collapse ⟨s⁹⟩, then the image of ⟨s³⟩. Each step divides the order of s by three and preserves its action on i, j and k.':'The action cycles i, j and k. Collapse ⟨s³⟩ to obtain SL₂(𝔽₃), then compare with the quotient by the full center of order six, which gives A₄.'};
   }
   function matrixCover(key){
     // The two S₄ covers have an order-eight lift of a four-cycle. In GL₂
@@ -784,12 +818,12 @@ const Catalogue=(()=>{
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
     const model=key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
-      ['C7rtC3','C9rtC3','C3rtC8'].includes(key)?metacyclic(key):
+      ['C7rtC3','C9rtC3','C3rtC8','C3rtC16','C3rtC32','C5rtC8','C5rtC16','C7rtC9'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
-      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='C7rtC6'?affineSeven():key==='Q8rtC9'?quaternionByNine():key==='V4rtC9'?kleinByNine():
+      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='AGL18'?affineEight():key==='C7rtC6'?affineSeven():key==='Q8rtC27'?quaternionExtension(27):key==='Q8rtC9'?quaternionExtension(9):key==='V4rtC27'?kleinExtension(27):key==='V4rtC9'?kleinExtension(9):
       ['2O','GL23','2I'].includes(key)?matrixCover(key):key==='SL23'?binary():split(key);
     if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){

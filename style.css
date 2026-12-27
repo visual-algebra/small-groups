@@ -1284,3 +1284,10 @@ body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box
 .lift-grid h3,.lift-grid p{margin:8px 0}
 .lift-grid svg{width:100%;max-width:430px;text-anchor:middle;font:16px Georgia,serif;fill:var(--ink)}
 #lift-choice{font:inherit;padding:4px 12px}
+
+body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group=C3rtC16],[data-group=C3rtC32],[data-group=AGL18],[data-group=Q8rtC27],[data-group=V4rtC27]) .class-blocks .boxes{
+  width:min(78vw,calc(var(--cols)*62px));max-width:100%;container-type:inline-size;height:calc(var(--rows)*38px)
+}
+body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group=C3rtC16],[data-group=C3rtC32],[data-group=AGL18],[data-group=Q8rtC27],[data-group=V4rtC27]) .class-blocks .box .math{
+  font-size:clamp(7px,calc(31cqw / var(--cols)),17px)
+}
