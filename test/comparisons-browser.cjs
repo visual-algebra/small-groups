@@ -290,9 +290,9 @@ const {pathToFileURL}=require('node:url');
     assert.match(await p.locator('#caption').textContent(),/XY = iZ.*YZ = iX.*ZX = iY/);
     await group('SL23');
     const layouts=new Set();
-    for(const shape of ['auto','matrix','quaternion']){
+    for(const shape of ['auto','hexagons','quaternion']){
       await click('menu-layout');
-      if(shape==='auto')assert.match(await p.locator('[data-do=layout-auto]').textContent(),/Hexagons · a, b/);
+      if(shape==='auto')assert.match(await p.locator('[data-do=layout-auto]').textContent(),/Hexagons · R, S/);
       await click('layout-'+shape);
       const sites=await p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
       assert.equal(new Set(sites).size,24);

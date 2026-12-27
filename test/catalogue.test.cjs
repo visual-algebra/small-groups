@@ -787,3 +787,84 @@ test('Q8 ⋊ C9 follows the Isomorphism Theorems lattice and colors the nine-cyc
     assert.equal((svg.match(/data-gen="1"[^>]*><path [^>]*stroke="#0000ff"/g)||[]).length,72);
   }
 });
+
+test('C₃ follows the rim and the Chapter 2 binary tetrahedral picture defaults to R and S',()=>{
+  for(const side of ['left','right']){
+    const a=C.create('C3').withAction(side),b=C.create('SL23').withAction(side);
+    const state={layout:'auto',mode:'elements',gens:a.gens,notation:a.defaultNotation};
+    const svg=D.forGroup(a).cayley(state);
+    assert.equal((svg.match(/ A[^"]+"[^>]*stroke="#ff0000"/g)||[]).length,3);
+    const [R,S]=b.graphGens;
+    assert.deepEqual([R,S,b.mul(R,S)].map(b.order),[6,4,3]);
+    const d=D.forGroup(b),{pts}=d.layout({...state,gens:b.graphGens});
+    const site=([x,y])=>10*Math.round(Math.hypot(x-270,y-196)/79)+
+      (Math.round(3*Math.atan2(196-y,x-270)/Math.PI)+6)%6;
+    const steps=g=>Object.fromEntries(b.elements.map(x=>[site(pts[x]),site(pts[b.step(x,g)])]));
+    // Radius and angle in sixths of a turn, from Chapter 2.
+    for(const [g,cycles] of [
+      [R,[[10,13,12,15,14,11],[30,35,25,40,45,20],[32,31,21,42,41,22],[34,33,23,44,43,24]]],
+      [S,[[20,10,25,15],[21,11,22,12],[23,13,24,14],[40,31,30,41],[42,33,32,43],[44,35,34,45]]]
+    ]){
+      const next=steps(g);
+      for(const cycle of cycles)cycle.forEach((x,i)=>assert.equal(next[x],cycle[(i+1)%cycle.length]));
+    }
+  }
+});
+
+function latticeSites(key){
+  const a=C.create(key),{xs,ys}=geometry(a).lattice(false);
+  const orders=[...new Set(a.subgroups.map(h=>h.members.length))];
+  assert.ok(ys.every((y,i)=>!i||y>ys[i-1]),key);
+  const site=h=>[xs[h.id],ys[orders.indexOf(h.members.length)]];
+  const displacement=(h,k)=>site(k).map((v,i)=>Math.round((v-site(h)[i])*1e6)/1e6);
+  return {a,site,displacement};
+}
+
+test('cyclic staircases are congruent up to rotation, and C₃₀ has three parallel edge families',()=>{
+  for(const n of [12,18,20,24,28,30]){
+    const {a,displacement}=latticeSites('C'+n),vectors=new Map();
+    for(const h of a.subgroups)for(const id of h.over){
+      const k=a.byId[id],p=k.members.length/h.members.length,v=displacement(k,h);
+      if(vectors.has(p))assert.deepEqual(v,vectors.get(p));
+      vectors.set(p,v);
+    }
+    if(n===30){
+      assert.equal(vectors.size,3);
+      assert.equal(vectors.get(5)[0],0);
+    }else{
+      const p=n===18?3:2,q=n===24?3:n/(p*p);
+      const v=vectors.get(p),w=vectors.get(q),unit=n===24?155:136;
+      assert.ok(Math.abs(Math.hypot(...v)/unit-Math.hypot(7/6,1))<1e-6);
+      assert.ok(Math.abs(Math.hypot(...w)/unit-Math.hypot(7/6,1.4))<1e-6);
+      assert.ok(Math.abs((v[0]*w[0]+v[1]*w[1])/unit**2-(1.4-49/36))<1e-6);
+    }
+  }
+});
+
+test('matching product intervals differ by a single translation for every subgroup',()=>{
+  for(const [key,p] of [['C12xC2',3],['Q8xC3',3],['C14xC2',7]]){
+    const {a,displacement}=latticeSites(key);
+    const kernel=a.subgroups.find(h=>h.members.length===p);
+    const shift=displacement(a.byId.e,kernel);
+    for(const h of a.subgroups.filter(h=>h.members.length%p!==0)){
+      const lift=a.generated([...h.gens,...kernel.gens]);
+      assert.deepEqual(displacement(h,lift),shift,key+' '+h.id);
+    }
+  }
+});
+
+test('the two bottom parallelograms in C₃ ⋊ C₈ match and the C₇ ⋊ C₆ complements follow slide 40',()=>{
+  const {a,displacement}=latticeSites('C3rtC8');
+  const order=n=>a.subgroups.find(h=>h.members.length===n);
+  for(const [m,n] of [[6,3],[4,2],[2,1]])assert.deepEqual(displacement(order(m),order(n)),displacement(order(12),order(6)));
+  const {a:b,site}=latticeSites('C7rtC6');
+  const column=h=>site(h)[0];
+  const ofOrder=n=>b.subgroups.filter(h=>h.members.length===n);
+  assert.equal(column(b.byId.G),column(ofOrder(14)[0]));
+  assert.equal(column(ofOrder(21)[0]),column(ofOrder(7)[0]));
+  for(const h of ofOrder(6)){
+    const child=n=>ofOrder(n).find(k=>k.over.includes(h.id));
+    assert.equal(column(h),column(child(2)));
+    assert.ok(column(child(3))<column(h));
+  }
+});

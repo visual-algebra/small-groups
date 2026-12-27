@@ -886,7 +886,7 @@ body:has(#right.wide.full) main.wrap{width:100%;max-width:none;padding:0}
 }
 @media(max-width:355px){.four-graphs{grid-template-columns:1fr}.four-graphs[style*="--cards:5"] article:last-child{width:100%}}
 
-#right.dense .cover:not(.strong){stroke:#657682;opacity:.33}
+#right.dense .cover:not(.strong){stroke:#526471;opacity:.55}
 #right.dense .cover.dim{opacity:.08}
 #right .cover.incident:not(.dim){stroke:var(--green);stroke-width:3;opacity:1}
 .lattice-zoom .figure{overflow:hidden}
@@ -1024,8 +1024,6 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 #comparison .family-lattices .figure{width:100%;height:auto;max-height:330px}
 #comparison .family-lattices .roomy .figure{max-height:440px}
 #comparison .family-lattices .expansive .figure{max-height:900px}
-#comparison .family-lattices [data-example="C2x5"] .figure{min-width:6900px;justify-self:start}
-#comparison .family-lattices [data-example="S4xC2"]:not(.folded) .figure{min-width:1600px;justify-self:start}
 .family-lattices .axis:not(.scaled) text{font-size:21px;fill:#52686e}
 .family-lattices .axis:not(.scaled) text:first-child{font-size:17px}
 #comparison .family-lattices .example-graph .cover{stroke-width:2;stroke:#46535c}
@@ -1269,3 +1267,13 @@ body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box
   body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .h-title{max-width:100%}
   body:is([data-group="2I"],[data-group=A5xC2],[data-group=S5]) .h-title .math{font-size:clamp(14px,4vw,19px);white-space:normal;overflow-wrap:anywhere}
 }
+
+/* In a fitted overview, preserve the six levels even when the middle
+   ranks each have 155 subgroups. Zoom restores the generator labels. */
+#right.crowded:not(:has(.incident)) .wide-overview .cover:not(.dim){opacity:1}
+:is(#comparison .family-lattices .example-graph,.vc-art,#right) .wide-overview .cover{stroke-width:6}
+:is(#comparison .family-lattices .example-graph,.vc-art,#right) .elementary-five .cover{stroke-width:10;stroke-opacity:.33}
+:is(#comparison .family-lattices .example-graph,.vc-art,#right) .elementary-five .cover:is([data-bottom=e],[data-top=G]){stroke-width:18;stroke-opacity:.65}
+.elementary-five .sub-dot{fill:#203a42}
+.elementary-five .subnode:is(.normal,.picked,.preview,:hover) .sub-dot{fill:var(--green)}
+#right.crowded .wide-overview .cover.incident:not(.dim){stroke-width:24;stroke-opacity:1}

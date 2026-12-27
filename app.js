@@ -111,7 +111,7 @@
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
   const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
-    types:['S5','A5xC2','2I','A5','GL23','Q8rtC9','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    types:['S5','A5xC2','2I','A5','GL23','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
@@ -128,6 +128,7 @@
       if(A.shape&&s.notation==='perm')return m('r = '+W(1)+',  f = '+W(n));
       if(['A5','S5','A5xC2'].includes(A.key))return m('a = '+W(A.gens[0])+', b = '+W(A.gens[1]));
       if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
+      if(A.key==='SL23'&&A.same(s.gens,A.graphGens))return m(s.notation==='quat'?'R = −u,  S = i':'R = a,  S = aba,  R^6 = S^4 = (RS)^3 = 1');
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
       if(A.key==='V4')return m(A.presentation);
       if(A.factors||A.key==='C2x4'||A.key==='C4xV4')return m(G+' ≅ '+A.alias);
@@ -275,7 +276,7 @@
             // Order comparisons share levels. The polyhedra page keeps
             // its full-width cube lattice and per-group order scales.
             const scale=poly?[...new Set(a.subgroups.map(h=>h.members.length))]:levels;
-            const height=poly?Math.max(265,(a.size>=48?62:48)*scale.length):chartHeight;
+            const height=poly?Math.max(265,(a.key==='S4xC2'?86:a.size>=48?62:48)*scale.length):chartHeight;
             charts.push(width=>d.lattice(diagram?{...state,diagram:true}:{...state,chart:{width,height,levels:scale}}));
           }
         }
@@ -550,7 +551,7 @@
       const gens=p.get('gens').split(',').filter(Boolean).map(Number);
       if(gens.every(x=>x&&A.elements.includes(x))&&new Set(gens).size===gens.length)s.gens=gens;
     }
-    const layout=A.key==='SL23'&&p.get('layout')==='hexagons'?'auto':p.get('layout');
+    const layout=A.key==='SL23'&&p.get('layout')==='matrix'?'auto':p.get('layout');
     if(layoutChoices().some(([id,,pair])=>id===layout&&(!pair||A.same(pair,s.gens)))||
       layout==='factor'&&bases.some(b=>A.same(b.gens,s.gens)))s.layout=layout;
     if(view==='graph'&&(p.get('from')==='polyhedra'||s.layout.startsWith('polyhedral')))s.atTip=false;
@@ -965,8 +966,8 @@
     }
     if(A.key==='Dic10')items.push(['pentagons','Four pentagons',A.alternate]);
     if(A.key==='SL23'){
-      items[0]=['auto','Hexagons · a, b',A.gens];
-      items.push(['matrix','Hexagons · R, S',A.alternate],['quaternion','Quaternion cosets']);
+      items[0]=['auto','Hexagons · R, S',A.graphGens,'Chapter 2'];
+      items.push(['hexagons','Hexagons · a, b',A.gens,'Section 4.5'],['quaternion','Quaternion cosets']);
     }
     if(s.layout==='factor')items.push(['factor','Cyclic factors']);
     if(A.custom&&!dic){
@@ -1076,7 +1077,7 @@
         <h3>Presets</h3>
         ${options(A.custom?[
           ['gens-rf',m((A.graphGens||A.gens).map(W).join(', '))+' · Standard',A.same(s.gens,A.graphGens||A.gens)],
-          ['gens-alt',(A.alternate.length?m(A.alternate.map(W).join(', ')):'Empty set')+(['SL23','DQ16'].includes(A.key)?' · Chapter 2':' · Alternate'),A.same(s.gens,A.alternate)],
+          ['gens-alt',(A.alternate.length?m(A.alternate.map(W).join(', ')):'Empty set')+(A.key==='SL23'?' · Section 4.5':A.key==='DQ16'?' · Chapter 2':' · Alternate'),A.same(s.gens,A.alternate)],
           ['gens-rot',m(W(A.gens[0]))+' only',A.same(s.gens,A.gens.slice(0,1))]]:A.dic?[
           ['gens-rf',m(W(1)+', '+W(n))+' · Standard pair',A.same(s.gens,[1,n])],
           ['gens-alt',m(W(A.quaternion?n+1:2)+', '+W(n))+' · Alternate pair',A.same(s.gens,[A.quaternion?n+1:2,n])],
@@ -1187,7 +1188,7 @@
       ${A.key==='C9rtC3'?'<h3>Follow the red arrows</h3><p>From outside to inside, the steps are +1, −2, +4 modulo 9. Since '+m('sr = r^4s')+' and '+m('s^2r = r^7s^2')+', seven forward steps equal two backward steps. Open Layout to exchange the inner two rings.</p>':''}
       ${compareKeys.includes(A.key)?'<h3>Compare the four semidirect products</h3><p>Choose Compare four graphs and start at '+m('s')+'. Follow the red arrow to see how the exponent in '+m(leftAction()?'rs = sr^k':'sr = r^ks')+' changes. Try the same step on the outer ring.</p>':''}
       ${A.key==='C2x4'?'<h3>See all 67 subgroups</h3><p>Expand the lattice or choose Pop out to open a separate view. Hover over a subgroup or tap it to see its elements and trace the lines to its neighbors. The magnifying glass switches between detail and overview.</p>':canZoom()?'<h3>Read a wide lattice</h3><p>Choose Pop out to open the lattice in a separate tab. Use the magnifying glass to zoom or fit the entire lattice. Scroll sideways when zoomed in. Hover over a subgroup to trace its immediate connections.</p>':''}
-      ${A.key==='SL23'?'<h3>Use the Section 4.5 generators</h3><p>The default pair is '+m('a, b')+'. Under Labels, choose matrices with entries 0, 1, 2 or 0, 1, −1. Both choices give the same matrices modulo three.</p>':''}
+      ${A.key==='SL23'?'<h3>Compare the two hexagon layouts</h3><p>Chapter 2 uses '+m('R = a')+' and '+m('S = aba')+', of orders six and four. Choose '+m('a, b')+' for the two generators of order six from Section 4.5. Under Labels, choose matrices with entries 0, 1, 2 or 0, 1, −1. Both choices give the same matrices modulo three.</p>':''}
       <h3>Compare the views</h3><p>Choose Three views. Select a subgroup in the lattice to highlight its elements in both graphs. Each cycle represents a maximal cyclic subgroup.</p>
       <h3>Try different generators</h3><p>Select Generators and toggle individual elements. The connected component of the identity is the subgroup that they generate. Use Layout to rearrange the graph.${bases.length>1?' Choose a decomposition under Cyclic factors to switch to generators of the indicated orders.':''}</p>
       <h3>Compare subgroups</h3><p>Hover over the center to see its elements and the label ${m('Z(G)')}. Choose Subgroup conjugacy classes to outline every class, including singletons. Turn on Normal subgroups to give every normal subgroup a dashed border and green shading, even when the other switch is off.</p>
@@ -1614,6 +1615,7 @@
       if(id==='clear-gens')s.gens=[];
       else if(action==='gens'){
         s.gens=A.custom?[...({rf:A.graphGens||A.gens,alt:A.alternate,rot:A.gens.slice(0,1)})[v]]:({rf:[1,n],alt:[A.quaternion?n+1:2,n],pair:[n,size-1],rot:[1]})[v];s.layout='auto';
+        if(v==='alt'&&A.key==='SL23')s.layout='hexagons';
         if(v==='alt'&&A.key==='S4xC2')s.layout='prism';
         if(v==='alt'&&A.key==='Dic10')s.layout='pentagons';
         if(!A.custom&&(v==='pair'||s.notation==='st')){
@@ -1969,16 +1971,19 @@
     $('tools').replaceChildren();
     const starters=[
       ['D6','Symmetries of a hexagon','This group splits as a semidirect product in three ways and as a direct product in one way.'],
-      ['Q8','The quaternion group','Open Three views and find the element of order two shared by all three cycles.'],
-      ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron and icosahedron.'],
-      ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. Conjugation by f sends i to −i and j to −j.'],
-      ['C7rtC3','The smallest nonabelian group of odd order','Follow the red arrows on each ring. How many positions does each step advance?'],
-      ['SL23','Binary tetrahedral group','Collapse the center to see A₄. What happens if you collapse the quaternion subgroup instead?'],
-      ['S4xC2','Full cube symmetries','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?']
+      ['Q8','The quaternion group','Every subgroup is normal. Q₈ cannot be written as a nontrivial semidirect product.'],
+      ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron, and icosahedron.'],
+      ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. In quantum physics, this group is also known as the Pauli group.'],
+      ['C7rtC3','A Frobenius group','With 21 elements, this is the smallest nonabelian group of odd order.'],
+      ['SL23','Binary tetrahedral group','Along with S₄, it is one of the two smallest solvable groups of derived length three. Its elements can be represented by 24 unit quaternions.'],
+      ['S4xC2','The symmetries of the cube','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?']
     ];
     const featured=[
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
+      ['order16','Which of these groups contain an element of order eight?'],
+      ['compare24','How do the red triangles distinguish the two groups?'],
+      ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
       ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup or quotient in three groups of order 120.'],
@@ -1988,7 +1993,7 @@
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${title}<small>${desc}</small></span>${icon('arrow')}</a>`;
     const samples=starters.map(([key,title,desc])=>{
       const a=groupFor(key);
-      const svg=diagramsFor(a).cayley({gens:a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,radius:key==='D6'?19:undefined,previewHeadSize:29})
+      const svg=diagramsFor(a).cayley({gens:a.graphGens||a.gens,mode:'elements',layout:'auto',notation:a.defaultNotation,bare:true,radius:key==='D6'?19:undefined,previewHeadSize:29})
         .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('><g','><style>.halo{display:none}.disc{stroke:#183338;stroke-width:5;fill:white}.link path[stroke]{stroke-width:8}</style><g');
       return row(key,m(a.type)+' · '+title,desc,`<img alt="" width="62" height="62" src="data:image/svg+xml,${encodeURIComponent(svg)}">`);
     }).join('');

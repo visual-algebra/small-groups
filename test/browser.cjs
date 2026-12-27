@@ -24,6 +24,13 @@ const A=require('../algebra.js');
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),
         ['D6','Q8','A4','DQ8','C7rtC3','SL23','S4xC2']);
+      for(const id of ['compare24','compare20','order16']){
+        assert.equal(await count('.compare-links > .starter[href="#'+id+'"]'),1);
+        assert.equal(await count('.compare-links details [href="#'+id+'"]'),0);
+      }
+      assert.equal(await count('.compare-links details [href="#compare32"]'),1);
+      assert.match(await text('.starter[data-example=SL23]'),/derived length three/);
+      assert.match(await text('.starter[data-example=C7rtC3] small'),/smallest nonabelian group of odd order/);
       const radius=async key=>p.locator('.starters [data-example="'+key+'"] img').evaluate(img=>{
         const svg=new DOMParser().parseFromString(decodeURIComponent(img.src.split(',')[1]),'image/svg+xml');
         return +svg.querySelector('.disc').getAttribute('r');

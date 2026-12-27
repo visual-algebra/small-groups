@@ -718,8 +718,8 @@ const Catalogue=(()=>{
     const lookup=new Map(mats.map((m,i)=>[m.join(),i]));
     const id=m=>lookup.get(m.join());
     const mul=(x,y)=>id(product(mats[x],mats[y]));
-    // Section 4.5 uses a and b of order six. The earlier R,S graph
-    // remains available with the alternate pair.
+    // Section 4.5 uses a and b of order six. Keep their words for the
+    // lattice, and use the Chapter 2 pair for the default Cayley graph.
     const gens=[id(R),id(B)];
     const words=[];
     for(const [w,x] of Object.entries({'1':0,a:gens[0],b:gens[1],ab:19,ba:23,'a^2':16,'b^2':20,
@@ -728,7 +728,7 @@ const Catalogue=(()=>{
     }
     words[2]='a^3';
     const quat=x=>x<8?unit[x]:(['','i','−','−i','j','k','−j','−k'][x%8]+pow('u',x>>3));
-    return {gens,alternate:[id(R),id(S)],notation:{words:'Section 4.5 · a, b',quat:'Quaternions'},
+    return {gens,graphGens:[id(R),id(S)],alternate:gens,notation:{words:'Section 4.5 · a, b',quat:'Quaternions'},
       word:(x,t)=>t==='quat'?quat(x):words[x],
       mul,matrix:(x,signed=false)=>mats[x].map(v=>signed&&v===2?'−1':String(v)),matrixNames:['a','b'],geometry:'binary',alias:'2T · Q_8 ⋊ C_3',aut:'S_4',outer:'C_2',
       presentation:'⟨a,b | a^6 = 1, a^3 = b^3 = (ab^2)^2⟩',
