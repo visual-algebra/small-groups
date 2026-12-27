@@ -968,3 +968,20 @@ test('cyclic products share lattice sites and covers for each order',()=>{
     }
   }
 });
+
+test('the inversion family repeats the D3 quotient and translates the two chains together',()=>{
+  for(const key of ['C3rtC8','C3rtC16','C3rtC32']){
+    const {a,site,displacement}=latticeSites(key);
+    const h=n=>a.subgroups.find(k=>k.members.length===n);
+    const z=a.size/6;
+    const unit=displacement(a.byId.G,h(3*z))[1]/1.5;
+    const quotient=a.subgroups.filter(k=>a.contains(k.members,a.center.members));
+    assert.equal(quotient.length,6);
+    const coords=quotient.map(k=>site(k).map((v,i)=>Math.round(1e4*(v-site(a.byId.G)[i])/unit)/1e4));
+    assert.deepEqual(coords.sort(),[[0,0],[-1.5,1.5],[.5,2.5714],[1.75,2.5714],[3,2.5714],[0,4.5]].sort());
+    for(let n=z;n>=2;n/=2){
+      assert.deepEqual(displacement(h(n),h(n/2)),displacement(h(z),h(z/2)));
+      assert.deepEqual(displacement(h(3*n),h(3*n/2)),displacement(h(n),h(n/2)));
+    }
+  }
+});

@@ -19,7 +19,8 @@ const {pathToFileURL}=require('node:url');
     })));
     await p.goto(url);
     const ids=await p.locator('.family-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
-    assert.equal(ids.length,10);
+    assert.equal(ids.length,11);
+    assert.ok(ids.includes('inversionTower'));
     const catalog={};
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);
@@ -38,6 +39,7 @@ const {pathToFileURL}=require('node:url');
       const cards=p.locator('.four-graphs article');
       const keys=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.example));
       assert.equal(new Set(keys).size,keys.length,id);
+      if(id==='inversionTower')assert.deepEqual(keys,['D3','Dic6','C3rtC8','C3rtC16','C3rtC32']);
       const product=id==='direct'||id==='semidirect';
       if(product){
         assert.equal(keys.length,id==='direct'?54:64);

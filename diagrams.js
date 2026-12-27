@@ -892,7 +892,7 @@ function diagramsFor(A) {
     const largerScales=A.geometry==='metacyclic'&&size>=40||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.key==='AGL18'||['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3'].includes(A.key);
     const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
       scales?Math.round(Math.min(largerScales?69:48,spacing*.8,Math.max(28,custom.width*.041))):0;
-    const titleSize=wideOverview?numberSize:overview?72:size>=120?31:A.key==='A5'&&!diagram?54:Math.min(scales?Math.floor(custom.ys[0]/1.71):0,numberSize);
+    const titleSize=wideOverview||custom?.roomyScales?numberSize:overview?72:size>=120?31:A.key==='A5'&&!diagram?54:Math.min(scales?Math.floor(custom.ys[0]/1.71):0,numberSize);
     const inset=Math.ceil(1.55*titleSize);
     // On narrow portrait screens the 35 order-four subgroups run down
     // the page. Keep their labels horizontal and transpose both scales.
@@ -1001,7 +1001,7 @@ function diagramsFor(A) {
         Math.min(122,Math.max(62,em(str)*42+6));
       if(openHeisRow)width=k.id==='G'?320:k.id==='e'?120:220;
       if(s.mini)width=80;
-      const maxFont=largeLabels&&A.key==='C7rtC6'?(diagram||k.conjugates.length===1?88:65):!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
+      const maxFont=largeLabels&&custom.inversionTower?Math.round(custom.width*.038):largeLabels&&A.key==='C7rtC6'?(diagram||k.conjugates.length===1?88:65):!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
       // The Pauli generators and minus sign are wider than lowercase letters.
       const units=em(str)+(largeLabels?(str.match(/[XYZ−×]/g)||[]).length*.27:0)
         -(largeLabels&&A.key==='A4'?(str.match(/[()]/g)||[]).length*.15:0);
@@ -1102,7 +1102,7 @@ function diagramsFor(A) {
       const from=trim(p,b,id);
       const to=trim(b,p,target);
       links.push(`<line x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}"
-        ${normal?'data-interval="'+interval(k,byId[target])+'"':''}
+        ${custom?.roomyScales&&!chart?'style="stroke-width:2.6"':''} ${normal?'data-interval="'+interval(k,byId[target])+'"':''}
         class="cover ${q?(active(k)?'strong':'dim'):''}" data-bottom="${id}" data-top="${target}"/>`);
     }
     const divisor=q && s.collapsed ? h.members.length : 1;
