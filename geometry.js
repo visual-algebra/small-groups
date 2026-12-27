@@ -1058,7 +1058,7 @@ function groupGeometry(A,polar){
     columns.D4xC2=[[0],[-5,-3,-1.5,0,1.5,3,5],spread(15,-7),[-6.5,-5.2,-3.9,-2.6,-1,0,1,2.6,3.9,5.2,6.5],[0]];
     columns.Q8xC2=[[0],spread(7,-3),[-3,-2,-1,1,2,3,0],[0,-2,2],[0]];
     columns.C3x3=[[0],spread(13,-6),spread(13,-6),[0]];
-    columns.Heis3=[[0],[-5,-2,2,5],[...spread(6,-6),...spread(6,1),0],[0]];
+    columns.Heis3=[[0],[-4.25,-1.65,1.65,4.25],[-6.3,-5.4,-4.35,-3.35,-2.4,-1.3,.95,2,3.12,4.15,5.2,6.35,0],[0]];
     columns.Dic14=[[0],[-3.38],[-3.73],spread(7,-1.55,1.02),[-.65],[-.65]];
     const reflections=spread(3,.3,1.32);
     columns.D3xC5=[[0],[-1.5],reflections,[-3.8],[-2],[-3.1],reflections,[0]];
@@ -1300,7 +1300,7 @@ function groupGeometry(A,polar){
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
     const step=['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
-      C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
+      Heis3:104,C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
     let min=-1.6,max=1.6;
@@ -1349,7 +1349,7 @@ function groupGeometry(A,polar){
     const gap=key==='V4rtC27'?155:cyclicLevels?(size===30?174:step):
       key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
-      size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
+      size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,V4rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,D3:112,Dic6:112,C6xC2:130,C6xC3:126,
       C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,

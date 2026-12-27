@@ -991,8 +991,11 @@ function diagramsFor(A) {
         (A.key==='C4xV4'&&k.members.length!==4||A.key==='D4xC2'&&k.members.length===8?126:
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
-      const openHeisRow=A.key==='Heis3'&&k.members.length!==3&&!s.mini&&!chart;
-      if(openHeisRow)width=k.id==='G'?390:k.id==='e'?154:258;
+      const heis=A.key==='Heis3'&&!s.mini&&!chart;
+      const openHeisRow=heis&&k.members.length!==3;
+      if(heis&&!openHeisRow)width=diagram?100:k===A.center?62:
+        Math.min(122,Math.max(62,em(str)*42+6));
+      if(openHeisRow)width=k.id==='G'?320:k.id==='e'?120:220;
       if(s.mini)width=80;
       const maxFont=largeLabels&&A.key==='C7rtC6'?(diagram||k.conjugates.length===1?88:65):!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
       // The Pauli generators and minus sign are wider than lowercase letters.
@@ -1006,9 +1009,9 @@ function diagramsFor(A) {
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
-      const limit=openHeisRow?73:fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
+      const limit=openHeisRow?58:heis?44:fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
       let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
-      let halfHeight=openHeisRow?51:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      let halfHeight=openHeisRow?40:heis?31:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       let stretch=1;
       if(largeLabels){
         const natural=(width-6)/units;
