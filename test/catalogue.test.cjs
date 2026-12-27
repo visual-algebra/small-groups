@@ -868,3 +868,20 @@ test('the two bottom parallelograms in C₃ ⋊ C₈ match and the C₇ ⋊ C₆
     assert.ok(column(child(3))<column(h));
   }
 });
+
+test('all p-group lattices and subgroup diagrams have equally spaced ranks',()=>{
+  for(const {key,size} of C.entries){
+    if(size<2)continue;
+    let p=2;
+    while(size%p)p++;
+    let m=size;
+    while(m%p===0)m/=p;
+    if(m!==1)continue;
+    const a=C.create(key),g=geometry(a);
+    for(const diagram of [false,true])for(const zoom of [false,true]){
+      const {ys}=g.lattice(diagram,false,a.subgroups,undefined,zoom);
+      assert.equal(ys.length,Math.round(Math.log(size)/Math.log(p))+1,key);
+      ys.slice(1).forEach((y,i)=>assert.ok(Math.abs(y-ys[i]-(ys[1]-ys[0]))<1e-6,key));
+    }
+  }
+});

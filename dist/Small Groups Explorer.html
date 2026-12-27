@@ -3663,7 +3663,7 @@ function groupGeometry(A,polar){
     const fan=({D7:7,C7rtC3:7,D11:11,D13:13})[key];
     if(fan){
       const pitch=.86,first=fan/2+.4-(fan-1)*pitch,mid=first+(fan-1)*pitch/2;
-      columns[key]=[[mid],[first-1.55],spread(fan,first,pitch),[mid-(fan>7?fan*.19:0)]];
+      columns[key]=[[mid-(fan===13?1.3:0)],[first-1.55],spread(fan,first,pitch),[mid-(fan===13?3.85:fan>7?fan*.19:0)]];
     }
     // Like D₆, each Klein four group sits above its odd reflection.
     // For p > 3 the order-p row precedes the order-four row.
@@ -3697,11 +3697,12 @@ function groupGeometry(A,polar){
     columns.Q8xC2=[[0],spread(7,-3),[-3,-2,-1,1,2,3,0],[0,-2,2],[0]];
     columns.C3x3=[[0],spread(13,-6),spread(13,-6),[0]];
     columns.Heis3=[[0],[-5,-2,2,5],[...spread(6,-6),...spread(6,1),0],[0]];
-    columns.Dic14=[[0],[-3.7],[-4.05],spread(7,-1.35,1.02),[-.65],[-.65]];
+    columns.Dic14=[[0],[-3.38],[-3.73],spread(7,-1.55,1.02),[-.65],[-.65]];
     const reflections=spread(3,.3,1.32);
     columns.D3xC5=[[0],[-1.5],reflections,[-3.8],[-2],[-3.1],reflections,[0]];
-    columns.D5xC3=[[-.1],[-2.1],[-4.4],spread(5,-.5),[-3.45],[-1.65],spread(5,-.5),[0]];
-    columns.D15=[[0],[-7.75],[-4,-2.25,-.5],spread(5,1.5,1.55),[-9.15],[-7.95],spread(15,-6),[-4.8]];
+    const fiveReflections=[-.6,.31,1.36,2.51,3.66];
+    columns.D5xC3=[[0],[-1.65],[-3.16],fiveReflections,[-2.55],[-1.37],fiveReflections,[0]];
+    columns.D15=[[0],[-7.75],[-5.25,-3.2,-1.15],spread(5,1.25,1.62),[-9.15],[-7.45],spread(15,-6),[-3.7]];
     columns.C10xC2=[[-.86],[-2.86,-1.86,-.86],[-2.06],[1.86],[.86,1.86,2.86],[.86]];
     // The top six orders give Dic₆ modulo ⟨b⁴⟩. Repeat the lower
     // parallelogram once more below the order-six subgroup.
@@ -3752,7 +3753,7 @@ function groupGeometry(A,polar){
     // through the center. Align the extra four C₃s below their C₆s.
     const oct=columns.S4;
     columns['2O']=[...oct.slice(0,4),[-3.6,-2.2,-.8,-5,-8.6,-7.5,-6.4],
-      oct[5],[...oct[6].slice(3),...oct[6].slice(0,3)],oct[5],[.25],[0]];
+      oct[5],[...oct[6].slice(3),...oct[6].slice(0,3)],oct[5],[.25],[.25]];
     if(geometry==='octahedral'&&groups===A.subgroups&&rows.size===10){
       // Orders divisible by three on the left, powers of two on the right.
       // Pair rows by composition length, keeping conjugates together.
@@ -3859,9 +3860,9 @@ function groupGeometry(A,polar){
     if(key==='C7rtC6'){
       // Chapter 4, slide 40. The two subgroups of each C₆ stay in
       // matching order across the three conjugacy classes.
-      const complements=rows.get(6),sites=spread(7,3.25,.5);
+      const complements=rows.get(6),sites=spread(7,2.7,.68);
       const below=(m,dx)=>rows.get(m).map(h=>sites[complements.findIndex(k=>A.contains(k.members,h.members))]+dx);
-      columns[key]=[[-1.75],[-4.25],[-1.75],[-4.25],sites,below(3,-4.5),below(2,0),[0]];
+      columns[key]=[[-1.75],[-4.25],[-1.75],[-4.25],sites,below(3,-5.3),below(2,0),[-.35]];
     }
     if(key==='Q8rtC9'){
       // Chapter 4 coordinates from the Isomorphism Theorems app.
@@ -3904,26 +3905,24 @@ function groupGeometry(A,polar){
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
     const fullOverview=!zoom&&groups===A.subgroups;
-    const margin=key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?249:
+    const margin=key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
-      ['Q8rtC9','D11','D13','C4rtC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
+      ['Dic14','Q8rtC9','D11','D13','D16','SD16','C4rtC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?165:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
+    // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
     const levels=cyclicLevels||
       (key==='C3rtC8'?[0,1.4,2.4,3.45,4.5,5.5,6.55,8.6]:
       key==='C12xC2'||key==='Q8xC3'?[0,2,2.6,4,4.6,6,6.6,8.6]:
       key==='C14xC2'?[0,1.1,2.2,2.65,3.75,4.85]:
       key==='S5'||key==='A5xC2'?[0,1.4,2.6,3.5,4.4,5.25,6,7,7.8,8.7,9.5,10.6,12]:key==='2I'?[0,2,2.7,3.4,4,4.6,5.2,5.9,6.5,7.2,8,9.4]:
       key==='GL23'?[0,1.4,1.85,2.7,3.15,4.55,5.8,6.2,7.65,9]:
-      key==='C7rtC6'?[0,1,2,3,4,5,5.5,6.5]:
+      key==='C7rtC6'?[0,.95,1.85,2.65,3.45,4.78,5.33,6.85]:
       key==='Q8rtC9'?[0,2.3,3,3.8,4.5,4.8,5.3,6.3,6.8,7.8,9.3]:
       key==='A5'?
       (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.25,2,2.33,3.5,4.45,4.95,5.95,6.6,8]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.6,3.1,3.6,5.1,5.6,7.1,7.6,8.82]:key==='A4'?[0,2,3,4,6]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='D9'?[0,.85,1.85,3.05,3.45,5.15]:
-      key==='D16'?[0,.65,1.3,2.2,3.6,5]:
-      key==='SD16'?[0,.74,1.48,2.3,3.45,5]:
       key==='C6xC2'?[0,1,1.7,2.55,3.25,4.25]:
       key==='C6xC3'?[0,1.52,1.88,3.82,4.18,5.7]:
-      key==='C4xV4'||key==='D4xC2'?[0,.78,2,3.22,4]:
       ['D10','Dic10','AGL15','C10xC2','D14','Dic14','C14xC2'].includes(key)?[0,1.15,2,2.34,3.5,4.7]:
       key==='D15'?[0,1.2,1.7,2.2,4,4.5,5,6.85]:
       size===30&&geometry!=='circle'?[0,1.2,1.7,2.2,4,4.5,5,6.3]:
@@ -3935,17 +3934,18 @@ function groupGeometry(A,polar){
       [...rows.keys()].map((_,i)=>i));
     // Keep tall overview ranks separate from the scrollable detail view.
     const gap=cyclicLevels?(size===30?174:step):
-      key==='C2x5'?(fullOverview?3050:265):key==='S4xC2'?(fullOverview&&!diagram?548:210):
+      key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
+      key==='C4xC2x3'?(fullOverview?1180:255):
       size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:299,Q8rtC9:140,A5:108,'2O':183,C16xC2:129,SA16:129,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
-      D16:285,SD16:201,Q32:127,DQ16:109,C8xV4:109,C4xC4xC2:109,C4xC2x3:109,
-      D14:239,Dic14:166,C14xC2:176,D15:219,C2x4:overview?620:195,D9:184,D10:175,
+      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:84,C6xC2:130,C6xC3:126,
+      D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
+      D14:239,Dic14:166,C14xC2:176,D15:259,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:212,A4xC2:124,C3rtD3:255,AGL15:175,Dic10:175,C10xC2:175,
-      D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:218,D4xC2:275,Q8xC2:147,C6xV4:160,D3xV4:259,V4rtC4:224,
+      D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:268,D4xC2:338,Q8xC2:147,C6xV4:160,D3xV4:259,V4rtC4:224,
       D12:183,Dic6xC2:139,C3rtD4:169,C4xC4:154,C3rtC8:93,C12xC2:108,Q8xC3:96,
       D3xC3:177,D3xC5:131,D3xC4:146,D4xC3:117,D5xC3:120})[key]||110;
-    const top=key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?436:
+    const top=key==='C4xC2x3'&&fullOverview?390:key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?436:
       (paired||['S4','C7rtC6','C3rtD3','2O','D15','D13','D11','A4xC2','V4rtC4','C4rtC4','C14xC2'].includes(key))?118:key==='A5'&&!diagram?158:overview?160:groups.length>300?110:77;
     // Wide diagrams have room to separate the levels without moving
     // any class horizontally or changing the relative order heights.
@@ -5160,7 +5160,7 @@ function diagramsFor(A) {
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
-    const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='S4xC2'&&!diagram);
+    const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
     const largerScales=['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','2O','C3rtD3'].includes(A.key);
     const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
@@ -5266,8 +5266,10 @@ function diagramsFor(A) {
         (A.key==='C4xV4'&&k.members.length!==4||A.key==='D4xC2'&&k.members.length===8?126:
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
+      const openHeisRow=A.key==='Heis3'&&k.members.length!==3&&!s.mini&&!chart;
+      if(openHeisRow)width=k.id==='G'?390:k.id==='e'?154:258;
       if(s.mini)width=80;
-      const maxFont=!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
+      const maxFont=largeLabels&&A.key==='C7rtC6'?(diagram||k.conjugates.length===1?88:65):!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
       // The Pauli generators and minus sign are wider than lowercase letters.
       const units=em(str)+(largeLabels?(str.match(/[XYZ−×]/g)||[]).length*.27:0)
         -(largeLabels&&A.key==='A4'?(str.match(/[()]/g)||[]).length*.15:0);
@@ -5279,9 +5281,9 @@ function diagramsFor(A) {
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
-      const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
+      const limit=openHeisRow?73:fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
       let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
-      let halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      let halfHeight=openHeisRow?51:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       let stretch=1;
       if(largeLabels){
         const natural=(width-6)/units;

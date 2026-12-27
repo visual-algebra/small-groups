@@ -874,7 +874,7 @@ function diagramsFor(A) {
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
-    const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='S4xC2'&&!diagram);
+    const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
     const largerScales=['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','2O','C3rtD3'].includes(A.key);
     const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
@@ -980,8 +980,10 @@ function diagramsFor(A) {
         (A.key==='C4xV4'&&k.members.length!==4||A.key==='D4xC2'&&k.members.length===8?126:
         A.key==='Heis3'&&k.members.length===9?154:84):92;
       if(groups.length>=98)width=k.gens.length>1?146:94;
+      const openHeisRow=A.key==='Heis3'&&k.members.length!==3&&!s.mini&&!chart;
+      if(openHeisRow)width=k.id==='G'?390:k.id==='e'?154:258;
       if(s.mini)width=80;
-      const maxFont=!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
+      const maxFont=largeLabels&&A.key==='C7rtC6'?(diagram||k.conjugates.length===1?88:65):!diagram&&A.key==='D14'&&k.members.length<=4&&k.members.length>1?23:rowLimit;
       // The Pauli generators and minus sign are wider than lowercase letters.
       const units=em(str)+(largeLabels?(str.match(/[XYZ−×]/g)||[]).length*.27:0)
         -(largeLabels&&A.key==='A4'?(str.match(/[()]/g)||[]).length*.15:0);
@@ -993,9 +995,9 @@ function diagramsFor(A) {
       const breakAt=Math.ceil(words.length/2);
       const lines=stacked?[words.slice(0,breakAt).join(', '),words.slice(breakAt).join(', ')]:null;
       const leading=hexagon?16:chart?8:A.key==='S4'?17:overview?20:A.key==='C4xV4'?19:custom?.compact?16:14;
-      const limit=fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
+      const limit=openHeisRow?73:fitRow?maxFont:hexagon?38:A.key==='S4'?41:vertical?68:overview?46:A.key==='C4xV4'?41:compact?35:28;
       let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
-      let halfHeight=fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
+      let halfHeight=openHeisRow?51:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       let stretch=1;
       if(largeLabels){
         const natural=(width-6)/units;
