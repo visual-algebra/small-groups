@@ -1012,7 +1012,10 @@ function diagramsFor(A) {
       let stretch=1;
       if(largeLabels){
         const natural=(width-6)/units;
-        font=Math.min(maxFont,natural*1.16);
+        // Keep the order-eight row at the same height in both label modes.
+        // Longer quotient names still need the usual fitting rule.
+        const uniform=A.key==='C8dotC4'&&!diagram&&!s.collapsed&&k.id!=='G'&&k.id!=='e';
+        font=uniform?50:Math.min(maxFont,natural*1.16);
         stretch=Math.min(1,natural/font);
         halfHeight=Math.ceil(font*.68);
         const scale=clearance(k,width/2,halfHeight);
