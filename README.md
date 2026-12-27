@@ -249,7 +249,7 @@ See the [visual suggestion box](SUGGESTIONS.md) for drawing references and the r
 
 ## Rebuild and test
 
-Run these commands in the project directory with Node.js.
+Run these commands in the project directory with Node.js. Before publishing, run `node portable.cjs` and include the updated `index.html` and portable file in the commit. The build adds a content hash to each local script and stylesheet URL so browsers fetch changed files on refresh.
 
 ```sh
 node portable.cjs

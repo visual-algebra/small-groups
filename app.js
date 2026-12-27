@@ -69,24 +69,39 @@
       intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'}
   };
   const comparisons={
-    compare16:{title:'Four semidirect products {C_8 ⋊ C_2}',keys:compareKeys,steps:[1,8],notation:'rs'},
-    compare32:{title:'Four semidirect products {C_16 ⋊ C_2}',keys:['C16xC2','D16','SD16','SA16'],steps:[1,16],notation:'rs'},
-    compare20:{title:'Four semidirect products {C_5 ⋊ C_4}',steps:[1,5],notation:'ab'},
-    order8:{title:'All five groups of order 8',keys:['C8','C4xC2','C2x3','D4','Q8']},
-    order12:{title:'All five groups of order 12',keys:['C12','C6xC2','D6','Dic6','A4']},
-    order16:{title:'All fourteen groups of order 16',keys:['C16','C8xC2','C4xC4','C4xV4','C2x4','D8','SD8','SA8','Q16','D4xC2','Q8xC2','C4rtC4','V4rtC4','DQ8']},
-    order18:{title:'All five groups of order 18',keys:['C18','C6xC3','D9','D3xC3','C3rtD3']},
-    order20:{title:'All five groups of order 20',keys:['C20','C10xC2','D10','Dic10','AGL15']},
-    order24:{title:'All fifteen groups of order 24',keys:Catalogue.entries.filter(e=>e.size===24).sort((a,b)=>a.gap-b.gap).map(e=>e.key)},
-    order27:{title:'All five groups of order 27',keys:['C27','C9xC3','C3x3','C9rtC3','Heis3']},
+    compare16:{title:'Four semidirect products {C_8 ⋊ C_2}',keys:compareKeys,steps:[1,8],notation:'rs',
+      intro:'Start with an element r of order 8 and an element s of order 2. Conjugating r by s can give r, r³, r⁵ or r⁷. The four choices change how the red cycles line up across the blue edges.'},
+    compare32:{title:'Four semidirect products {C_16 ⋊ C_2}',keys:['C16xC2','D16','SD16','SA16'],steps:[1,16],notation:'rs',
+      intro:'An element s of order 2 acts on a cyclic group of order 16 by sending its generator r to r, r⁷, r⁹ or r¹⁵. Applying any of these rules twice brings r back to itself. Each rule gives a different group.'},
+    compare20:{title:'Four semidirect products {C_5 ⋊ C_4}',steps:[1,5],notation:'ab',
+      intro:'A generator of C₄ can act on C₅ by raising its elements to the first, second, third or fourth power. These four choices give just three groups up to isomorphism. The second and third choices are interchanged by reversing the generator of C₄.'},
+    order8:{title:'All five groups of order 8',keys:['C8','C4xC2','C2x3','D4','Q8'],
+      intro:'Three of these groups are abelian. The other two are the symmetries of a square and the quaternion group. Count the elements of order two to see how those last two groups differ.'},
+    order12:{title:'All five groups of order 12',keys:['C12','C6xC2','D6','Dic6','A4'],
+      intro:'The rotations of a tetrahedron and the symmetries of a hexagon both form groups of order 12. Compare their subgroups of order four. Which of those subgroups are normal?'},
+    order16:{title:'All fourteen groups of order 16',keys:['C16','C8xC2','C4xC4','C4xV4','C2x4','D8','SD8','SA8','Q16','D4xC2','Q8xC2','C4rtC4','V4rtC4','DQ8'],
+      intro:'Five of these fourteen groups are abelian. Among the other nine, the dihedral, semidihedral and generalized quaternion groups all contain a cyclic subgroup of order eight. Their cycle graphs show how the elements outside it differ.'},
+    order18:{title:'All five groups of order 18',keys:['C18','C6xC3','D9','D3xC3','C3rtD3'],
+      intro:'Each group has a unique subgroup of order nine, so that subgroup is normal. It can be cyclic or a product of two groups of order three. Look for elements of order nine to tell the two cases apart.'},
+    order20:{title:'All five groups of order 20',keys:['C20','C10xC2','D10','Dic10','AGL15'],
+      intro:'Each group has a unique subgroup of order five. A subgroup of order four acts on it by conjugation. The five groups arise from the choice of that subgroup and how it acts.'},
+    order24:{title:'All fifteen groups of order 24',keys:Catalogue.entries.filter(e=>e.size===24).sort((a,b)=>a.gap-b.gap).map(e=>e.key),
+      intro:'Both S₄ and A₄ × C₂ admit a Cayley graph shaped like a truncated cube. Their element orders tell them apart. Which of the fifteen groups on this page have elements of order six?'},
+    order27:{title:'All five groups of order 27',keys:['C27','C9xC3','C3x3','C9rtC3','Heis3'],
+      intro:'Three groups here are abelian and two are nonabelian. The two nonabelian groups have centers of order three, but only one contains an element of order nine.'},
     order120:{title:'Three groups of order 120',keys:['2I','A5xC2','S5'],
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
-    order48:{title:'Three groups of order 48 · Central quotients {S_4}',keys:['2O','GL23','S4xC2']},
-    order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key)},
-    abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key)},
+    order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
+      intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
+    order32:{title:'Twelve groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
+      intro:'These twelve examples include all seven abelian groups of order 32 and five nonabelian groups. Four of the five nonabelian groups contain an element of order 16. Can you find the exception?'},
+    abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key),
+      intro:'Each way of writing 5 as a sum of positive integers, ignoring order, gives one abelian group of order 32. For example, 5 = 3 + 2 gives C₈ × C₄. The largest summand determines the largest element order.'},
     ...families,
-    polyhedra:{title:'Polyhedral Cayley graphs',keys:[...new Set(Polyhedra.entries.map(item=>item.group))]},
-    compare24:{title:'Two flattened cubes · {S_4} and {A_4 × C_2}',keys:['S4','A4xC2'],steps:[4,13],notation:'words'}
+    polyhedra:{title:'Polyhedral Cayley graphs',keys:[...new Set(Polyhedra.entries.map(item=>item.group))],
+      intro:'A solid can serve as a Cayley graph when its vertices represent group elements and each edge color represents a generator. The same solid can represent different groups. Compare the two cubes below.'},
+    compare24:{title:'Two flattened cubes · {S_4} and {A_4 × C_2}',keys:['S4','A4xC2'],steps:[4,13],notation:'words',
+      intro:'Both groups have Cayley graphs on the 24 vertices of a truncated cube. Flattening the cube preserves which vertices are joined. The red triangles show how the same edges can encode different multiplication rules.'}
   };
   const canZoom=()=>A.subgroups.length>=15||A.key==='D7';
   const entries=[
@@ -216,10 +231,11 @@
     const diagramsTab=['diagram','Subgroup diagrams'];
     const views=poly?[['solids','Rotate solids'],...comparisonViews]:
       family?[...comparisonViews,diagramsTab]:comparisonId==='order120'?[diagramsTab,...comparisonViews]:comparisonViews;
+    const showOrder=family&&comparisonId!=='dicyclic'||comparisonId==='order120';
     const quaternion=comparisonId==='quaternions';
     const help=flat?'Compare the two truncated cubes. Which triangles reverse direction? Select a vertex to highlight the same element order across all drawings.':
       poly&&compareView!=='solids'?'Each group appears once here. The same group can have several polyhedral Cayley graphs.':quaternion?(quotientGroups?'The cards now show the rotation groups. Each quotient has half as many elements. Compare 2T, 2O and 2I with A₄, S₄ and A₅.':'Highlight −1 to find the unique element of order two. In the cycle graphs, every maximal cycle contains it.'):
-      comparisonId==='order48'?'Each center has order 2 and each central quotient is '+m('S_4')+'. Choose order 2 to compare the involutions, then explore a group and collapse its center.':lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
+      comparisonId==='order48'?(lattice?'Select order 24 to compare subgroups of index two.':'Select order 2 to count the elements of order two. Then clear the selection and highlight the centers.'):lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'. Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
@@ -232,10 +248,10 @@
     const controls=byOrder?(lattice?'Subgroup order ':'Element order ')+orders.map(x=>btn('trace-'+x,x,'pick')).join(''):
       'Multiply on the '+side+' by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
     comparison.innerHTML=`<div class="comparison-intro">
-      ${fromHome&&(config.intro||comparisonId==='polyhedra')?'<a class="choose compare-back" href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back')}
+      ${fromHome?'<a class="choose compare-back" href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back')}
       <div><h2>${mTitle(config.title)}</h2></div>
       </div>
-      ${config.intro?`<p class="family-intro">${config.intro}${config.product?' <a href="'+linkTo('catalog-'+config.product)+'">See all decompositions in the Visual Catalog</a>':''}</p>`:''}
+      ${config.intro?`<p class="family-intro">${mTitle(config.intro)}${config.product?' <a href="'+linkTo('catalog-'+config.product)+'">See all decompositions in the Visual Catalog</a>':''}</p>`:''}
       <div class="comparison-tools"><div role="group" class="view-picker" aria-label="Compare views">
         ${views.map(([id,title])=>btn('compareview-'+id,title,'view-option',`aria-pressed="${id===compareView}"`)).join('')}
       </div>
@@ -269,7 +285,7 @@
         const binaryName=comparisonId==='order24'&&a.key==='SL23'?'Binary tetrahedral':
           comparisonId==='order120'&&a.key==='2I'?'Binary icosahedral':'';
         const title=binaryName?displayType(a):quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
-        const detail=quotientGroups?sourceName+' / ⟨−1⟩':config.intro&&comparisonId!=='dicyclic'?'Order '+a.size:byOrder?(title===a.type?'':a.type):rings?'srs = '+label(a.mul(half,1)-half):
+        const detail=quotientGroups?sourceName+' / ⟨−1⟩':showOrder?'Order '+a.size:byOrder?(title===a.type?'':a.type):rings?'srs = '+label(a.mul(half,1)-half):
           grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):(leftAction()?'|ba| = ':'|ab| = ')+a.order(a.step(...a.gens));
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
         if(solid){
@@ -288,7 +304,7 @@
         const count=diagram?a.subgroups.filter(h=>h.rep===h.id).length:a.subgroups.length;
         const density=nativeLattice?(count>=45?'expansive':count>=20||a.size>=20?'roomy':''):'';
         return `<article class="sheet ${density}${diagram?' folded':''}" data-example="${action.key}">
-          <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(config.intro&&!quotientGroups&&comparisonId!=='dicyclic'?detail:m(detail)):'')}</div>
+          <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(showOrder&&!quotientGroups?detail:m(detail)):'')}</div>
           ${productLink}<div class="example-graph">${nativeLattice?d.lattice(state):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
@@ -1952,19 +1968,19 @@
     document.title='Small group explorer · Visual Algebra';
     $('tools').replaceChildren();
     const starters=[
-      ['D6','Symmetries of a hexagon','Choose the 12-gon layout to generate the group with two reflections.'],
+      ['D6','Symmetries of a hexagon','This group splits as a semidirect product in three ways and as a direct product in one way.'],
       ['Q8','The quaternion group','Open Three views and find the element of order two shared by all three cycles.'],
-      ['A4','Rotations of a tetrahedron','Select the normal Klein four-group and collapse its cosets.'],
-      ['DQ8','The Pauli group','Follow X and Y around the outer octagon. Which generator takes you to the inner one?'],
-      ['C7rtC3','A Frobenius group','Follow the red arrows on each ring. How many positions does each step advance?'],
+      ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron and icosahedron.'],
+      ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. Conjugation by f sends i to −i and j to −j.'],
+      ['C7rtC3','The smallest nonabelian group of odd order','Follow the red arrows on each ring. How many positions does each step advance?'],
       ['SL23','Binary tetrahedral group','Collapse the center to see A₄. What happens if you collapse the quaternion subgroup instead?'],
       ['S4xC2','Full cube symmetries','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?']
     ];
     const featured=[
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
-      ['compare16','Follow a generator to see how the four actions change the edges.'],
-      ['order48','Compare three groups with center of order two and quotient S₄.'],
+      ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
+      ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup or quotient in three groups of order 120.'],
       ['polyhedra','Rotate polyhedral Cayley graphs and compare their generators.'],
       ['order27','Compare element orders in the five groups, including the Heisenberg group.']
@@ -2042,7 +2058,7 @@
     useGroup(comparing?comparisons[page].keys?.[0]||'C20':entries.some(e=>e.key===page)?page:4);
     s=fresh();
     if(comparing)compare(page,true,new URLSearchParams(query).get('tab'));
-    if(picked?.hash===location.hash){
+    if(!comparing&&picked?.hash===location.hash){
       helpClosed=true;
       showExample(picked.title,picked.desc);
     }
