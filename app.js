@@ -86,7 +86,7 @@
     {family:'Dicyclic groups',key:'Dic6',type:'Dic_6',size:12,title:'Dicyclic group'},
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
-  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
+  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
     types:['S5','A5xC2','2I','A5','GL23','Q8rtC9','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
@@ -227,7 +227,7 @@
         const action=examples[i];
         const d=diagramsFor(a),notation=!byOrder&&config.notation?(comparisonId==='compare24'&&alternateView?'perm':a.notationFor(config.notation)):
           comparisonId==='dicyclic'?a.notationFor('rs'):a.defaultNotation;
-        const state={gens:a.key==='DQ16'?a.alternate:a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,relabel:grid&&alternateView};
+        const state={gens:a.key==='DQ16'?a.alternate:a.graphGens||a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,relabel:grid&&alternateView};
         if(lattice){
           if(a.key==='A4')state.notation='words';
           state.subClasses=!diagram&&compareClasses;
@@ -854,7 +854,7 @@
       const flips=s.gens.length===2&&s.gens.every(g=>g>=n)&&A.generated(s.gens).id==='G';
       items.push(['rings','Concentric circles'],['polygon',size+'-gon',flips?s.gens:[n,size-1],'Alternate two reflections']);
     }
-    if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.gens];
+    if(A.key==='C7rtC6')items[0]=['auto','Six translation cycles',A.graphGens];
     if(A.key==='Q8rtC9')items[0]=['auto','Eight cycles of '+m('s'),A.gens];
     if(A.key==='GL23')items[0]=['auto','Six octagons',A.gens];
     if(A.key==='A5')items[0]=['auto','Truncated icosahedron · Soccer ball',A.gens];
@@ -984,7 +984,7 @@
         <p class="feedback ${gen.index>1?'incomplete':''}">${gen.index>1?`Generates ${m(N(gen))} · ${connectivity}`:size===1?'Generates the trivial group':'Generates all '+size+' elements'}</p>
         <h3>Presets</h3>
         ${options(A.custom?[
-          ['gens-rf',m(A.gens.map(W).join(', '))+' · Standard',A.same(s.gens,A.gens)],
+          ['gens-rf',m((A.graphGens||A.gens).map(W).join(', '))+' · Standard',A.same(s.gens,A.graphGens||A.gens)],
           ['gens-alt',(A.alternate.length?m(A.alternate.map(W).join(', ')):'Empty set')+(['SL23','DQ16'].includes(A.key)?' · Chapter 2':' · Alternate'),A.same(s.gens,A.alternate)],
           ['gens-rot',m(W(A.gens[0]))+' only',A.same(s.gens,A.gens.slice(0,1))]]:A.dic?[
           ['gens-rf',m(W(1)+', '+W(n))+' · Standard pair',A.same(s.gens,[1,n])],
@@ -1515,7 +1515,7 @@
       const g=+v;
       if(id==='clear-gens')s.gens=[];
       else if(action==='gens'){
-        s.gens=A.custom?[...({rf:A.gens,alt:A.alternate,rot:A.gens.slice(0,1)})[v]]:({rf:[1,n],alt:[A.quaternion?n+1:2,n],pair:[n,size-1],rot:[1]})[v];s.layout='auto';
+        s.gens=A.custom?[...({rf:A.graphGens||A.gens,alt:A.alternate,rot:A.gens.slice(0,1)})[v]]:({rf:[1,n],alt:[A.quaternion?n+1:2,n],pair:[n,size-1],rot:[1]})[v];s.layout='auto';
         if(v==='alt'&&A.key==='S4xC2')s.layout='prism';
         if(v==='alt'&&A.key==='Dic10')s.layout='pentagons';
         if(!A.custom&&(v==='pair'||s.notation==='st')){

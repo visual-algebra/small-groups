@@ -300,9 +300,12 @@ function groupGeometry(A,polar){
       return {pts};
     }
     if(key==='C7rtC6'){
-      // Each spoke is a coset of the complement. Moving inward changes
-      // the translation step by a factor of three modulo seven.
-      return {pts:elements.map(x=>polar(x%7,7,526-84*Math.floor(x/7))),affineRings:true};
+      // Moving inward by s⁻¹ multiplies the red step by 5 modulo 7.
+      // The signs of the bends follow the steps +1, −2, −3, −1, +2, +3.
+      const levels=elements.map(x=>(6-Math.floor(x/7))%6);
+      const bends=[0,-248,-284,0,60,50];
+      return {pts:elements.map(x=>polar(x%7,7,526-84*levels[x])),
+        affineRings:levels.map(i=>bends[i])};
     }
     if(key==='Q8rtC9'){
       // Columns are copies of Q₈. The successive red steps are i,j,k.

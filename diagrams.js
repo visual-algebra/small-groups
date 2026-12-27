@@ -95,6 +95,7 @@ function diagramsFor(A) {
     if(A.shape||['SD8','SA8','SD16','SA16'].includes(A.key))colors[size-1]='#3cac13';
     if(A.gens.length>=4)colors[A.gens[3]]='#D287FF';
     if(A.gens.length===5)colors[A.gens[4]]=orange;
+    if(A.key==='C7rtC6')colors[A.graphGens[1]]=blue;
     if(A.key==='DQ16')Object.assign(colors,{23:red,16:blue,24:green,8:purple});
     if(A.key==='DQ8')Object.assign(colors,{11:red,8:blue,12:'#3cac13',1:'#b74283',4:'#008e99'});
     A.elementClasses.forEach((c,i)=>c.forEach(x=>symColors[x]=!x?'#acb1b5':A.center.members.includes(x)&&A.center.id!=='G'&&A.center.members.length===2?'#e4b7ff':
@@ -518,7 +519,12 @@ function diagramsFor(A) {
           bend=20;
         }
       }
-      if(affineRings&&g===7&&chord>400)bend=174;
+      if(affineRings&&!reverse&&!s.factors){
+        // Word reversal here is inversion, so the same paths run backwards.
+        const sign=A.side==='left'?-1:1;
+        if(g===1){along=.5;bend=sign*affineRings[u]}
+        if(g===35||g===7){along=.5;bend=chord>400?sign*(g===35?174:-174):0}
+      }
       if(quaternionRings&&g===1&&chord>100)bend=Math.min(155,chord*.38);
       const line=onRim?arc(a,b,cs[g],radius,arrow?headSize:0,atTip):
         edge(a,b,cs[g],bend,arrow,radius,along,headSize,atTip,offset);
@@ -540,7 +546,7 @@ function diagramsFor(A) {
       return frame(lines+nodes,'Truncated cuboctahedron · Drag to rotate','cube-solid','-235 -309 1010 1010');
     }
     if(s.factors&&!grid)return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',geometry.bounds(bounds,39).join(' '));
-    if(quarters||dicRings||spokes||layers){
+    if(quarters||dicRings||spokes||layers||affineRings){
       const r=Math.max(...pts.map(([x,y])=>Math.hypot(x-270,y-196)))+41;
       const halfHeight=layers&&width===2?r*.68:r;
       return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',[270-r,196-halfHeight,2*r,2*halfHeight].join(' '));

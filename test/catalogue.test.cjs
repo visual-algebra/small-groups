@@ -731,3 +731,39 @@ test('Chapter 6 composition factors and the central involution of 2I',()=>{
     else assert.equal(a.center.members.length,1);
   }
 });
+
+test('C7 ⋊ C6 uses the moderate curves and inward blue inverse generator',()=>{
+  const base=C.create('C7rtC6'),[r,s]=base.gens;
+  assert.deepEqual(base.graphGens,[r,base.inverse(s)]);
+  for(const side of ['right','left']){
+    const a=base.withAction(side),d=D.forGroup(a);
+    const state={gens:a.graphGens,mode:'elements',layout:'auto',notation:a.defaultNotation};
+    const {pts,affineRings}=d.layout(state);
+    const svg=d.cayley(state);
+    assert.deepEqual([0,35,28,21,14,7].map(x=>affineRings[x]),[0,-248,-284,0,60,50]);
+    const links=[...svg.matchAll(/data-from="(\d+)" data-to="(\d+)" data-gen="(\d+)"[^>]*><path d="([^"]+)"[^>]*stroke="([^"]+)"/g)];
+    assert.equal(links.length,84);
+    let returns=0,circles=0;
+    for(const [,x,y,g,path,color] of links){
+      assert.equal(a.step(+x,+g),+y);
+      const [u,v]=pts[x], [X,Y]=pts[y];
+      if(+g===r){
+        assert.equal(color,'#ff0000');
+        if(path.includes('A'))circles++;
+        const level=Math.round((526-Math.hypot(u-270,v-196))/84);
+        const angle=Math.atan2(196-Y,X-270)-Math.atan2(196-v,u-270);
+        assert.equal(Math.round(Math.atan2(Math.sin(angle),Math.cos(angle))*7/(2*Math.PI)),
+          (side==='right'?1:-1)*[1,-2,-3,-1,2,3][level]);
+      }else{
+        assert.equal(color,'#0000ff');
+        if(Math.hypot(X-u,Y-v)>400)returns++;
+        else{
+          const [p,q]=path.split(' Q')[1].split(' ')[0].split(',').map(Number);
+          assert.ok(Math.abs((p-u)*(Y-v)-(q-v)*(X-u))<1e-7);
+        }
+      }
+    }
+    assert.equal(returns,7);
+    assert.equal(circles,14);
+  }
+});

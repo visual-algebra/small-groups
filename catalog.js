@@ -32,7 +32,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const id=linkTo(key);
     if(!cache.has(id)){
       const a=groupFor(key),d=diagramsFor(a);
-      const state={mode:'elements',gens:a.key==='DQ16'?a.alternate:a.gens,layout:'auto',
+      const state={mode:'elements',gens:a.key==='DQ16'?a.alternate:a.graphGens||a.gens,layout:'auto',
         notation:a.defaultNotation,thumbnail:true};
       cache.set(id,{a,d,state});
     }

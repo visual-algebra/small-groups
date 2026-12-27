@@ -625,7 +625,9 @@ const Catalogue=(()=>{
   function affineSeven(){
     const powers=[1,3,2,6,4,5];
     const matrix=x=>[powers[Math.floor(x/7)],x%7,0,1].map(String);
-    return {gens:[1,7],alternate:[7,8],geometry:'affineSeven',modulus:7,matrix,matrixNames:['R','S'],
+    // Keep r,s for the presentation and matrix model. The default graph
+    // uses s⁻¹ = s⁵ to follow the reordered rings inward.
+    return {gens:[1,7],graphGens:[1,35],alternate:[7,8],geometry:'affineSeven',modulus:7,matrix,matrixNames:['R','S'],
       mul:(x,y)=>(x%7+powers[Math.floor(x/7)]*(y%7))%7+7*((Math.floor(x/7)+Math.floor(y/7))%6),
       notation:{rs:'Generators · r, s',maps:'Affine maps'},
       word:(x,t)=>{
