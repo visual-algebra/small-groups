@@ -4,7 +4,7 @@
 
 An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 114 examples covering every isomorphism type through order 31, twelve groups of order 32, and selected groups of orders 42, 48, 60, 72 and 120. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
-The home page offers seven starting examples, comparisons, nine family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
+The home page offers seven starting examples, comparisons, ten family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
 In the group menu, choose **By order** and a listed order, or **By family**. The family list keeps cyclic, abelian, dihedral and dicyclic examples together. Other named groups include SD₈, SA₈, DQ₈ and the binary tetrahedral group. The remaining products are listed as direct whenever possible, with the other semidirect products in a separate section.
 

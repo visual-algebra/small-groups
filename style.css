@@ -1277,3 +1277,4 @@ body:is([data-group="2I"],[data-group=S5],[data-group=A5xC2]) .class-blocks .box
 .elementary-five .sub-dot{fill:#203a42}
 .elementary-five .subnode:is(.normal,.picked,.preview,:hover) .sub-dot{fill:var(--green)}
 #right.crowded .wide-overview .cover.incident:not(.dim){stroke-width:24;stroke-opacity:1}
+.symmetry-caption{padding:10px 14px 0;text-align:center;font-size:14px;line-height:1.4;color:var(--soft)}

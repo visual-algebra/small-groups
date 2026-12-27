@@ -19,7 +19,7 @@ const {pathToFileURL}=require('node:url');
     })));
     await p.goto(url);
     const ids=await p.locator('.family-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
-    assert.equal(ids.length,9);
+    assert.equal(ids.length,10);
     const catalog={};
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);

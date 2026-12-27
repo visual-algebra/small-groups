@@ -22,7 +22,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await p.locator('h1').textContent(),'Small group explorer');
     await click('menu-group');
     assert.equal(await count('#popup [data-do^="group-"]'),114);
-    assert.equal(await count('#popup :last-child.comparison-list button'),25);
+    assert.equal(await count('#popup :last-child.comparison-list button'),26);
     await click('browse-order');
     await click('order-16');
     assert.equal(await count('[data-order="16"] .item'),14);
