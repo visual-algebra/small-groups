@@ -870,7 +870,7 @@ function groupGeometry(A,polar){
   function lattice(diagram,overview=false,groups=A.subgroups,layout,zoom=false){
     // Keep the full layout while focusing on an interval. Filtering before
     // assigning coordinates would change row indices and class positions.
-    if((key==='S4xC2'&&diagram||size===120)&&groups!==A.subgroups){
+    if((key==='D3'||key==='S4xC2'&&diagram||size===120)&&groups!==A.subgroups){
       const full=lattice(diagram,overview,A.subgroups,layout,zoom);
       const orders=[...new Set(A.subgroups.map(h=>h.members.length))];
       const visible=new Set(groups.map(h=>h.members.length));
@@ -945,6 +945,8 @@ function groupGeometry(A,polar){
         [-6.15,-5,-3.95,-2.88,-1.94,-1,-.06,.88,1.77],[0]],
       A4xC2:[[0],[-.15],[-2.6],[2.6,3.62,4.64,5.66],
         [1,-5,-4,-3,-2,-1,0],[3.6,4.6,5.6,6.6],[-2,-1,0,1,-5,-4,-3],[2.8]],
+      // D₃ occupies the same sites as the subgroups containing ⟨r³⟩ in Dic₆.
+      D3:[[0],[-1.5],[.5,1.75,3],[0]],
       Dic6:[[0],[-1.5],[.5,1.75,3],[-2],[0],[0]],
       Dic10:[[0],[-2.5],[-3],[-.55,.55,1.65,2.75,3.85],[0],[0]],
       AGL15:[[0],[-1.43],[-2.5],[-.55,1,3.12,4.5,5.8],[-.55,1.1,2.35,4.7,5.87],[0]],
@@ -1204,7 +1206,7 @@ function groupGeometry(A,polar){
     }
     const axis=columns[key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=cyclicLevels?(size===30?168:size===24?155:136):key==='Q8rtC9'?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,Dic6:112,A4:110,
+    const step=cyclicLevels?(size===30?168:size===24?155:136):key==='Q8rtC9'?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
       C7rtC6:182,C4rtC4:154,C4xC4:130,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1229,6 +1231,7 @@ function groupGeometry(A,polar){
       key==='Q8rtC9'?[0,2.3,3,3.8,4.5,4.8,5.3,6.3,6.8,7.8,9.3]:
       key==='A5'?
       (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.25,2,2.33,3.5,4.45,4.95,5.95,6.6,8]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.6,3.1,3.6,5.1,5.6,7.1,7.6,8.82]:key==='A4'?[0,2,3,4,6]:
+      key==='D3'?[0,1.5,18/7,4.5]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='D9'?[0,.85,1.85,3.05,3.45,5.15]:
       key==='C6xC2'?[0,1,1.7,2.55,3.25,4.25]:
@@ -1248,7 +1251,7 @@ function groupGeometry(A,polar){
       key==='C4xC2x3'?(fullOverview?1180:255):
       size===27?(key==='Heis3'?306:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
-      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,Dic6:112,C6xC2:130,C6xC3:126,
+      S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,D3:112,Dic6:112,C6xC2:130,C6xC3:126,
       C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
       D14:239,Dic14:166,C14xC2:176,D15:259,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:212,A4xC2:124,C3rtD3:255,AGL15:175,Dic10:175,C10xC2:175,

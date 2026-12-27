@@ -339,3 +339,15 @@ test('arrowhead sizes scale independently of placement',()=>{
     assert.deepEqual(sizes,[12,16,20]);
   }
 });
+
+test('D3 has the same lattice sites as the subgroups above the center of Dic6',()=>{
+  function sites(group,ids){
+    const lattice=require('../geometry')(group).lattice(false);
+    const orders=[...new Set(group.subgroups.map(h=>h.members.length))];
+    return ids.map(id=>[lattice.xs[id]-lattice.xs.G,
+      lattice.ys[orders.indexOf(group.byId[id].members.length)]-lattice.ys[0]]);
+  }
+  const d=sites(A.dihedral(3),['G','rot','f','rf','r2f','e']);
+  const dic=sites(A.dicyclic(6),['G','rot','s','rs','r2s','center']);
+  d.forEach(([x,y],i)=>assert.ok(Math.hypot(x-dic[i][0],y-dic[i][1])<.001));
+});

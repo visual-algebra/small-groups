@@ -871,7 +871,7 @@ function diagramsFor(A) {
     // Hand-placed columns follow Chapter 3, with vertical levels by order.
     const overview=A.key==='C2x4'&&!s.zoom&&!s.chart;
     const vertical=overview&&s.portrait;
-    const custom=(geo||A.key==='D5'||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout,s.zoom):null;
+    const custom=(geo||A.key==='D3'||A.key==='D5'||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout,s.zoom):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
     if(custom&&complement?.normal)geometry.productSymmetry(custom,normal,complement);
@@ -909,12 +909,12 @@ function diagramsFor(A) {
     const largeLabels=scales&&!s.mini&&(diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
       'C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
-      'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D5','Dic6',
+      'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D3','D5','Dic6',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
     const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','A5','AGL15',
       'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','D7','D14','C7rtC3','SL23'].includes(A.key));
-    const rowLimit=largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
+    const rowLimit=largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
       S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:36,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
