@@ -66,6 +66,9 @@
     dihedral:{title:'Dihedral groups',keys:Array.from({length:14},(_,i)=>'D'+(i+3)),
       summary:'Symmetries of regular polygons.',
       intro:'The symmetries of a regular n-gon form Dₙ, a group of order 2n. A reflection reverses a rotation under conjugation. Highlight centers to see the difference between even and odd n.'},
+    tetrahedral:{title:'Tetrahedral groups and their double covers',keys:['A4','SL23','V4rtC9','Q8rtC9','V4rtC27','Q8rtC27'],
+      summary:'Compare V₄ ⋊ C₃ and Q₈ ⋊ C₃, then replace C₃ with C₉ and C₂₇.',
+      intro:'Start with A₄ and SL₂(ℤ₃). In each pair, a generator of the cyclic factor cycles the three nonidentity elements of V₄ on the left and cycles i, j, k on the right. Quotient the group on the right by ⟨−1⟩ to get its partner. Can you find the left lattice above ⟨−1⟩?'},
     inversionTower:{title:'C₃ ⋊ C₂ⁿ by inversion',keys:['D3','Dic6','C3rtC8','C3rtC16','C3rtC32'],
       summary:'Think of a triangle. A reflection reverses the direction of rotation. Here the same rule works with a generator of order 2, 4, 8, 16, or 32.',
       intro:'“By inversion” means that conjugating a rotation by the other generator reverses it. If a generates C₃ and b has order 2ⁿ, then bab⁻¹ = a⁻¹. Reversing twice restores the rotation, so b² commutes with a. The subgroup ⟨b²⟩ is the center. Can you find the D₃ lattice above it in every example?'},
@@ -144,7 +147,8 @@
       if(A.key==='DQ8'&&s.notation==='pauli')return m('⟨X,Y,Z | X^2 = Y^2 = Z^2 = I, (XY)^2 = (YZ)^2 = (ZX)^2, (XY)^4 = I⟩');
       if(A.key==='DQ8'&&s.notation==='words')return m('⟨r,s,f | r^4 = f^2 = 1, r^2 = s^2, rsr = s, frf = r^3, fsf = s^3⟩');
       if(A.shape&&s.notation==='perm')return m('r = '+W(1)+',  f = '+W(n));
-      if(['A5','S5','A5xC2'].includes(A.key))return m('a = '+W(A.gens[0])+', b = '+W(A.gens[1]));
+      if(A.key==='A5')return m(s.gens.map((g,i)=>i<3?'abc'[i]+' = '+W(g):W(g)).join(', '));
+      if(['S5','A5xC2'].includes(A.key))return m('a = '+W(A.gens[0])+', b = '+W(A.gens[1]));
       if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
       if(A.key==='SL23'&&A.same(s.gens,A.graphGens))return m(s.notation==='quat'?'R = −u,  S = i':'R = a,  S = aba,  R^6 = S^4 = (RS)^3 = 1');
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
@@ -348,7 +352,8 @@
         const sourceName=action.key==='SL23'?'2T':action.type;
         const binaryName=comparisonId==='order24'&&a.key==='SL23'?'Binary tetrahedral':
           comparisonId==='order120'&&a.key==='2I'?'Binary icosahedral':'';
-        const title=binaryName?displayType(a):quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
+        const splitName=comparisonId==='tetrahedral'&&({A4:'V_4 ⋊ C_3',SL23:'Q_8 ⋊ C_3'})[a.key];
+        const title=splitName?action.type+' ≅ '+splitName:binaryName?displayType(a):quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
         const detail=quotientGroups?sourceName+' / ⟨−1⟩':showOrder?'Order '+a.size:byOrder?(title===a.type?'':a.type):rings?'srs = '+label(a.mul(half,1)-half):
           grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):(leftAction()?'|ba| = ':'|ab| = ')+a.order(a.step(...a.gens));
         const target=grid?Catalogue.entries.find(e=>e.key===action.target):a;
@@ -672,7 +677,7 @@
     const zoom=panelKind(view)==='subgroups'&&canZoom()?titled('zoom',s.zoom?'Fit lattice':'Zoom in on lattice',s.zoom?'fit':'zoom'):'';
     return `<div class="tabs">${items}${zoom}${titled('expand-'+side,big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div>`;
   }
-  const matrixNote=()=>A.key==='C2x5'?'5 × 5 real diagonal matrices':A.modulus?m('ℤ_'+A.modulus)+' · Entries modulo '+A.modulus:A.root&&A.matrix(0).length>4?m('ζ = ζ_'+A.root):A.geometry==='plane'&&A.key!=='C6xC3'?m('GL_'+Math.sqrt(A.matrix(0).length)+'(ℂ), ζ = ζ_3'):A.key==='AGL15'?'Affine matrices · Entries modulo 5':A.key==='SL23'?m('SL_2(ℤ_3)')+' · Entries modulo 3':A.matrix(0).length===16?'4 × 4 matrices':A.matrix(0).length===9?
+  const matrixNote=()=>A.key==='A5'?'5 × 5 permutation matrices':A.key==='C2x5'?'5 × 5 real diagonal matrices':A.modulus?m('ℤ_'+A.modulus)+' · Entries modulo '+A.modulus:A.root&&A.matrix(0).length>4?m('ζ = ζ_'+A.root):A.geometry==='plane'&&A.key!=='C6xC3'?m('GL_'+Math.sqrt(A.matrix(0).length)+'(ℂ), ζ = ζ_3'):A.key==='AGL15'?'Affine matrices · Entries modulo 5':A.key==='SL23'?m('SL_2(ℤ_3)')+' · Entries modulo 3':A.matrix(0).length===16?'4 × 4 matrices':A.matrix(0).length===9?
     '3 × 3 matrices':A.key==='V4'||size<=2?'Real matrices':A.key==='DQ8'?m('XY = iZ, YZ = iX, ZX = iY'):A.root&&A.root!==4?'<span>'+m('ζ = ζ_'+A.root+' = e')+'<sup>2π'+m('i')+'/'+A.root+'</sup></span>':m('i^2 = −1');
   const rootLegend=()=>n===4?m('i^2 = −1'):'<span>'+m('ζ = ζ_'+n+' = e')+'<sup>2π'+m('i')+'/'+n+'</sup></span>';
   const cycleSummary=()=>size===1?'The identity is the only element':A.custom?[...new Set(A.maximalCycles.map(h=>h.members.length))].map(k=>{
@@ -732,7 +737,7 @@
         if(s.notation==='perm')return 'Permutations of the four body diagonals · '+m('c')+' is central inversion';
         return m('s = xc, t = adc, u = dc, c = −I')+' · Three mirrors of the cube';
       }
-      if(A.key==='S4'){
+      if(['S4','A5'].includes(A.key)){
         const preset=layoutChoices().find(([id,,pair])=>id===s.layout&&pair&&A.same(s.gens,pair));
         return preset?preset[1]+' · '+m('⟨'+s.gens.map(x=>A.word(x,'perm')).join(', ')+'⟩'):
           m('⟨'+s.gens.map(W).join(', ')+'⟩ = '+G);
@@ -1014,7 +1019,13 @@
       if(item.layout==='auto')items[0]=['auto',item.name+' · Default',item.gens];
       else if(item.layout.startsWith('polyhedral'))items.push([item.layout,item.name,item.gens]);
     }
-    if(A.key==='A5')items[0]=['auto','Truncated icosahedron · Soccer ball',A.gens];
+    if(A.key==='A5'){
+      items[0]=['auto','Standard · Truncated dodecahedron',A.graphGens];
+      items.splice(1,0,['soccer','Truncated icosahedron · Soccer ball',A.gens],
+        ['pentagons','Pentagons and triangles',[1,4]],
+        ['decagons','Six decagons · Francisco Lara-Dammer',[2,21,53]],
+        ['triangles','Twenty triangles · Francisco Lara-Dammer',[4,2]]);
+    }
     if(A.key==='S4xC2'){
       items[0]=['auto','Truncated cuboctahedron · Octagonal face · Six rings',A.gens];
       items.push(['hexFace','Hexagonal face',A.gens],['squareFace','Square face',A.gens],
@@ -1172,7 +1183,7 @@
     const matrix=(symbol,x)=>`<span class="matrix-pair">${m(symbol+' = ')}
       <span class="matrix-grid" style="--dim:${Math.sqrt(A.matrix(x).length)}">${A.matrix(x,s.signed).map(m).join('')}</span></span>`;
     if(A.custom)return `<div class="representation"><div>
-      ${A.gens.map((x,i)=>matrix(A.matrixNames[i],x)).join('')}</div>
+      ${(A.key==='A5'?A.graphGens:A.gens).map((x,i)=>matrix(A.matrixNames[i],x)).join('')}</div>
       ${A.key==='DQ16'?'<div>'+matrix('X',16)+matrix('Y_8',23)+matrix('Z',24)+'</div>':''}
       ${A.key==='DQ8'?'<div>'+matrix('R',1)+matrix('S',4)+matrix('F',8)+'</div>':''}
       ${A.key==='SL23'?'<div>'+m('a = −u, b = ku, u = (−1−i−j−k)/2')+'</div>':''}
@@ -1691,6 +1702,7 @@
       if(id==='clear-gens')s.gens=[];
       else if(action==='gens'){
         s.gens=A.custom?[...({rf:A.graphGens||A.gens,alt:A.alternate,rot:A.gens.slice(0,1)})[v]]:({rf:[1,n],alt:[A.quaternion?n+1:2,n],pair:[n,size-1],rot:[1]})[v];s.layout='auto';
+        if(v==='alt'&&A.key==='A5')s.layout='soccer';
         if(v==='alt'&&A.key==='SL23')s.layout='hexagons';
         if(v==='alt'&&A.key==='S4xC2')s.layout='prism';
         if(v==='alt'&&A.key==='Dic10')s.layout='pentagons';
@@ -2048,7 +2060,9 @@
     const starters=[
       ['D6','Symmetries of a hexagon','This group splits as a semidirect product in three ways and as a direct product in one way.'],
       ['Q8','The quaternion group','Every subgroup is normal. Q₈ cannot be written as a nontrivial semidirect product.'],
+      ['Dic6','The dicyclic group of order 12','Start with the quaternion generators i and j. Keep j and replace i, a fourth root of unity, with the sixth root r = cos(π/3) + i sin(π/3). Together r and j generate Dic₆.'],
       ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron, and icosahedron.'],
+      ['A5','Rotations of the icosahedron','The smallest nonabelian simple group. Its 60 elements are also the rotations of a dodecahedron. Find the triangles and decagons in its standard Cayley graph.'],
       ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. In quantum physics, this group is also known as the Pauli group.'],
       ['C7rtC3','A Frobenius group','With 21 elements, this is the smallest nonabelian group of odd order.'],
       ['SL23','Binary tetrahedral group','Along with S₄, it is one of the two smallest solvable groups of derived length three. Its elements can be represented by 24 unit quaternions.'],

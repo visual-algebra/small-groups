@@ -20,10 +20,10 @@ const A=require('../algebra.js');
     async function open(file){
       await p.goto(pathToFileURL(path.resolve(file)).href);
       assert.equal(await count('#group-list a'),130);
-      assert.equal(await count('.starters a:not([data-example])'),27);
+      assert.equal(await count('.starters a:not([data-example])'),29);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),
-        ['D6','Q8','A4','DQ8','C7rtC3','SL23','S4xC2']);
+        ['D6','Q8','Dic6','A4','A5','DQ8','C7rtC3','SL23','S4xC2']);
       for(const id of ['compare24','compare20','order16']){
         assert.equal(await count('.compare-links > .starter[href="#'+id+'"]'),1);
         assert.equal(await count('.compare-links details [href="#'+id+'"]'),0);
@@ -37,7 +37,7 @@ const A=require('../algebra.js');
       });
       assert.ok(await radius('A4')<await radius('D6')&&await radius('D6')<23);
       await p.click('[data-sort="order"]');
-      assert.equal(await count('#group-list .directory-row'),37);
+      assert.equal(await count('#group-list .directory-row'),47);
       assert.match(await text('#group-list [data-example="SL23"]'),/SL2\(ℤ3\) ≅ 2T · Binary tetrahedral/);
       assert.match(await text('#group-list [data-example="2I"]'),/SL2\(ℤ5\) ≅ 2I · Binary icosahedral/);
       assert.match(await text('#group-list [data-example="S4xC2"]'),/Aut\(cube\)/);

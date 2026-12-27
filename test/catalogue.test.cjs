@@ -985,3 +985,21 @@ test('the inversion family repeats the D3 quotient and translates the two chains
     }
   }
 });
+
+test('A5 presentation drawings use all 60 permutations under either action',()=>{
+  for(const side of ['left','right']){
+    const a=C.create('A5').withAction(side),d=D.forGroup(a);
+    const [x,y]=a.graphGens;
+    assert.deepEqual([x,y,a.mul(x,y)].map(g=>a.order(g)),[2,3,5]);
+    for(const [layout,gens,count] of [['auto',a.graphGens,90],['soccer',a.gens,90],
+        ['decagons',[2,21,53],90],['pentagons',[1,4],120],['triangles',[4,2],90]]){
+      assert.equal(a.generated(gens).id,'G');
+      const state={layout,gens,mode:'elements',notation:'perm'};
+      const {pts}=d.layout(state);
+      assert.equal(new Set(pts.map(String)).size,60);
+      const svg=d.cayley(state);
+      assert.doesNotMatch(svg,/undefined|NaN/);
+      assert.equal((svg.match(/data-from="/g)||[]).length,count,layout);
+    }
+  }
+});

@@ -107,8 +107,8 @@ function diagramsFor(A) {
   // Generator colors follow the element even if its word or position changes.
   const solids=typeof module==='undefined'?Polyhedra:require('./polyhedra');
   const palette = gens => {
-    if(gens&&solids.entries.some(e=>e.group===A.key&&e.layout.startsWith('polyhedral')&&
-        e.gens.length===gens.length&&e.gens.every((g,i)=>g===gens[i]))){
+    if(gens&&(A.key==='A5'||solids.entries.some(e=>e.group===A.key&&e.layout.startsWith('polyhedral')&&
+        e.gens.length===gens.length&&e.gens.every((g,i)=>g===gens[i])))){
       const c=colors.slice();
       gens.forEach((x,i)=>c[x]=cycleInk[i]);
       return c;
@@ -174,6 +174,8 @@ function diagramsFor(A) {
         return {...plan,pts};
       }
     }
+    if(A.key==='A5'&&(['pentagons','triangles','decagons'].includes(s.layout)||
+      ((!s.layout||s.layout==='auto')&&!A.same(s.gens||A.graphGens,A.gens))))return geometry.cayley({...s,layout:!s.layout||s.layout==='auto'?'standard':s.layout});
     if(s.layout?.startsWith('polyhedral'))return solids.flat(A,s.layout);
     if(A.key==='S4'&&['nauru','permutahedron','rhombi'].includes(s.layout))return geometry.cayley(s);
     if(s.layout==='spokes'){
@@ -428,7 +430,8 @@ function diagramsFor(A) {
     if(s.showOrder)s={...s,matrices:false,squares:false,bare:false};
     if(['spokes','octagon','rhombi'].includes(s.layout))s={...s,radius:28};
     if(['nauru','permutahedron'].includes(s.layout))s={...s,radius:32};
-    const {pts,polyhedral,rimGenerator,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings,affineRings,quaternionRings}=s.layout==='product'?productGrid(s.factors):layout(s);
+    const {pts,polyhedral,rim,rimGenerator,octagons,rings,quarters,dicRings,grid,split,polygon,spokes,layers,width,height,depth,triangles,modularRings,affineRings,quaternionRings}=s.layout==='product'?productGrid(s.factors):layout(s);
+    if(rim)s={...s,radius:31};
     const look=appearance(s,h),cs=palette(s.gens).slice();
     if(s.factors){
       const ink=[[blue,'#168aff','#784dff','#00adc4'],[red,'#ff3981','#ff7438']];
@@ -444,7 +447,7 @@ function diagramsFor(A) {
     }));
     // Match the order-18 plane diagrams, with a lower cap for dense graphs.
     const base=s.previewHeadSize||Math.max(16,Math.min(size>=24?19:24,(span+2*disc(s))*.04));
-    const headSize=base*Diagrams.headSizes[s.headSize||Diagrams.headSize];
+    const headSize=(rim?33:base)*Diagrams.headSizes[s.headSize||Diagrams.headSize];
     const atTip=s.atTip??Diagrams.atTip;
     const standard=octagons&&A.same(gens,A.gens);
     for (const g of standard?[...gens].reverse():gens) for (const x of elements) {
@@ -563,7 +566,9 @@ function diagramsFor(A) {
       // The alternating involutions on the Pauli rim are undirected arcs.
       const pauliRim=A.geometry==='pauli'&&!grid&&!single&&Math.abs(ring(a)-197)<.1&&
         Math.abs(ring(b)-197)<.1&&chord<ring(a);
-      const onRim=(pauliRim||around||quaternionRings&&Math.abs(ring(a)-ring(b))<.1)&&!reverse&&!triangle&&!pts.some(p=>p!==a&&p!==b&&
+      const outside=rim&&ring(a)>rim-2&&ring(b)>rim-2;
+      if(s.layout==='decagons'&&Math.abs(a[0]-b[0])>870)bend=(b[1]-a[1])*(b[0]-a[0])<0?44:-44;
+      const onRim=(outside||pauliRim||around||quaternionRings&&Math.abs(ring(a)-ring(b))<.1)&&!reverse&&!triangle&&!pts.some(p=>p!==a&&p!==b&&
         Math.abs(ring(p)-ring(a))<.1&&distance(p,a)<chord-.1&&distance(p,b)<chord-.1);
       let offset=0;
       if(modularRings&&!reverse){
@@ -608,7 +613,7 @@ function diagramsFor(A) {
         }
       }
       const far=depth&&depth[x]+depth[y]<0;
-      lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${far?'rear ':''}${faded?'dim':''}">${line}</g>`;
+      lines += `<g data-from="${x}" data-to="${y}" data-gen="${g}" class="link ${rim?'outer-face ':''}${far?'rear ':''}${faded?'dim':''}">${line}</g>`;
     }
     if(depth){
       const nodes=[...elements].sort((x,y)=>depth[x]-depth[y]).map(x=>
@@ -632,7 +637,7 @@ function diagramsFor(A) {
       box[0]-=horizontal;box[2]+=2*horizontal;
       return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',box.join(' '));
     }
-    if(polyhedral||polygon)return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',geometry.bounds(pts,45).join(' '));
+    if(polyhedral||polygon)return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',geometry.bounds(rim?[[270-rim,196-rim],[270+rim,196+rim]]:pts,45).join(' '));
     if(A.key==='C3'&&(!s.layout||['auto','circle'].includes(s.layout))){
       const r=Math.hypot(pts[0][0]-270,pts[0][1]-196)+disc(s)+10;
       return frame(lines+elements.map(x=>vertex(x,pts[x],s,look)).join(''),'Cayley graph of '+plain(A.type),'',[270-r,196-r,2*r,2*r].join(' '));

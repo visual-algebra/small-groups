@@ -1291,3 +1291,17 @@ body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group
 body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group=C3rtC16],[data-group=C3rtC32],[data-group=AGL18],[data-group=Q8rtC27],[data-group=V4rtC27]) .class-blocks .box .math{
   font-size:clamp(7px,calc(31cqw / var(--cols)),17px)
 }
+
+/* Pair each extension with its double cover at the same exponent. */
+#comparison .four-graphs[data-comparison=tetrahedral]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:1080px;margin-inline:auto;
+}
+#comparison [data-comparison=tetrahedral] article{width:100%;min-width:0}
+#comparison [data-comparison=tetrahedral] .example-graph .lattice{max-height:440px}
+@media(max-width:650px){
+  #comparison .four-graphs[data-comparison=tetrahedral]{grid-template-columns:1fr}
+  #comparison [data-comparison=tetrahedral] article:nth-child(even){margin-bottom:20px}
+}
+
+.link.outer-face path[stroke]{stroke-width:5.5}

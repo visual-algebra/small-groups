@@ -18,7 +18,9 @@ In the group menu, choose **By order** and a listed order, or **By family**. The
 
 Explore [C₇ ⋊ C₆](index.html#C7rtC6) as the affine group on seven points. In [Q₈ ⋊ C₉](index.html#Q8rtC9), conjugation by s cycles i, j and k. The kernel of this action on Q₈ inside C₉ is ⟨s³⟩. The quotient of the whole group by ⟨s³⟩ is SL₂(𝔽₃), while the quotient by its full center is A₄. Quotient by ⟨−1⟩ instead to see [V₄ ⋊ C₉](index.html#V4rtC9). Its 15 subgroups retain the positions of their preimages.
 
-Open [A₅](index.html#A5) to explore the rotations of an icosahedron or dodecahedron. The Cayley graph uses (12345) and (12)(34) on the edges of a truncated icosahedron. Its 12 pentagons and 20 hexagons make a soccer ball. The 59 subgroups start with isomorphism type labels. Choose **Labels → Generators** for the permutations or switch to **Subgroup diagram** to see the nine conjugacy classes of subgroups.
+In [Tetrahedral groups and their double covers](index.html#tetrahedral), compare the actions of cyclic groups of orders 3, 9 and 27 on V₄ and Q₈. Quotient each double cover by ⟨−1⟩ to recover its partner.
+
+Open [A₅](index.html#A5) to explore the rotations of an icosahedron or dodecahedron. Standard uses (12)(34) and (245) on a truncated dodecahedron. Under **Layout**, try the soccer ball, pentagons and triangles, or Francisco Lara-Dammer’s six decagons and twenty triangles from Group Presentations. The 59 subgroups start with isomorphism type labels. Choose **Labels → Generators** for the permutations or switch to **Subgroup diagram** to see the nine conjugacy classes of subgroups.
 
 ## Saving an animation
 
