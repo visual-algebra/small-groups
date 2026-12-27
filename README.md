@@ -20,6 +20,10 @@ Explore [C₇ ⋊ C₆](index.html#C7rtC6) as the affine group on seven points. 
 
 Open [A₅](index.html#A5) to explore the rotations of an icosahedron or dodecahedron. The Cayley graph uses (12345) and (12)(34) on the edges of a truncated icosahedron. Its 12 pentagons and 20 hexagons make a soccer ball. The 59 subgroups start with isomorphism type labels. Choose **Labels → Generators** for the permutations or switch to **Subgroup diagram** to see the nine conjugacy classes of subgroups.
 
+## Saving an animation
+
+Collapse or expand cosets, or switch between the subgroup lattice and the subgroup diagram. Choose **Export** below the diagram to save the most recent transition. Choose **MP4 video** for full HD playback or **Animated GIF** for a continuous loop. MP4 appears when the browser can encode H.264. The browser creates the file locally, including in the standalone edition.
+
 ## Visual Catalog
 
 Start on the home page with [Cayley graphs](index.html#catalog-graph), [cycle graphs](index.html#catalog-cycle), [subgroup lattices](index.html#catalog-lattice) or [subgroup diagrams](index.html#catalog-diagram). Sort by order or family, jump to a group, resize the drawings or hide the labels. Switch views to compare the same group. **Show alternate layouts** includes the generators that go with each Cayley graph. Open a drawing to explore it, then choose **← Visual Catalog** to return.
