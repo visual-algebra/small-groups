@@ -946,21 +946,3 @@ test('Chapter 6, SmallGroup(32,15): every lift of a generator of C₄ has order 
   assert.equal(g.quotient(g.center).type,'D_4');
   assert.equal(g.decompositions().length,0);
 });
-
-test('successive central quotients preserve products and identify precisely the upper interval',()=>{
-  const {chains,projection}=require('../central');
-  for(const [, ...keys] of chains){
-    const groups=keys.map(k=>k==='D3'?Algebra.dihedral(3):k==='Dic6'?Algebra.dicyclic(6):C.create(k));
-    groups.slice(1).forEach((H,i)=>{
-      const G=groups[i],{N,map}=projection(G,H);
-      assert.ok(G.contains(G.center.members,N.members));
-      assert.deepEqual(G.elements.filter(x=>!map[x]),N.members);
-      for(const x of G.elements)for(const y of G.elements)assert.equal(map[G.mul(x,y)],H.mul(map[x],map[y]));
-      const upper=G.subgroups.filter(k=>G.contains(k.members,N.members));
-      const images=upper.map(k=>H.generated(k.gens.map(x=>map[x])));
-      assert.equal(upper.length,H.subgroups.length);
-      assert.equal(new Set(images).size,upper.length);
-      upper.forEach((k,j)=>assert.equal(k.index,images[j].index));
-    });
-  }
-});

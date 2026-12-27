@@ -73,7 +73,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the five groups of order 27](https://visual-algebra.github.io/small-groups/#order27). On **Cycle graphs**, look for two pairs of groups with identical cycle patterns. Try **Highlight centers** to distinguish the members of each pair. On **Subgroup lattices**, choose **Normal subgroups** and compare the subgroups of order nine.
 
-[Compare all 14 groups of order 16](https://visual-algebra.github.io/small-groups/#order16) or [explore the polyhedral Cayley graphs](https://visual-algebra.github.io/small-groups/#polyhedra) of 11 groups. The [simple groups](index.html#simple) gallery compares the 11 cyclic groups of prime order in the catalog with A₅.
+[Compare all 14 groups of order 16](https://visual-algebra.github.io/small-groups/#order16) or [explore the polyhedral Cayley graphs](https://visual-algebra.github.io/small-groups/#polyhedra) of 11 groups. The [nonsolvable groups](index.html#nonsolvable) gallery compares A₅, S₅, A₅ × C₂, and the binary icosahedral group.
 
 [Compare all 15 groups of order 24](https://visual-algebra.github.io/small-groups/#order24). Try order 3 in the lattices. Which groups have a unique Sylow 3-subgroup? Compare with the counts of elements of order 3 on the cycle graphs.
 
@@ -269,7 +269,3 @@ node test/families-browser.cjs
 ```
 
 Only the last six commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.
-
-## [Successive central quotients](index.html#central)
-
-Choose one of four chains and follow the highlighted interval from the kernel up to the whole group. Select a subgroup in either lattice to locate its partner and compare their orders and indices. The longest chain starts with the group of order 96. The quaternion example starts at order 216 and ends at A₄.

@@ -57,9 +57,6 @@
     abelian:{title:'Abelian groups',keys:Catalogue.entries.filter(e=>['Cyclic','Abelian'].includes(e.family)).sort((a,b)=>a.size-b.size).map(e=>e.key),
       summary:'Every pair of elements commutes. Each finite abelian group is a direct product of cyclic groups.',
       intro:'In an abelian group, xy = yx for every pair of elements. Every finite abelian group is a direct product of cyclic groups. Compare the groups of order 8. Which have elements of order 4?'},
-    simple:{title:'Simple groups',keys:['C2','C3','C5','C7','C11','C13','C17','C19','C23','C29','C31','A5'],
-      summary:'Cyclic groups of prime order and A₅, the smallest nonabelian simple group.',
-      intro:'A nontrivial group is simple if its only normal subgroups are the identity subgroup and the whole group. Every finite group can be broken down into simple groups by repeatedly taking normal subgroups and quotients. A cyclic group of prime order has just two subgroups. A₅, the smallest nonabelian simple group, has 59. Which two are normal?'},
     direct:{title:'Direct products',product:'direct',
       summary:`Groups of the form ${m('G = NH')}, with ${m('N ∩ H = {e}')} and ${m('N, H ⊴ G')}.`,
       intro:'In a direct product, every element has a unique expression as a product of one element from each factor. Elements from different factors commute. A group can have several such decompositions. For instance, C₆ × C₂ also splits as V₄ × C₃.'},
@@ -80,7 +77,10 @@
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
     frobenius:{title:'Frobenius groups',keys:['D3','D5','A4','D7','D9','C3rtD3','AGL15','C7rtC3','D11','D13','D15','C7rtC6','AGL18'],
       summary:'Transitive actions with strong restrictions on fixed points.',
-      intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'}
+      intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'},
+    nonsolvable:{title:'Nonsolvable groups',keys:['A5','S5','A5xC2','2I'],
+      summary:'Four groups whose derived series never reaches the trivial group.',
+      intro:'Start with a group and repeatedly take its commutator subgroup. If you reach the trivial group, the original group is solvable. Here, S₅ and A₅ × C₂ both lead to A₅ in one step. A₅ and the binary icosahedral group 2I are each their own commutator subgroup, so the process stops shrinking.'}
   };
   const comparisons={
     compare16:{title:'Four semidirect products {C_8 ⋊ C_2}',keys:compareKeys,steps:[1,8],notation:'rs',
@@ -105,7 +105,6 @@
       intro:'Three groups here are abelian and two are nonabelian. The two nonabelian groups have centers of order three, but only one contains an element of order nine.'},
     order120:{title:'Three groups of order 120',keys:['2I','A5xC2','S5'],
       intro:'All three have composition factors A₅ and C₂. In 2I, divide by the center to obtain A₅. In the direct product, A₅ is both a subgroup and a quotient. In S₅, the even permutations form a normal A₅ and the quotient is C₂.'},
-    central:{title:'Successive central quotients',keys:['C3rtC32']},
     extensions:{title:'Compare extensions',keys:['C8dotC4']},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
@@ -282,11 +281,6 @@
   }
   function drawComparison(){
     latticeObserver?.disconnect();
-    if(comparisonId==='central'){
-      showExample();
-      return CentralQuotients.render(comparison,groupFor,linkTo,fromHome?
-        '<a href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back'));
-    }
     if(comparisonId==='extensions')return drawExtensions();
     const config=comparisons[comparisonId],byOrder=byOrderView();
     const diagram=compareView==='diagram',lattice=diagram||compareView==='lattice',groups=comparedGroups();
@@ -481,8 +475,8 @@
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
       compareView=id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
-      compareTypes=['simple','order120','order12','order48'].includes(id);
-      compareCenter=false;compareNormal=id==='simple';compareClasses=false;
+      compareTypes=['nonsolvable','order120','order12','order48'].includes(id);
+      compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
@@ -2059,7 +2053,6 @@
       ['compare24','How do the red triangles distinguish the two groups?'],
       ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
-      ['central','Follow a chain of quotients and match subgroups across each step.'],
       ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.'],
       ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup, a quotient, or both in each of these three groups.'],
@@ -2103,7 +2096,8 @@
   function route(){
     const [fragment,query]=location.hash.slice(1).split('?');
     const popped=fragment.match(/^(graph|cycle|diagram|lattice)-/)?.[1];
-    const [page,reading]=fragment.slice(popped?popped.length+1:0).split('/');
+    const [routeKey,reading]=fragment.slice(popped?popped.length+1:0).split('/');
+    const page=routeKey==='simple'?'nonsolvable':routeKey;
     side=reading==='rtl'?'left':'right';
     closePop();
     if(dialog.open)dialog.close();
