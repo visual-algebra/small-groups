@@ -97,7 +97,7 @@ const AnimationExport=(()=>{
   function watch(name,read,ms,append=false){
     const now=performance.now();
     if(append&&recording&&recording.name===name){
-      recording.end=now+ms;recording.read=read;return;
+      recording.end=now+ms;recording.read=read;return recording.ready;
     }
     finish();
     const rec=recording={name,read,end:now+ms,frames:[],bytes:0};
@@ -122,6 +122,7 @@ const AnimationExport=(()=>{
       else rec.id=requestAnimationFrame(sample);
     }
     sample();
+    return rec.ready;
   }
   addEventListener('hashchange',()=>{finish();latest=null});
 

@@ -182,7 +182,7 @@ const Catalogue=(()=>{
       },mul,matrix,matrixNames:['A','B','C'],root:heis?undefined:3,modulus:heis?3:undefined,
       alias:heis?'C_3^2 ⋊ C_3 · UT_3(ℤ_3) · M(3)':'ℤ_3^3',
       aut:heis?'AGL_2(𝔽_3)':'GL_3(𝔽_3)',outer:heis?'GL_2(𝔽_3)':undefined,
-      presentation:`⟨a,b,c | a^3 = b^3 = c^3 = 1, ba = ${heis?'abc':'ab'}, c central⟩`,
+      presentation:`⟨a,b,c | a^3 = b^3 = c^3 = 1, ba = ${heis?'abc':'ab'}, ac = ca, bc = cb⟩`,
       tip:heis?'Compare ab and ba. Their difference is the central element c. Collapse ⟨c⟩ to see the nine-element plane.':
         'Each of the thirteen subgroups of order nine is a plane. Select a plane to see its four lines.'};
   }

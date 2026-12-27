@@ -635,8 +635,7 @@
     expand(lattice?'right':'left');
   }
   function graphFoot(view){
-    const animated=view==='graph'&&s.mode==='quotient';
-    return `<span class="caption-text">${caption(view)}</span>${animated?AnimationExport.button:''}${popout(view)}`;
+    return `<span class="caption-text">${caption(view)}</span>${popout(view)}`;
   }
   function toolbar(side,view=s.view) {
     const h=H();
@@ -899,7 +898,7 @@
     right.innerHTML=!subgroups?extraPanel('right',hosts.right)+'<span id="counts" hidden></span>':
       tabs('right')+toolbar('right',hosts.right)+generatorKey+`<div class="viewport">${D.lattice(s,h)}</div>
       <div class="caption lattice-foot">
-        <span id="counts" aria-live="polite">${counts()}</span>${AnimationExport.button}
+        <span id="counts" aria-live="polite">${counts()}</span>
         <div class="subgroup-switches">${toggle('normal','Normal subgroups',s.normal)}
         ${A.subgroups.length>=98&&h&&h.id!=='G'&&h.id!=='e'?toggle('focus','Focus on subgroup',s.focus):s.diagram?'':toggle('subclasses','Subgroup conjugacy classes',s.subClasses)}</div></div>`;
     scaleObserver.disconnect();
@@ -1361,8 +1360,11 @@
     moving.querySelectorAll('.link').forEach(e=>e.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],timing));
     moving.animate([{opacity:1},{opacity:1,offset:.60},{opacity:0,offset:.91},{opacity:0}],timing);
     const anim=fixed.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],timing);
+    const footer=$('caption');
     AnimationExport.watch((s.collapsed?'Collapse cosets':'Expand cosets')+' · '+A.key,
-      ()=>AnimationExport.snapshot($('left').querySelectorAll('.viewport > svg.figure')),timing.duration+60);
+      ()=>AnimationExport.snapshot($('left').querySelectorAll('.viewport > svg.figure')),timing.duration+60).then(clip=>{
+        if(clip&&footer?.isConnected)AnimationExport.bind(footer,()=>clip);
+      });
     anim.onfinish=()=>before.remove();
   }
   function animateClasses(before){
@@ -1383,8 +1385,11 @@
     }
     open.animate([{opacity:1},{opacity:1,offset:.4},{opacity:0}],timing);
     reduced.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],timing).onfinish=()=>before.remove();
+    const footer=$('right').querySelector('.lattice-foot');
     AnimationExport.watch((s.diagram?'Merge conjugate subgroups':'Expand conjugate subgroups')+' · '+A.key,
-      ()=>AnimationExport.snapshot($('right').querySelectorAll('.viewport svg.figure')),timing.duration+60);
+      ()=>AnimationExport.snapshot($('right').querySelectorAll('.viewport svg.figure')),timing.duration+60).then(clip=>{
+        if(clip&&footer?.isConnected)AnimationExport.bind(footer,()=>clip);
+      });
   }
   // Keep the title bar reachable, even if a dragged dialog is resized.
   let drag;
