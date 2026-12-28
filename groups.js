@@ -93,7 +93,7 @@ const Catalogue=(()=>{
     ['C3rtC32','C_3 ⋊ C_32',96,1,'Semidirect product','Other semidirect products'],
     ['V4rtC27','V_4 ⋊ C_27',108,3,'Semidirect product','Other semidirect products'],
     ['Q8rtC27','Q_8 ⋊ C_27',216,3,'Semidirect product','Other semidirect products'],
-    ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
+    ['C7rtC6','AGL_1(ℤ_7)',42,1,'Affine general linear group','Other named groups'],
     ['GL23','GL_2(ℤ_3)',48,29,'General linear group','Other named groups'],
     ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
     ['S5','S_5',120,34,'Symmetric group on five letters','Other named groups'],
@@ -700,7 +700,7 @@ const Catalogue=(()=>{
         if(t==='maps')return (a==='1'?'':a)+'x'+(b==='0'?'':'+'+b);
         return pow('r',x%7)+pow('s',Math.floor(x/7))||'1';
       },
-      alias:'AGL_1(𝔽_7) · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
+      alias:'C_7 ⋊ C_6 · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
       presentation:'⟨r,s | r^7 = s^6 = 1, srs^−1 = r^3⟩',
       tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
   }

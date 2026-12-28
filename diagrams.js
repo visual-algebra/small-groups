@@ -891,7 +891,10 @@ function diagramsFor(A) {
     const custom=(geo||A.key==='D3'||A.key==='D5'||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout,s.zoom):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
-    if(custom&&complement?.normal)geometry.productSymmetry(custom,normal,complement);
+    // Keep the gallery's matched positions in product previews, even
+    // when the chosen factors are not opposite under a half-turn.
+    const gallerySites=s.thumbnail&&['C4xC4','C8xC4','C8rt5C4'].includes(A.key);
+    if(custom&&complement?.normal&&!gallerySites)geometry.productSymmetry(custom,normal,complement);
     // The same SVG can appear in a catalog tile or a full-size panel.
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;

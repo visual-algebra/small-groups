@@ -1490,7 +1490,7 @@ function groupGeometry(A,polar){
     const gap=pairedProduct?(size===81?294:206):inversionTower?step:key==='C7rtC9'?221:key==='V4rtC27'?193:key==='Q8rtC27'?174:key==='C5rtC8'?196:key==='C5rtC16'?181:cyclicLevels?(size===30?174:step):
       key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
-      size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
+      size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?248:210):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,V4rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,D3:112,Dic6:112,C6xC2:130,C6xC3:126,
       C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,

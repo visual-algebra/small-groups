@@ -88,3 +88,15 @@ test('catalog rows partition all complements and render the correct factor class
   }
   assert.deepEqual({direct,semi},{direct:72,semi:126});
 });
+
+test('product thumbnails retain the gallery subgroup positions and mark the factors',()=>{
+  for(const key of ['C4xC4','C8xC4','C8rt5C4']){
+    const a=C.create(key),d=D.forGroup(a),[factors]=d.productPairs();
+    const state={mode:'elements',gens:a.gens,notation:a.defaultNotation,thumbnail:true,types:true};
+    const sites=svg=>[...svg.matchAll(/data-sub="(\w+)"[^>]*transform="translate\(([^)]+)\)/g)].map(m=>m.slice(1));
+    const preview=d.lattice({...state,factors});
+    assert.equal(sites(preview).length,a.subgroups.length);
+    assert.deepEqual(sites(preview),sites(d.lattice(state)),key);
+    assert.match(preview,/class="factor-ring/);
+  }
+});

@@ -2456,7 +2456,7 @@ const Catalogue=(()=>{
     ['C3rtC32','C_3 ⋊ C_32',96,1,'Semidirect product','Other semidirect products'],
     ['V4rtC27','V_4 ⋊ C_27',108,3,'Semidirect product','Other semidirect products'],
     ['Q8rtC27','Q_8 ⋊ C_27',216,3,'Semidirect product','Other semidirect products'],
-    ['C7rtC6','C_7 ⋊ C_6',42,1,'Affine group','Other semidirect products'],
+    ['C7rtC6','AGL_1(ℤ_7)',42,1,'Affine general linear group','Other named groups'],
     ['GL23','GL_2(ℤ_3)',48,29,'General linear group','Other named groups'],
     ['Q8rtC9','Q_8 ⋊ C_9',72,3,'Semidirect product','Other semidirect products'],
     ['S5','S_5',120,34,'Symmetric group on five letters','Other named groups'],
@@ -3063,7 +3063,7 @@ const Catalogue=(()=>{
         if(t==='maps')return (a==='1'?'':a)+'x'+(b==='0'?'':'+'+b);
         return pow('r',x%7)+pow('s',Math.floor(x/7))||'1';
       },
-      alias:'AGL_1(𝔽_7) · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
+      alias:'C_7 ⋊ C_6 · Fr_42',aut:'C_7 ⋊ C_6',outer:'C_1',
       presentation:'⟨r,s | r^7 = s^6 = 1, srs^−1 = r^3⟩',
       tip:'The translations form the unique subgroup of order seven. The seven point stabilizers are cyclic complements of order six.'};
   }
@@ -4776,7 +4776,7 @@ function groupGeometry(A,polar){
     const gap=pairedProduct?(size===81?294:206):inversionTower?step:key==='C7rtC9'?221:key==='V4rtC27'?193:key==='Q8rtC27'?174:key==='C5rtC8'?196:key==='C5rtC16'?181:cyclicLevels?(size===30?174:step):
       key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
-      size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?184:145):geometry==='circle'&&[2,3].includes(rows.size)?165:
+      size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?248:210):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,V4rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,D3:112,Dic6:112,C6xC2:130,C6xC3:126,
       C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
@@ -6019,7 +6019,10 @@ function diagramsFor(A) {
     const custom=(geo||A.key==='D3'||A.key==='D5'||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout,s.zoom):null;
     const hexagon=custom?.hexagon&&!s.chart;
     const compact=custom?.compact||A.geometry==='truncated';
-    if(custom&&complement?.normal)geometry.productSymmetry(custom,normal,complement);
+    // Keep the gallery's matched positions in product previews, even
+    // when the chosen factors are not opposite under a half-turn.
+    const gallerySites=s.thumbnail&&['C4xC4','C8xC4','C8rt5C4'].includes(A.key);
+    if(custom&&complement?.normal&&!gallerySites)geometry.productSymmetry(custom,normal,complement);
     // The same SVG can appear in a catalog tile or a full-size panel.
     // Keep the scales proportional to it, with a cap for close order levels.
     const scales=custom&&!s.chart;
@@ -8110,7 +8113,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.geometry==='cyclicPair'?'GL_3(ℤ_'+A.modulus+')':A.key==='AGL18'?'GL_4(𝔽_2)':A.key==='Q8rtC27'?'GL_2(𝔽_109)':A.dimension===4?'GL_4(ℂ)':A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(𝔽_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.geometry==='cyclicPair'?'GL_3(ℤ_'+A.modulus+')':A.key==='AGL18'?'GL_4(𝔽_2)':A.key==='Q8rtC27'?'GL_2(𝔽_109)':A.dimension===4?'GL_4(ℂ)':A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(ℤ_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
