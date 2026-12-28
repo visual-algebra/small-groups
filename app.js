@@ -131,8 +131,9 @@
     {family:'Dicyclic groups',key:'Dic6',type:'Dic_6',size:12,title:'Dicyclic group'},
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
+  const defaultTypes=a=>['S5','A5xC2','2I','A5','GL23','C7rtC6'].includes(a.key);
   const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
-    types:['S5','A5xC2','2I','A5','GL23','C7rtC6'].includes(A.key), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    types:defaultTypes(A), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
@@ -222,6 +223,12 @@
   const pick=(h,caption='')=>btn('pick-'+h.id,caption+m(N(h)),'pick');
   const lmfdb=()=>`<a class="outlink" href="https://www.lmfdb.org/Groups/Abstract/${size}.${A.gap}" target="_blank" rel="noopener noreferrer" title="Open ${plain(G)} in the LMFDB in a new tab or window">LMFDB ${icon('external',16)}</a>`;
   const comparison=$('comparison');
+  comparison.addEventListener('change',e=>{
+    if(e.target.id!=='poly-labels')return;
+    compareTypes=({gallery:null,types:true,gens:false})[e.target.value];
+    drawComparison();
+    $('poly-labels').focus({preventScroll:true});
+  });
   let examples,comparisonId,startVertex,multiplier,alternateView,compareView,compareTypes,compareCenter,compareNormal,compareClasses;
   let latticeObserver,quotientGroups,showLift;
   const doubleCoverKernel=a=>a.subgroups.find(h=>h.members.length===2);
@@ -296,9 +303,9 @@
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
     const poly=comparisonId==='polyhedra',flat=poly&&compareView==='graph';
     const family=Object.hasOwn(families,comparisonId);
-    const nativeLattice=lattice&&family;
+    const nativeLattice=lattice&&(family||poly);
     const diagramsTab=['diagram','Subgroup diagrams'];
-    const views=poly?[['solids','Rotate solids'],...comparisonViews]:
+    const views=poly?[['solids','Rotate solids'],...comparisonViews,diagramsTab]:
       family?[...comparisonViews,diagramsTab]:comparisonId==='order120'?[diagramsTab,...comparisonViews]:comparisonViews;
     const showOrder=family&&comparisonId!=='dicyclic'||comparisonId==='order120';
     const quaternion=comparisonId==='quaternions';
@@ -318,6 +325,10 @@
     const chartHeight=Math.max(245,60*(levels.length-1)+62);
     const controls=byOrder?(lift?'Order on the left ':lattice?'Subgroup order ':'Element order ')+orders.map(x=>btn('trace-'+x,x,'pick')).join(''):
       'Multiply on the '+side+' by '+config.steps.map((x,i)=>btn('multiplier-'+x,m(label(x)),i?'blue-step':'red-step')).join('');
+    const typeControl=poly?`<label>Labels <select id="poly-labels">${[
+      [null,'gallery','Gallery defaults'],[false,'gens','Generators'],[true,'types','Isomorphism types']
+    ].map(([value,id,title])=>`<option value="${id}" ${value===compareTypes?'selected':''}>${title}</option>`).join('')}</select></label>`:
+      toggle('comparetypes','Isomorphism types',compareTypes);
     comparison.innerHTML=`<div class="comparison-intro">
       ${fromHome?'<a class="choose compare-back" href="'+linkTo('home')+'">← Home</a>':btn('back','← Back to '+m(G),'choose compare-back')}
       <div><h2>${mTitle(config.title)}</h2></div>
@@ -330,7 +341,7 @@
         ${!quotientGroups?btn('minusone',lattice?'Highlight ⟨−1⟩':'Highlight −1','view-option',`aria-pressed="${startVertex===2}"`):''}
         ${toggle('rotationquotient','Quotient by {±1}',!!quotientGroups)}</div>`:''}
       ${paired?toggle('showlift','Highlight ⟨−1⟩ and its interval',lift):''}
-      <div class="view-picker">${lattice?toggle('comparetypes','Isomorphism types',compareTypes)+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
+      <div class="view-picker">${lattice?typeControl+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
         compareView==='solids'?'':byOrder?toggle('comparecenter','Highlight centers',compareCenter):rings?'':toggle('abstract',grid?'Relabel the vertices':'Permutations',alternateView)}</div>
       </div>${compareView==='solids'?'<section class="solids"></section>':`<div class="four-graphs ${nativeLattice?'lattice-cards family-lattices':lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" data-comparison="${comparisonId}" style="--cards:${groups.length};--chart-height:${chartHeight}px">${groups.map((a,i)=>{
         const solid=flat?Polyhedra.entries[i]:null;
@@ -339,7 +350,7 @@
         const kernel=lift&&i%2?doubleCoverKernel(a):null;
         const d=diagramsFor(a),notation=!byOrder&&config.notation?(comparisonId==='compare24'&&alternateView?'perm':a.notationFor(config.notation)):
           comparisonId==='dicyclic'?a.notationFor('rs'):a.defaultNotation;
-        const state={gens:a.key==='DQ16'?a.alternate:a.graphGens||a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes,normal:compareNormal,relabel:grid&&alternateView};
+        const state={gens:a.key==='DQ16'?a.alternate:a.graphGens||a.gens,notation,layout:'auto',mode:'elements',compare:true,byOrder,types:compareTypes??defaultTypes(a),normal:compareNormal,relabel:grid&&alternateView};
         if(solid)Object.assign(state,{gens:solid.gens,layout:solid.layout,atTip:false});
         if(lattice){
           if(!nativeLattice&&a.key==='A4')state.notation='words';
@@ -347,13 +358,7 @@
           if(lift&&a.key==='A4')state.matchDoubleCover=true;
           if(kernel)Object.assign(state,{mode:'quotient',lift:true});
           if(nativeLattice)Object.assign(state,{diagram,index:true,order:true,thumbnail:true,notation:a.defaultNotation});
-          else{
-            // Order comparisons share levels. The polyhedra page keeps
-            // its full-width cube lattice and per-group order scales.
-            const scale=poly?[...new Set(a.subgroups.map(h=>h.members.length))]:levels;
-            const height=poly?Math.max(265,(a.key==='S4xC2'?86:a.size>=48?62:48)*scale.length):chartHeight;
-            charts.push(width=>d.lattice(diagram?{...state,diagram:true}:{...state,chart:{width,height,levels:scale}}));
-          }
+          else charts.push(width=>d.lattice(diagram?{...state,diagram:true}:{...state,chart:{width,height:chartHeight,levels}}));
         }
         const sites=comparisonId==='compare24'?d.layout(state).sites:a.elements;
         state.traceIds=a.elements.map(x=>byOrder?a.order(x):sites.indexOf(x));
@@ -480,7 +485,7 @@
   let helpClosed=false;
   exampleNote.querySelector('button').addEventListener('click',()=>{helpClosed=true});
   let fromHome=false;
-  const polyTab=tab=>comparisonViews.some(([key])=>key===tab)?tab:'solids';
+  const polyTab=tab=>tab==='diagram'||comparisonViews.some(([key])=>key===tab)?tab:'solids';
   const comparisonLink=(id,tab)=>linkTo(id)+(id==='polyhedra'&&polyTab(tab)!=='solids'?'?tab='+tab:'');
   function compare(id,landing=false,tab){
     fromHome=landing;
@@ -495,7 +500,7 @@
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
       compareView=id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
-      compareTypes=['nonsolvable','order120','order12','order48'].includes(id);
+      compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
@@ -1566,7 +1571,7 @@
         if(compareView==='cycle')s.view='cycle';
         const full=document.querySelector('.full');
         if(full)expand(full.id);
-        if(['diagram','lattice'].includes(compareView)){s.diagram=compareView==='diagram';s.types=compareTypes;s.normal=compareNormal;s.subClasses=compareClasses;expand('right');s.zoom=A.subgroups.length>=98}
+        if(['diagram','lattice'].includes(compareView)){s.diagram=compareView==='diagram';s.types=compareTypes??defaultTypes(A);s.normal=compareNormal;s.subClasses=compareClasses;expand('right');s.zoom=A.subgroups.length>=98}
         return compare(false);
       }
       if($('right').classList.contains('full')&&canZoom())expand('right');

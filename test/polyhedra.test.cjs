@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {entries}=require('../polyhedra'),catalog=require('../groups');
-const counts=[6,12,12,12,30,18,24,36,36,36,36,48,60,72,90,90,120,150,180,21,28];
+const counts=[6,12,12,12,30,18,24,21,28,36,36,36,36,48,60,72,90,90,120,150,180];
 entries.forEach(({name,group,build},i)=>test(name+' on '+group,()=>{
   const {vertices:v,edges,orders}=build();
   assert.equal(v.length,({D3:6,D4:8})[group]||catalog.entries.find(e=>e.key===group).size);

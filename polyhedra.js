@@ -93,6 +93,8 @@ const Polyhedra=(()=>{
     entry('Icosahedron','A4','polyhedralIcosa',[4,9,2],()=>solid(3,'snub')),
     entry('Truncated tetrahedron','A4','auto',[4,1],()=>solid(3,0)),
     entry('Cuboctahedron','A4','polyhedralCubocta',[4,9],()=>solid(3,'rectified')),
+    entry('Heptagonal prism','D7','auto',[1,7],()=>prism(7)),
+    entry('Heptagonal antiprism','D7','polyhedralAntiprism',[1,7,8],()=>prism(7,true)),
     entry('Truncated octahedron','S4','polyhedralTruncOcta',[14,16],()=>solid(4,0)),
     entry('Truncated octahedron · Permutahedron','S4','permutahedron',[12,16,13],()=>solid(3,'full')),
     entry('Truncated cube','S4','auto',[4,13],()=>solid(4,2),[1,0]),
@@ -100,13 +102,11 @@ const Polyhedra=(()=>{
     entry('Rhombicuboctahedron','S4','rhombi',[4,23],()=>solid(4,1),[1,0],[1]),
     entry('Snub cube','S4','polyhedralSnubCube',[14,4,22],()=>solid(4,'snub')),
     entry('Truncated cuboctahedron','S4xC2','auto',[25,40,36],()=>solid(4,'full')),
-    entry('Truncated icosahedron','A5','auto',[1,2],()=>solid(5,0)),
+    entry('Truncated icosahedron','A5','soccer',[1,2],()=>solid(5,0)),
     entry('Truncated dodecahedron','A5','polyhedralTruncDodeca',[4,2],()=>solid(5,2),[1,0]),
     entry('Rhombicosidodecahedron','A5','polyhedralRhombi',[1,4],()=>solid(5,1)),
     entry('Snub dodecahedron','A5','polyhedralSnubDodeca',[1,15,21],()=>solid(5,'snub')),
-    entry('Great rhombicosidodecahedron','A5xC2','polyhedralGreat',[62,81,119],()=>solid(5,'full')),
-    entry('Heptagonal prism','D7','auto',[1,7],()=>prism(7)),
-    entry('Heptagonal antiprism','D7','polyhedralAntiprism',[1,7,8],()=>prism(7,true))
+    entry('Great rhombicosidodecahedron','A5xC2','polyhedralGreat',[62,81,119],()=>solid(5,'full'))
   ];
   // Label the solid by following its colored steps from the identity.
   function labelVertices(a,entry){
