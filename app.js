@@ -434,7 +434,7 @@
     const lift=paired&&showLift;
     const help=config.matched&&!diagram&&lattice?'Turn on Normal subgroups to mark them in green. Turn on Subgroup conjugacy classes to group conjugates with dashed outlines. Select a subgroup to compare its order across the lattices.':lift?'Only subgroups containing ⟨−1⟩ stay bright on the right. Select order 3 on the left to find the corresponding order 6 subgroups on the right.':flat?'Compare the two truncated cubes. Which triangles reverse direction? Select a vertex to highlight the same element order across all drawings.':
       poly&&compareView!=='solids'?'Each group appears once here. The same group can have several polyhedral Cayley graphs.':quaternion?(quotientGroups?'The cards now show the rotation groups. Each quotient has half as many elements. Compare 2T, 2O and 2I with A₄, S₄ and A₅.':'Highlight −1 to find the unique element of order two. In the cycle graphs, every maximal cycle contains it.'):
-      comparisonId==='order48'?(lattice?'Select order 24 to compare subgroups of index two.':'Select order 2 to count the elements of order two. Then clear the selection and highlight the centers.'):lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
+      comparisonId==='order48'?(lattice?'Select order 24 to compare subgroups of index two.':'Select order 2 to count the elements of order two. Then clear the selection and highlight the centers.'):lattice?'Select a subgroup to compare counts across groups. Select the same order again to clear the highlight.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
       rings?'Each group has '+m('r^'+half+' = s^2 = 1')+' and '+m('srs = r^k')+'. Compare the red arrows on the inner ring.':
       grid?'Each action has '+m('ba = a^k b')+'. Replacing '+m('b')+' by its inverse interchanges the two affine presentations.':
@@ -570,6 +570,7 @@
     const cards=comparison.querySelectorAll('.four-graphs article');
     for(const [i,a] of comparedGroups().entries()){
       const card=cards[i];
+      card.classList.toggle('order-selected',!steps&&startVertex!==null);
       const sites=comparisonId==='compare24'?diagramsFor(a).layout({}).sites:a.elements;
       const label=x=>a.word(x,comparisonId==='compare24'&&alternateView?'perm':a.notationFor(notation));
       const source=steps&&startVertex!==null?sites[startVertex]:null;
@@ -603,6 +604,7 @@
         result!==null?m(productText(label(source),label(multiplier))+' = '+label(result)):
         a.k?m('≅ '+Catalogue.entries.find(e=>e.key===a.target).type):
         comparisonId==='compare24'?m('a^3 = b^2 = 1'):m('k = '+(a.mul(a.size/2,1)-a.size/2));
+      if(!steps&&startVertex!==null)summary.insertAdjacentHTML('beforeend',' '+btn('untrace','Clear order highlight','quiet'));
     }
   }
   let helpClosed=false;
@@ -1684,7 +1686,7 @@
     }
     if(action==='trace'||action==='untrace'||action==='multiplier'){
       if(action==='multiplier')multiplier=+v;
-      else startVertex=action==='trace'?+v:null;
+      else startVertex=action==='trace'&&(!byOrderView()||startVertex!==+v)?+v:null;
       return trace();
     }
     if(['comparelayout','compareview','comparetypes','comparecenter','comparenormal','compareclasses'].includes(action)){

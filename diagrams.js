@@ -901,10 +901,12 @@ function diagramsFor(A) {
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
     const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
+    const denseLabels=scales&&!s.zoom&&!diagram&&!s.mini&&groups===A.subgroups&&
+      ['S4xC2','WV','Eplus','Eminus','C4xC2x3','S5','A5xC2','2I','A5'].includes(A.key);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
     const order32Pair=['C8xC4','C8rt5C4'].includes(A.key);
     const largerScales=order32Pair||A.geometry==='metacyclic'&&size>=40||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.key==='AGL18'||['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3'].includes(A.key);
-    const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
+    const numberSize=denseLabels&&wideOverview?133:denseLabels&&['WV','Eplus','Eminus'].includes(A.key)?105:A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
       scales?Math.round(Math.min(largerScales?69:48,spacing*.8,order32Pair?69:Math.max(28,custom.width*.041))):0;
     const titleSize=wideOverview||custom?.roomyScales?numberSize:overview?72:size>=120?31:A.key==='A5'&&!diagram?54:Math.min(scales?Math.floor(custom.ys[0]/1.71):0,numberSize);
     const inset=Math.ceil(1.55*titleSize);
@@ -950,7 +952,7 @@ function diagramsFor(A) {
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:37,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
-    if(fitRow){
+    if(fitRow||denseLabels){
       for(const n of rows){
         const left=inset+numberSize*(largeLabels&&size/n<10?.36:.66);
         const right=inset+numberSize*(largeLabels&&n<10?.36:.66);
@@ -1040,7 +1042,7 @@ function diagramsFor(A) {
       let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       let halfHeight=openHeisRow?40:heis?31:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       let stretch=1;
-      if(largeLabels){
+      if(largeLabels&&!denseLabels){
         const natural=(width-6)/units;
         // Keep the order-eight row at the same height in both label modes.
         // Longer quotient names still need the usual fitting rule.
@@ -1059,17 +1061,32 @@ function diagramsFor(A) {
       const marked=active(k) && q && !picked;
       // Condense only labels that have run out of horizontal space.
       const fitted=label(0,0,str,font,stretch);
+      let denseText;
+      if(denseLabels){
+        const room=Math.max(24,slots[k.id]-6);
+        const target=A.key==='S4xC2'?99:Math.min(96,custom.width*.014,spacing*.36);
+
+        const parts=pair&&em(str)*target>room?str.split(', '):[str];
+        const split=Math.ceil(parts.length/2);
+        const text=parts.length===1?parts:[parts.slice(0,split).join(', ')+',',parts.slice(split).join(', ')];
+        const longest=Math.max(...text.map(em));
+        const size=Math.min(target,Math.max(target*.83,room/longest),room/(longest*.52));
+        width=Math.min(room,longest*size)+6;
+        halfHeight=size*(text.length===1?.68:1.18);
+        denseText=text.map((line,i)=>label(0,(i-(text.length-1)/2)*size,line,size,
+          Math.min(1,room/(size*em(line))))).join('');
+      }
       const contents = s.mini ?
         `<rect x="-40" y="-42" width="80" height="84" rx="12" class="outline ${marked?'interval':''}"/>${miniature(byId[id],s,multi)}` :
         `${marked?`<ellipse rx="${width/2}" ry="${halfHeight}" class="interval"/>`:''}
         <ellipse rx="${width/2}" ry="${halfHeight}" class="outline"/>
-        ${stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):fitted}`;
+        ${denseText??(stacked?label(0,-leading,lines[0]+',',fontSize(lines[0]+',',width,leading*1.95))+label(0,leading,lines[1],fontSize(lines[1],width,leading*1.95)):fitted)}`;
       pts[k.id]=p;
       radii[k.id]=width/2;
       heights[k.id]=halfHeight;
       const traceOrder=s.lift?k.members.length/h.members.length:k.members.length;
       const target=s.lift&&!active(k)?'aria-disabled="true"':`role="button" tabindex="0" ${s.compare?'data-do="trace-'+traceOrder+'"':'data-sub="'+id+'"'}`;
-      nodes.push(`<g ${target} class="subnode ${cls}" data-group-id="${id}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
+      nodes.push(`<g ${target} class="subnode ${cls}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})" data-group-id="${id}"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
         aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(typeLabel(k.type,s))}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-${halfHeight+2}" width="${width}" height="${2*halfHeight+4}" rx="11" class="target"/>
         ${overviewDots?'<circle class="sub-dot" r="48"/>':s.dots?'<circle class="sub-dot" r="11"/>':contents}
@@ -1159,7 +1176,7 @@ function diagramsFor(A) {
     }
     const axis=(s.index?scale('Index',custom?inset:square?0:n===6?20:26,n=>size/n):'')+(s.order?scale('Order',orderX,n=>n/divisor):'');
     return frame(`<g class="${s.mini?'decorated':''}">`+links.join('')+rings.join('')+nodes.join('')+axis+'</g>',
-      diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),hexagon?'lattice hex-lattice':wideOverview?'lattice wide-overview'+(A.key==='C2x5'?' elementary-five':''):'lattice',viewBox);
+      diagram?'Subgroup diagram by conjugacy class':'Subgroup lattice of '+plain(A.type),hexagon?'lattice hex-lattice':denseLabels?'lattice dense-lattice'+(wideOverview?' wide-overview':''):wideOverview?'lattice wide-overview'+(A.key==='C2x5'?' elementary-five':''):'lattice',viewBox);
   }
   function quotientPositions(h) {
     if(geo){

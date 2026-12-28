@@ -114,6 +114,8 @@ const {pathToFileURL}=require('node:url');
       }
       await click('trace-1');
       assert.equal(await p.locator('.subnode.source').count(),keys.length);
+      await click('trace-1');
+      assert.equal(await p.locator('.subnode.source').count(),0);
       if(product){
         await p.locator('[data-example=D6] .family-product').click();
         await p.waitForSelector('.vc-products .factor-ring');

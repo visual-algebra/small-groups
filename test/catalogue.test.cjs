@@ -383,7 +383,7 @@ test('Chapter 2 triples, signed matrices, and the cycle palette',()=>{
 });
 
 test('the order-32 selection uses the book names, actions and SmallGroup IDs',()=>{
-  const ids={C32:1,C8rt5C4:4,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
+  const ids={Eplus:49,Eminus:50,W4:11,WV:27,C32:1,C8rt5C4:4,C16xC2:16,C8xC4:3,C8xV4:36,C4xC4xC2:21,C4xC2x3:45,C2x5:51,
     D16:18,SD16:19,SA16:17,DQ16:42,Q32:20,C8dotC4:15};
   assert.deepEqual(Object.fromEntries(C.entries.filter(e=>e.size===32).map(e=>[e.key,e.gap])),ids);
   for(const [key,k] of Object.entries({C16xC2:1,D16:15,SD16:7,SA16:9})){
@@ -1035,5 +1035,22 @@ test('the order-32 wreath products share all 48 undirected edges in either conve
     };
     assert.equal(edges('W4').length,48);
     assert.deepEqual(edges('W4'),edges('WV'));
+  }
+});
+
+test('dense product lattices use readable labels and spread shorter wreath ranks',()=>{
+  for(const key of ['S4xC2','WV','Eplus','Eminus','C4xC2x3']){
+    const a=C.create(key),d=D.forGroup(a);
+    for(const types of [false,true]){
+      const svg=d.lattice({gens:a.gens,mode:'elements',notation:a.defaultNotation,types,compare:true});
+      const width=+svg.match(/viewBox="0 0 ([^ ]+)/)[1];
+      const sizes=[...svg.matchAll(/class="math" font-size="([^"]+)"/g)].map(m=>+m[1]);
+      assert.ok(sizes.length>=a.subgroups.length);
+      assert.ok(sizes.every(n=>n>0)&&sizes.sort((a,b)=>a-b)[sizes.length>>1]>=width*.009,key);
+      if(key==='WV'){
+        const row=[...svg.matchAll(/data-do="trace-16"[^>]+translate\(([^,]+),/g)].map(m=>+m[1]);
+        assert.ok(Math.max(...row)-Math.min(...row)>width*.30);
+      }
+    }
   }
 });

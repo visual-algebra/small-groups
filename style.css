@@ -1391,3 +1391,12 @@ dialog:has(.coverage){width:min(650px,94vw)}
 #comparison .family-lattices .cp-muted{opacity:.16}
 #comparison .family-lattices .example-graph .cover.cp-blue{stroke:#1683ff;stroke-width:3}
 #comparison .family-lattices .example-graph .cover.cp-red{stroke:#ff3844;stroke-width:3}
+.dense-lattice .subnode text{paint-order:stroke;stroke:white;stroke-width:10px;stroke-linejoin:round}
+.dense-lattice .subnode:is(.picked,.cp0,.cp1,.cp2) text{stroke:none}
+#comparison .family-lattices .example-graph .dense-lattice .cover{stroke-width:4;stroke-opacity:.68}
+#comparison .family-lattices .dense-lattice .subnode.cp-muted{opacity:.54}
+#comparison .family-lattices .example-graph .dense-lattice .cover:is(.cp-blue,.cp-red){stroke-width:5;stroke-opacity:1}
+#comparison .family-lattices .expansive .figure.dense-lattice{max-height:1120px}
+#comparison .family-lattices .order-selected .subnode.source{opacity:1}
+#comparison .family-lattices .order-selected .subnode.dim{opacity:.2}
+#comparison .example-result [data-do=untrace]{font-size:14px;text-decoration:underline}

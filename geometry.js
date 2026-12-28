@@ -1286,6 +1286,10 @@ function groupGeometry(A,polar){
           const classes=[...new Set(sites.sort((a,b)=>a.x-b.x).map(site=>site.rep))];
           return row.map(h=>starts[i]+classes.indexOf(h.rep)*(i===3?5:i===6?1:1.4));
         });
+      }else if(!zoom){
+        // Give sparse ranks wider slots and use the full width for the 31 order-four labels.
+        columns[key]=[[0],[-10,-7,-4],[1,4,7],[-18,-12,-9,-6,-3],span(8,-4,1.26),
+          span(6,-18.75,1.42),ranks[6].map(x=>x*1.25-18.75),span(3,-18,2),span(2,-12,1.7),[0]];
       }else columns[key]=ranks;
     }
     // Pair orders of the same composition length in the order-24 groups.
@@ -1511,14 +1515,18 @@ function groupGeometry(A,polar){
       Heis3:104,C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
+    const fullOverview=!zoom&&groups===A.subgroups;
+    // Spread shorter ranks without changing the order of conjugacy classes.
+    const spreadRanks=fullOverview&&['WV','Eplus','Eminus','C4xC2x3'].includes(key);
+    const widest=Math.max(...[...rows.values()].map(row=>row.length));
     let min=-1.6,max=1.6;
     [...rows.values()].forEach((row,i)=>row.forEach((h,j)=>{
       if(book[key])j=book[key][i].indexOf(h.id);
-      const col=axis?.[i]?.[j]??(j-(row.length-1)/2);
+      const pitch=spreadRanks?Math.min(3.1,(widest/row.length)**.78):1;
+      const col=axis?.[i]?.[j]??(j-(row.length-1)/2)*pitch;
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const fullOverview=!zoom&&groups===A.subgroups;
-    const margin=geometry==='wreath'||geometry==='extraspecial'?225:key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
+    const margin=spreadRanks?335:geometry==='wreath'||geometry==='extraspecial'?225:key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?465:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
       ['D5','D7','D9','Dic14','Q8rtC9','V4rtC9','D11','D13','D16','SD16','C4rtC4','C4xC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?196:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
     // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
@@ -1538,7 +1546,7 @@ function groupGeometry(A,polar){
       key==='V4rtC9'?[0,2.3,3,3.8,4.8,5.3,6.3,7.8]:
       key==='Q8rtC9'?[0,2.3,3,3.8,4.5,4.8,5.3,6.3,6.8,7.8,9.3]:
       key==='A5'?
-      (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.25,2,2.33,3.5,4.45,4.95,5.95,6.6,8]:geometry==='octahedral'&&rows.size===10?[0,1.1,1.6,3.1,3.6,5.1,5.6,7.1,7.6,8.82]:key==='A4'?[0,2,3,4,6]:
+      (diagram?[0,2,2.75,3.5,4,4.6,5.1,5.7,7]:[0,12.5,15.5,17.5,20.25,21.5,25.5,27.5,32]):key==='2O'?[0,1.25,2,2.33,3.5,4.45,4.95,5.95,6.6,8]:geometry==='octahedral'&&rows.size===10?fullOverview?[0,1,1.6,2.8,3.5,4.8,5.95,7.15,7.8,8.9]:[0,1.1,1.6,3.1,3.6,5.1,5.6,7.1,7.6,8.82]:key==='A4'?[0,2,3,4,6]:
       key==='D3'?[0,1.5,18/7,4.5]:
       key==='Dic6'?[0,1.5,18/7,3.75,4.5,6]:
       key==='D9'?[0,.85,1.85,3.05,3.45,5.15]:
@@ -1555,7 +1563,7 @@ function groupGeometry(A,polar){
       [...rows.keys()].map((_,i)=>i));
     // Keep tall overview ranks separate from the scrollable detail view.
     const gap=pairedProduct?(size===81?294:206):inversionTower?step:key==='C7rtC9'?221:key==='V4rtC27'?193:key==='Q8rtC27'?174:key==='C5rtC8'?196:key==='C5rtC16'?181:cyclicLevels?(size===30?174:step):
-      key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?780:270):
+      key==='C2x5'?(fullOverview?4350:340):key==='S4xC2'?(fullOverview&&!diagram?590:270):
       key==='C4xC2x3'?(fullOverview?1180:255):
       size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?248:210):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
@@ -1567,7 +1575,7 @@ function groupGeometry(A,polar){
       D12:183,Dic6xC2:320,C3rtD4:169,C4xC4:190,Q16:120,C3rtC8:120,C12xC2:108,Q8xC3:96,
       D3xC3:177,D3xC5:131,D3xC4:146,D4xC3:117,D5xC3:120})[key]||110;
     const roomyScales=geometry==='metacyclic'&&size>=40||pairedProduct||['V4rtC27','Q8rtC27','AGL18'].includes(key);
-    const top=roomyScales?126:key==='C4xC2x3'&&fullOverview?390:key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?436:
+    const top=spreadRanks?244:roomyScales?126:key==='C4xC2x3'&&fullOverview?390:key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?340:
       (paired||['S4','C7rtC6','C3rtD3','2O','D15','D13','D11','A4xC2','V4rtC4','C4rtC4','C4xC4','C14xC2'].includes(key))?118:key==='A5'&&!diagram?158:overview?160:groups.length>300?110:77;
     // Wide diagrams have room to separate the levels without moving
     // any class horizontally or changing the relative order heights.

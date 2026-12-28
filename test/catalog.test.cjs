@@ -86,7 +86,7 @@ test('catalog rows partition all complements and render the correct factor class
     }
     assert.equal(remaining.size,0,a.key);
   }
-  assert.deepEqual({direct,semi},{direct:72,semi:126});
+  assert.deepEqual({direct,semi},{direct:72,semi:145});
 });
 
 test('product thumbnails retain the gallery subgroup positions and mark the factors',()=>{
