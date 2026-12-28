@@ -117,7 +117,7 @@
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
     order32:{title:'Fourteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
-      intro:'These fourteen examples include all seven abelian groups of order 32 and seven nonabelian groups. Which three nonabelian groups have no element of order 16?'},
+      intro:'There are 51 groups of order 32. Here are all seven abelian groups and seven of the 44 nonabelian groups. Which three nonabelian groups have no element of order 16?'},
     lattices27:{title:'Matching lattices of order-27 groups',matched:true,alternateRanks:'staircase',keys:['C9xC3','C9rtC3'],
       intro:'Each group has ten subgroups. Which three subgroups of order three form a single conjugacy class in the semidirect product?'},
     lattices32:{alternateRanks:'halfturn',title:'Matching lattices of order-32 groups',matched:true,keys:['C8xC4','C8rt5C4'],
@@ -562,6 +562,7 @@
   }
   function galleryBar(){
     $('tools').innerHTML='<div class="view-tools showcase-nav">'+
+      btn('groups','Groups','view-option','aria-haspopup="dialog"')+
       menu('catalog','Visual Catalog','Browse the Visual Catalog')+
       menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+
       menu('comparisons','Compare','Choose a comparison')+
@@ -1169,7 +1170,7 @@
         `</div><h3>Order ${browseOrder} · ${list.length} group${list.length===1?'':'s'}</h3><div class="catalogue-menu" data-order="${browseOrder}">${cards(list)}</div>`:cyclic+
         '<div class="catalogue-menu"><div>'+section('Abelian')+section('Dihedral groups')+'</div><div>'+
         section('Dicyclic groups')+section('Other named groups')+section('Other direct products')+section('Other semidirect products')+'</div></div>';
-      return mode+groups+'<h3>Compare</h3>'+compareList();
+      return mode+coverageNote(browseOrder||size)+groups+'<h3>Compare</h3>'+compareList();
     }
     if(key==='notation'){
       const graph=s.view==='graph'||s.view==='cycle';
@@ -1504,7 +1505,10 @@
     if(e.pointerId===drag?.id)moveDialog(e.clientX-drag.dx,e.clientY-drag.dy);
   });
   dialog.addEventListener('lostpointercapture',()=>{drag=null});
-  dialog.addEventListener('close',()=>{drag=null});
+  dialog.addEventListener('close',()=>{
+    drag=null;
+    if(!dialog.open&&dialog.querySelector('.group-browser'))dialog.replaceChildren();
+  });
   dialog.addEventListener('keydown',e=>{
     if(!e.target.matches('.drag-bar'))return;
     const arrows={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowDown:[0,16],ArrowUp:[0,-16]};
@@ -1611,6 +1615,18 @@
       drawComparison();findAction(id).focus({preventScroll:true});return;
     }
     if(action==='abstract'){alternateView=!alternateView;drawComparison();findAction('abstract').focus({preventScroll:true});return}
+    if(action==='groups'||action==='missing'){
+      const missing=action==='missing';
+      dialog.removeAttribute('style');
+      dialog.innerHTML=`<div class="dialog-heading"><h2 id="dialog-title">${missing?'Missing groups':'Choose a group'}</h2>${titled('close','Close','close')}</div>
+        <div class="dialog-body group-browser">${missing?coverage(+v||32):chooser(false)}</div>`;
+      if(!missing)groupDirectory(dialog);
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
+      dialog.querySelector('[data-do="close"]').focus({preventScroll:true});
+      if(missing&&+v>32&&+v<=64)dialog.querySelector(+v===64?'.order64':'details[open]').scrollIntoView({block:'center'});
+      return;
+    }
     if(action==='properties'||action==='help'||action==='howto') {
       dialog.removeAttribute('style');
       const movable=action==='properties';
@@ -2142,7 +2158,37 @@
   const latticeLayoutName=id=>({columns:'Aligned columns',staircase:'Staircase',mirror:'Mirror symmetry',halfturn:'Half-turn symmetry'})[id];
   const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon});
   let orderMode=false;
-  function groupDirectory(){
+  // OEIS A000001, orders 32–64. SmallGroups IDs run from 1 to the count for each order.
+  const totals=[51,1,2,1,14,1,2,2,14,1,6,1,4,2,2,1,52,2,5,1,5,1,15,2,13,2,2,1,13,1,2,4,267];
+  function coverageNote(order){
+    const total=totals[order-32];
+    const note=total?`Order ${order} · ${entries.filter(e=>e.size===order).length} of ${total} groups shown.`:
+      'All groups through order 31 are included, up to isomorphism. Larger orders are a selection.';
+    return `<p class="coverage-note">${note} ${btn('missing-'+(total?order:32),'Missing groups','coverage-link')}</p>`;
+  }
+  function chooser(home){
+    return `<div class="directory-head">${home?'<h2>Choose a group</h2>':''}<div class="browse-picker" role="group" aria-label="Browse groups">
+      <button data-sort="family" class="view-option">By family</button><button data-sort="order" class="view-option">By order</button></div></div>
+      ${coverageNote()}<div ${home?'id="group-list"':''} class="group-rows"></div>`;
+  }
+  function coverage(selected){
+    const base='https://www.lmfdb.org/Groups/Abstract/';
+    const external=(path,title)=>`<a href="${base}${path}" target="_blank" rel="noopener noreferrer">${title} ${icon('external',13)}</a>`;
+    const rows=totals.map((total,i)=>{
+      const n=i+32,seen=new Set(entries.filter(e=>e.size===n).map(e=>e.gap));
+      const count=total-seen.size;
+      const all=external('?order='+n,'Order '+n+' in LMFDB');
+      if(n===64)return `<p class="order64"><strong>Order 64</strong> · ${seen.size} of ${total} included, ${count} missing. ${all}</p>`;
+      const ids=Array.from({length:total},(_,j)=>j+1).filter(j=>!seen.has(j));
+      return `<details data-size="${n}" ${n===selected?'open':''}><summary>Order ${n}<span>${seen.size} of ${total} included</span><strong>${count} missing</strong></summary>
+        <div class="missing-ids">${ids.map(j=>external(n+'.'+j,n+'.'+j)).join('')}</div>${all}</details>`;
+    });
+    return `<div class="coverage"><p>The explorer includes every group of order at most 31 up to isomorphism. Above 31, the examples are a selection.</p>
+      <p>Expand an order to see missing groups. Each link opens LMFDB. For example, 32.2 means SmallGroup(32, 2).</p>
+      ${rows.join('')}<p>Counts from <a href="https://oeis.org/A000001" target="_blank" rel="noopener noreferrer">OEIS A000001</a>.</p>
+      ${btn('groups','Choose a group','view-option')}</div>`;
+  }
+  function groupDirectory(host=directory){
     const groups=new Map();
     const families=['Cyclic','Abelian','Dihedral groups','Dicyclic groups','Other named groups','Other direct products','Other semidirect products'];
     for(const entry of [...entries].sort((a,b)=>a.size-b.size)){
@@ -2150,12 +2196,14 @@
       if(!groups.has(category))groups.set(category,[]);
       groups.get(category).push(entry);
     }
-    $('group-list').innerHTML=(orderMode?[...groups.keys()]:families).map(category=>{
+    host.querySelector('.group-rows').innerHTML=(orderMode?[...groups.keys()]:families).map(category=>{
       const title=orderMode?'Order '+category:category==='Cyclic'?'Cyclic groups':category==='Abelian'?'Other abelian groups':category;
       const links=groups.get(category).map(e=>`<a href="${linkTo(e.key)}" data-example="${e.key}" title="${e.title} · Order ${e.size}">${m(displayType(e))}${e.key==='S4xC2'?' · <span class="math">Aut(cube)</span>':e.key==='SL23'?' · Binary tetrahedral':e.key==='2O'?' · Binary octahedral':e.key==='2I'?' · Binary icosahedral':''}${orderMode||category==='Cyclic'?'':'<small><span class="sr-only">Order </span>'+e.size+'</small>'}</a>`).join('');
-      return `<div class="directory-row"><h3>${title}</h3><div>${links}</div></div>`;
+      const total=orderMode&&totals[category-32];
+      const count=total?btn('missing-'+category,groups.get(category).length+' of '+total+' included','coverage-link'):'';
+      return `<div class="directory-row"><h3>${title} ${count}</h3><div>${links}</div></div>`;
     }).join('');
-    for(const button of directory.querySelectorAll('[data-sort]'))button.setAttribute('aria-pressed',(button.dataset.sort==='order')===orderMode);
+    for(const button of host.querySelectorAll('[data-sort]'))button.setAttribute('aria-pressed',(button.dataset.sort==='order')===orderMode);
   }
   function home(){
     document.title='Small group explorer · Visual Algebra';
@@ -2172,12 +2220,19 @@
       <section class="compare-links"><h2>Compare groups</h2>${featured.map(([id,desc])=>row(id,mTitle(comparisons[id].title),desc)).join('')}
       <details><summary>More comparisons</summary>${moreComparisons.map(([id,c])=>`<a href="${linkTo(id)}">${mTitle(c.title)}</a>`).join('')}</details></section>
     </div>
-    <section><div class="directory-head"><h2>Choose a group</h2><div class="browse-picker" role="group" aria-label="Browse groups">
-      <button data-sort="family" class="view-option">By family</button><button data-sort="order" class="view-option">By order</button></div></div>
-      <p>Explore Cayley graphs, cycle graphs, and subgroup lattices for ${entries.length} groups, including every group of order at most 31.</p>
-      <div id="group-list"></div></section>`;
+    <section>${chooser(true)}</section>`;
     groupDirectory();
   }
+  dialog.addEventListener('click',e=>{
+    const sort=e.target.closest('[data-sort]');
+    if(sort){
+      orderMode=sort.dataset.sort==='order';
+      groupDirectory(dialog);
+      if(directory.querySelector('.group-rows'))groupDirectory();
+    }
+    const link=e.target.closest('a[data-example]');
+    if(link)trackSelection(entries.find(e=>e.key===link.dataset.example)?.action||link.dataset.example);
+  });
   let starter;
   directory.addEventListener('click',e=>{
     const linkRow=e.target.closest('a.starter');
