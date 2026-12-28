@@ -104,6 +104,7 @@ const Catalogue=(()=>{
     ['A5xC2','A_5 × C_2',120,35,'Full icosahedral symmetry group','Other named groups'],
     ['2I','2I',120,5,'Binary icosahedral group','Other named groups'],
     ['A5','A_5',60,5,'Alternating group','Other named groups'],
+    ['C3rtDQ8','C_3 ⋊ DQ_8',48,41,'Semidirect product','Other semidirect products'],
     ['2O','2O',48,28,'Binary octahedral group','Other named groups'],
     ['SL23','SL_2(ℤ_3)',24,3,'Binary tetrahedral group','Other named groups']
   ].map(([key,type,size,gap,title,family])=>({key,type,size,gap,title,family}));
@@ -586,6 +587,27 @@ const Catalogue=(()=>{
       presentation:'⟨a,b,c | a^2 = b^2 = c^4 = 1, ab = ba, ca = bc, cb = ac⟩',
       tip:'Multiplying by c exchanges the roles of a and b. Verify that ca = bc and cb = ac in the table, then look for c² in the center.'};
   }
+  // The quaternion subgroup acts trivially on C3; its other coset inverts it.
+  function pauliCover(){
+    const P=pauli(),gens=[11,24,44];
+    const mul=(x,y)=>P.mul(x%16,y%16)+16*((3+(x>>4)+(x&8?-1:1)*(y>>4))%3);
+    const words=[''],queue=[0];
+    for(const x of queue)gens.forEach((g,i)=>{
+      const y=mul(x,g);
+      if(words[y]===undefined){words[y]=words[x]+'yxz'[i];queue.push(y)}
+    });
+    // Faithful block sum over F13. 5² = −1 and 3 has order three.
+    function matrix(x){
+      const [a,b,c,d]=P.matrix(x%16).map(v=>({i:'5','−i':'8','−1':'12'}[v]||v));
+      const u=['1','3','9'][x>>4],v=['1','9','3'][x>>4];
+      return [a,b,'0','0',c,d,'0','0','0','0',...(x&8?['0',u]:[u,'0']),'0','0',...(x&8?[v,'0']:['0',v])];
+    }
+    return {gens,alternate:[11,40,28],geometry:'pauliCover',mul,matrix,modulus:13,matrixNames:['y','x','z'],
+      notation:{words:'Generator words',reverse:'Reversed words'},word:(x,t)=>x?(t==='reverse'?[...words[x]].reverse().join(''):words[x]):'1',
+      alias:'Q_8 ⋊ D_3',aut:'C_2 × D_3 × S_4',
+      presentation:'⟨y,x,z | y^2 = x^2 = z^2 = 1, (yx)^2 = (xz)^2 = (zy)^2⟩',
+      tip:'Follow the rim for eight steps. The element (yx)⁴ generates a normal C₃. Collapse its cosets to obtain DQ₈.'};
+  }
   function pauli(){
     const q=algebra.dicyclic(4);
     // Conjugation by F negates i and j while fixing k.
@@ -896,7 +918,7 @@ const Catalogue=(()=>{
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
-      ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():
+      ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():key==='C3rtDQ8'?pauliCover():
       key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='AGL18'?affineEight():key==='C7rtC6'?affineSeven():key==='Q8rtC27'?quaternionExtension(27):key==='Q8rtC9'?quaternionExtension(9):key==='V4rtC27'?kleinExtension(27):key==='V4rtC9'?kleinExtension(9):
       ['2O','GL23','2I'].includes(key)?matrixCover(key):key==='SL23'?binary():split(key);
     if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');

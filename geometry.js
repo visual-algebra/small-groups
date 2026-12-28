@@ -467,6 +467,15 @@ function groupGeometry(A,polar){
       const codes=[10,25,15,20,43,32,33,42,14,30,13,40,23,41,24,31,12,45,11,35,34,21,44,22];
       return {pts:codes.map(c=>polar(c%10,6,79*Math.floor(c/10)))};
     }
+    if(geometry==='pauliCover'){
+      let x=0;
+      for(let i=0;i<24;i++){
+        pts[x]=polar(i,24,420);
+        pts[mul(x,gens[2])]=polar(i,24,305);
+        x=mul(x,gens[i%2?0:1]);
+      }
+      return {pts};
+    }
     if(geometry==='pauli'){
       // Alternate X and Y on the rim, then follow Z radially inward.
       let v=0;
@@ -505,6 +514,22 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(geometry==='pauliCover'){
+      // Three cyclic groups of order twelve share their even powers.
+      paths.slice(0,3).forEach((p,k)=>{
+        if(p[2]!==paths[0][2])p.splice(1,11,...p.slice(1).reverse());
+        p.forEach((x,i)=>pts[x]=i===11?[235+k*110,475]:[i%2?(k-1)*100:0,95*i]);
+      });
+      paths.slice(3,6).forEach((p,k)=>{
+        pts[p[1]]=[-220-95*k,285];
+        pts[p[3]]=[-505-95*k,285];
+      });
+      paths.slice(6).forEach((p,k)=>{
+        const t=Math.PI*(k+.5)/18;
+        pts[p[1]]=[540*Math.cos(t),-540*Math.sin(t)];
+      });
+      return {paths,pts};
+    }
     if(geometry==='wreath'){
       pts[0]=[270,196];
       const singles=paths.filter(p=>p.length===2);

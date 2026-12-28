@@ -25,7 +25,7 @@ const A=require('../algebra.js');
       await click('menu-convention');await click('convention-left');
       assert.equal(await p.locator('.starter[data-example=D6]').getAttribute('href'),'#D6/rtl');
       await click('groups');
-      assert.equal(await count('#dialog .directory-row a[href$="/rtl"]'),134);
+      assert.equal(await count('#dialog .directory-row a[href$="/rtl"]'),135);
       await p.click('#dialog [data-sort=order]');
       await p.click('#dialog [data-do=missing-32]');
       assert.equal(await count('#dialog details'),32);
@@ -40,7 +40,7 @@ const A=require('../algebra.js');
       assert.equal(await count('#popup a[href$="/rtl"]'),6);
       await p.keyboard.press('Escape');
       await click('menu-convention');await click('convention-right');
-      assert.equal(await count('#group-list a'),134);
+      assert.equal(await count('#group-list a'),135);
       assert.equal(await count('.starters a:not([data-example])'),37);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),

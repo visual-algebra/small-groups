@@ -565,7 +565,7 @@ function diagramsFor(A) {
       const ring=p=>Math.hypot(p[0]-270,p[1]-196);
       const chord=distance(a,b);
       // The alternating involutions on the Pauli rim are undirected arcs.
-      const pauliRim=A.geometry==='pauli'&&!grid&&!single&&Math.abs(ring(a)-197)<.1&&
+      const pauliRim=A.geometry==='pauliCover'&&Math.abs(ring(a)-420)<.1&&Math.abs(ring(b)-420)<.1&&chord<150||A.geometry==='pauli'&&!grid&&!single&&Math.abs(ring(a)-197)<.1&&
         Math.abs(ring(b)-197)<.1&&chord<ring(a);
       const outside=rim&&ring(a)>rim-2&&ring(b)>rim-2;
       if(s.layout==='decagons'&&Math.abs(a[0]-b[0])>870)bend=(b[1]-a[1])*(b[0]-a[0])<0?44:-44;
@@ -703,7 +703,7 @@ function diagramsFor(A) {
         const delta=tip[0]-270;
         return path(`M${pole} Q${270+delta*.66} ${(pole[1]+196)/2} ${tip}`,color);
       }
-      if(A.key==='Q8rtC9'||A.key==='V4rtC9'||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.geometry==='metacyclic'&&size>=40)return path('M'+pts[v]+' L'+pts[u],color);
+      if(A.key==='Q8rtC9'||A.key==='V4rtC9'||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.geometry==='pauliCover'||A.geometry==='metacyclic'&&size>=40)return path('M'+pts[v]+' L'+pts[u],color);
       return edge(pts[v],pts[u],color,geometry.bend(pts,v,u,disc(s)));
     }).join('')).join('');
     if(mini){
@@ -891,6 +891,12 @@ function diagramsFor(A) {
     const vertical=overview&&s.portrait;
     const custom=(geo||A.key==='D3'||A.key==='D5'||A.key==='Dic6'||A.key==='D6')?geometry.lattice(diagram,overview,groups,s.latticeLayout,s.zoom):null;
     const hexagon=custom?.hexagon&&!s.chart;
+    if(custom&&s.expandedLattice&&A.key==='C3rtDQ8'&&!diagram&&groups===A.subgroups){
+      // Spread the ten ranks without stretching labels or subgroup nodes.
+      const extra=40;
+      custom.ys=custom.ys.map((y,i)=>y+i*extra);
+      custom.height+=(custom.ys.length-1)*extra;
+    }
     const compact=custom?.compact||A.geometry==='truncated';
     // Keep the gallery's matched positions in product previews, even
     // when the chosen factors are not opposite under a half-turn.

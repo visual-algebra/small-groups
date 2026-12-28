@@ -4,7 +4,7 @@ global.Algebra=require('../algebra');
 const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
-const counts={Eplus:[110,68,17,1152],Eminus:[78,68,17,1920],W4:[34,12,14,32],WV:[106,26,14,384],
+const counts={C3rtDQ8:[80,23,15,288],Eplus:[110,68,17,1152],Eminus:[78,68,17,1920],W4:[34,12,14,32],WV:[106,26,14,384],
   C8rt5C4:[22,18,20,128],C16xC4:[29,29,64,256],C16rt5C4:[29,19,22,128],
   C16rt9C4:[29,25,40,256],C9xC9:[23,23,81,3888],C9rt4C9:[23,14,33,486],
   C3rtC16:[12,9,24,48],C3rtC32:[14,11,48,96],C5rtC8:[16,6,10,40],C5rtC16:[18,8,20,80],
