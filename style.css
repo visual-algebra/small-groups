@@ -1326,13 +1326,14 @@ body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group
 }
 @media(max-width:480px){
   .header:has(.showcase-nav){grid-template-rows:30px 30px auto}
-  .header .showcase-nav .convention,.header .showcase-nav [data-do=howto]{order:-1;flex:1 1 45%}
+  .header .showcase-nav .guide-tools{order:-1;flex:1 1 100%}
   .header .showcase-nav button{flex:auto}
 }
 .guide a{display:inline;font:inherit;text-decoration:underline;color:var(--green)}
 .header:has(.showcase-nav){flex-wrap:wrap}
 .header:has(.showcase-nav) #tools{max-width:100%}
 .header .showcase-nav{flex-wrap:wrap}
+.showcase-nav .guide-tools{display:flex;gap:inherit}
 @media(max-width:650px){
   .header:has(.showcase-nav){grid-template-rows:30px 30px auto}
   .header .showcase-nav{justify-content:center}

@@ -542,11 +542,12 @@
     return `<a class="vc-back" href="${comparisonLink('polyhedra',source.get('tab'))}">← Polyhedral Cayley graphs</a>`;
   }
   function galleryBar(){
-    $('tools').innerHTML='<div class="view-tools showcase-nav">'+conventionMenu()+
+    $('tools').innerHTML='<div class="view-tools showcase-nav">'+
       menu('catalog','Visual Catalog','Browse the Visual Catalog')+
       menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+
       menu('comparisons','Compare','Choose a comparison')+
-      btn('howto',icon('help',16)+'How to use','view-option')+'</div>';
+      '<span class="guide-tools">'+conventionMenu()+
+      btn('howto',icon('help',16)+'How to use','view-option')+'</span></div>';
   }
   function groupBar(){
     $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
@@ -2140,22 +2141,19 @@
   function home(){
     document.title='Small group explorer · Visual Algebra';
     const featured=[
+      ['polyhedra','Rotate polyhedral Cayley graphs and compare their generators.'],
+      ['compare24','How do the red triangles distinguish the two groups?'],
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
+      ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
+      ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
       ['order16','Which of these groups contain an element of order eight?'],
       ['order24','Which groups have a normal subgroup of order eight?'],
+      ['order27','Compare element orders in the five groups, including the Heisenberg group.'],
       ['order32','Compare the centers of the seven abelian groups and seven nonabelian examples.'],
-      ['lattices32','Which four subgroups cease to be normal in the semidirect product?'],
-      ['lattices64','Compare two actions on the same cyclic group with the direct product.'],
-      ['lattices81','Find the conjugate triples among the cyclic subgroups of order nine.'],
-      ['compare24','How do the red triangles distinguish the two groups?'],
-      ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
-      ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],
-      ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.'],
       ['order48','How can three different groups give S₄ when you collapse their centers?'],
       ['order120','Find A₅ as a subgroup, a quotient, or both in each of these three groups.'],
-      ['polyhedra','Rotate polyhedral Cayley graphs and compare their generators.'],
-      ['order27','Compare element orders in the five groups, including the Heisenberg group.']
+      ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.']
     ];
     const row=(key,title,desc,preview='')=>`<a class="starter" href="${linkTo(key)}" ${preview?'data-example="'+key+'"':''}>${preview}<span>${icon('arrow')}${title}<small>${desc}</small></span></a>`;
     const samples=starters.map(([key,title,desc])=>{
