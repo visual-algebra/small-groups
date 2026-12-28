@@ -1209,7 +1209,7 @@ function groupGeometry(A,polar){
     // The eight upper levels of 2O are the S₄ lattice lifted
     // through the center. Align the extra four C₃s below their C₆s.
     const oct=columns.S4;
-    columns['2O']=[...oct.slice(0,4),[-3.6,-2.2,-.8,-5,-8.6,-7.5,-6.4],
+    columns['2O']=[oct[1],...oct.slice(1,4),[-3.6,-2.2,-.8,-5,-8.6,-7.5,-6.4],
       oct[5],[...oct[6].slice(3),...oct[6].slice(0,3)],oct[5],[.25],[.25]];
     if(geometry==='octahedral'&&groups===A.subgroups&&rows.size===10){
       // Orders divisible by three on the left, powers of two on the right.
@@ -1458,7 +1458,7 @@ function groupGeometry(A,polar){
     const levels=cyclicLevels||(inversionTower?towerLevels:null)||
       (key==='V4rtC27'?[0,2.3,3,3.8,4.6,5.3,6.1,6.9,7.6,8.4,9.9]:
        key==='Q8rtC27'?[0,2.45,3.05,3.95,4.42,4.9,5.5,6.4,6.87,7.35,7.95,8.85,9.32,10.4,11.77]:
-       key==='AGL18'?[0,2,4,5,9,12]:
+       key==='AGL18'?[0,3.5,5.5,6.5,10.5,13.5]:
        key==='C7rtC9'?[0,1.7,2.5,3.9,4.7,6.9]:
        key==='C5rtC16'?[0,1.6,3.2,4,4.8,5.6,6.4,7.2,8.8,10.4]:
        key==='C5rtC8'?[0,1.6,3.2,4,4.8,5.6,7.2,8.8]:null)||

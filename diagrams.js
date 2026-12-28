@@ -901,9 +901,10 @@ function diagramsFor(A) {
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
     const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
-    const largerScales=A.geometry==='metacyclic'&&size>=40||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.key==='AGL18'||['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3'].includes(A.key);
+    const order32Pair=['C8xC4','C8rt5C4'].includes(A.key);
+    const largerScales=order32Pair||A.geometry==='metacyclic'&&size>=40||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.key==='AGL18'||['D11','D13','D12','S4','A4xC2','C3rtD4','Dic6xC2','D15','C6xV4','D3xV4','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3'].includes(A.key);
     const numberSize=A.key==='A5'&&!diagram?68:overview?96:wideOverview?Math.round(Math.min(spacing*.85,custom.width*.026)):
-      scales?Math.round(Math.min(largerScales?69:48,spacing*.8,Math.max(28,custom.width*.041))):0;
+      scales?Math.round(Math.min(largerScales?69:48,spacing*.8,order32Pair?69:Math.max(28,custom.width*.041))):0;
     const titleSize=wideOverview||custom?.roomyScales?numberSize:overview?72:size>=120?31:A.key==='A5'&&!diagram?54:Math.min(scales?Math.floor(custom.ys[0]/1.71):0,numberSize);
     const inset=Math.ceil(1.55*titleSize);
     // On narrow portrait screens the 35 order-four subgroups run down
@@ -943,7 +944,7 @@ function diagramsFor(A) {
     ].includes(A.key));
     const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','A5','AGL15',
       'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','D7','D14','C7rtC3','SL23'].includes(A.key));
-    const rowLimit=pairedProduct?48:largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
+    const rowLimit=order32Pair?53:A.key==='C5rtC8'?68:A.key==='C7rtC9'?65:pairedProduct?48:largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
       S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,V4rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:37,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;

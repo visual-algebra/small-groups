@@ -18,11 +18,15 @@ const {pathToFileURL}=require('node:url');
         assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p.url()+' at '+width);
       }
     };
+    await p.goto(url);
+    const homeOrder=await p.locator('.compare-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
+    await click('menu-comparisons');
+    assert.deepEqual(await p.locator('#popup .compare-shortcut').evaluateAll(items=>items.map(b=>b.dataset.do)),homeOrder);
     await p.goto(url+'#D4');
     assert.equal(await p.locator('h1').textContent(),'Small group explorer');
     await click('menu-group');
     assert.equal(await count('#popup [data-do^="group-"]'),130);
-    assert.equal(await count('#popup :last-child.comparison-list button'),32);
+    assert.equal(await count('#popup :last-child.comparison-list button'),33);
     await click('browse-order');
     await click('order-16');
     assert.equal(await count('[data-order="16"] .item'),14);
@@ -189,6 +193,7 @@ const {pathToFileURL}=require('node:url');
       await checkWidth();
     }
     for(const [id,all,normal,rings] of [
+      ['lattices27',[10,10],[10,7],[0,1]],
       ['lattices32',[22,22],[22,18],[0,2]],
       ['lattices64',[29,29,29],[29,19,25],[0,4,2]],
       ['lattices81',[23,23],[23,14],[0,3]]
@@ -198,17 +203,17 @@ const {pathToFileURL}=require('node:url');
       await click('comparenormal');
       assert.deepEqual(await rowCounts('.normal'),normal);
       await click('compareclasses');
-      if(id==='lattices32'){
+      if(id==='lattices27'||id==='lattices32'){
         const positions=()=>p.locator('#comparison article').evaluateAll(cards=>
           cards.map(card=>[...card.querySelectorAll('.subnode')].map(n=>n.getAttribute('transform'))));
         const mirror=await positions();
-        await click('comparehalfturn');
+        await click('comparelayout');
         const alternate=await positions();
         assert.equal(alternate.length,2);
         alternate.forEach((x,i)=>assert.notDeepEqual(x,mirror[i]));
         assert.deepEqual(await rowCounts('.normal'),normal);
         assert.deepEqual(await rowCounts('.class-ring'),rings);
-        await click('comparehalfturn');
+        await click('comparelayout');
         assert.deepEqual(await positions(),mirror);
       }
       assert.deepEqual(await rowCounts('.class-ring'),rings);

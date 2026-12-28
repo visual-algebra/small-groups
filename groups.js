@@ -875,7 +875,7 @@ const Catalogue=(()=>{
       reverseProducts(model,'ab',model.gens,[entry.size/m,m]);
     }
     const group=algebra.finiteGroup({...entry,...model,custom:true,n:entry.size/2});
-    const preferred=model.preferred||({D8:[[4,13]],SD8:[[10,4]],DQ8:[[8,10],[11,9],[12,14],[1,4],[8,11],[8,12],[11,12],[13,8],[13,11],[13,12],[11]]})[key]||[];
+    const preferred=model.preferred||({'2O':[[model.mul(1,1),2]],D8:[[4,13]],SD8:[[10,4]],DQ8:[[8,10],[11,9],[12,14],[1,4],[8,11],[8,12],[11,12],[13,8],[13,11],[13,12],[11]]})[key]||[];
     for(const gs of preferred)group.generated(gs).gens=gs;
     return group;
   }

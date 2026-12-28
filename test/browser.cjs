@@ -29,11 +29,11 @@ const A=require('../algebra.js');
       await p.keyboard.press('Escape');
       await click('menu-convention');await click('convention-right');
       assert.equal(await count('#group-list a'),130);
-      assert.equal(await count('.starters a:not([data-example])'),32);
+      assert.equal(await count('.starters a:not([data-example])'),33);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),
         ['D6','Q8','Dic6','A4','DQ8','C7rtC3','SL23','S4xC2','A5']);
-      for(const id of ['lattices32','lattices64','lattices81']){
+      for(const id of ['lattices27','lattices32','lattices64','lattices81']){
         assert.equal(await count('.compare-links > .starter[href="#'+id+'"]'),0);
         assert.equal(await count('.compare-links details [href="#'+id+'"]'),1);
       }

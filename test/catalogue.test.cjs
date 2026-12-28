@@ -591,7 +591,7 @@ test('focusing the full cube diagram retains readable labels for every selected 
 });
 
 test('the revised lattices leave labels clear of unrelated covers',()=>{
-  for(const key of ['Dic6xC2','S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14',
+  for(const key of ['AGL18','2O','C5rtC8','C7rtC9','C8xC4','C8rt5C4','Dic6xC2','S4','A4','AGL15','C4xC2','C6xC2','C8xC2','C10xC2','C14xC2','SA8','Dic6','Dic10','Dic12','Dic14',
     'C12','C24','C30','C6xC3','C12xC2','C4rtC4','C4xV4','D4xC2','Q8xC2','C3rtC8','Q8xC3','SL23',
     'D7','D8','SD8','C7rtC3','D10','D11','D13','D14','D9','DQ8','D3xC3','D3xC4','D4xC3','D5xC3','D3xC5',
     'C9xC3','C9rtC3','SA16','C16xC2','D16','SD16']){
