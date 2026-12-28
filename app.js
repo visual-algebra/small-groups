@@ -2171,6 +2171,41 @@
       <button data-sort="family" class="view-option">By family</button><button data-sort="order" class="view-option">By order</button></div></div>
       ${coverageNote()}<div ${home?'id="group-list"':''} class="group-rows"></div>`;
   }
+  // Short descriptions keyed by GAP ID. GroupNames conventions adapted to Visual Algebra.
+  const missingNames={
+    32:{5:'V_4⋊C_8',6:'C_2^3⋊C_4',9:'D_4⋊C_4',10:'Q_8⋊C_4',11:'C_4≀C_2',12:'C_4⋊C_8',22:'C_2×(V_4⋊C_4)',23:'C_2×(C_4⋊C_4)',25:'C_4×D_4',26:'C_4×Q_8',27:'V_4≀C_2',28:'C_4⋊D_4',29:'V_4⋊Q_8',35:'C_4⋊Q_8',37:'C_2×SA_8',38:'C_8∘D_4',39:'C_2×D_8',40:'C_2×SD_8',41:'C_2×Q_16',43:'C_8⋊V_4',46:'V_4×D_4',47:'V_4×Q_8',48:'C_2×DQ_8'},
+    33:{1:'C_33'},
+    34:{1:'D_17',2:'C_34'},
+    35:{1:'C_35'},
+    36:{1:'Dic_18',2:'C_36',4:'D_18',5:'C_2×C_18',6:'C_3×Dic_6',7:'C_3⋊Dic_6',8:'C_3×C_12',9:'C_3^2⋊C_4',10:'S_3^2',11:'C_3×A_4',12:'S_3×C_6',13:'C_2×(C_3⋊S_3)',14:'C_6^2'},
+    37:{1:'C_37'},
+    38:{1:'D_19',2:'C_38'},
+    39:{1:'C_13⋊C_3',2:'C_39'},
+    40:{2:'C_40',4:'Dic_20',5:'C_4×D_5',6:'D_20',7:'C_2×Dic_10',8:'C_5⋊D_4',9:'C_2×C_20',10:'C_5×D_4',11:'C_5×Q_8',12:'C_2×AGL_1(ℤ_5)',13:'V_4×D_5',14:'V_4×C_10'},
+    41:{1:'C_41'},
+    42:{2:'C_2×(C_7⋊C_3)',3:'S_3×C_7',4:'C_3×D_7',5:'D_21',6:'C_42'},
+    43:{1:'C_43'},
+    44:{1:'Dic_22',2:'C_44',3:'D_22',4:'C_2×C_22'},
+    45:{1:'C_45',2:'C_3×C_15'},
+    46:{1:'D_23',2:'C_46'},
+    47:{1:'C_47'},
+    48:{2:'C_48',3:'C_4^2⋊C_3',4:'S_3×C_8',5:'C_8⋊S_3',6:'C_24⋊C_2',7:'D_24',8:'Dic_24',9:'C_2×(C_3⋊C_8)',11:'C_4×Dic_6',12:'Dic_6⋊C_4',13:'C_4⋊Dic_6',14:'D_6⋊C_4',18:'C_3⋊Q_16',20:'C_4×C_12',21:'C_3×(V_4⋊C_4)',22:'C_3×(C_4⋊C_4)',23:'C_2×C_24',24:'C_3×SA_8',25:'C_3×D_8',26:'C_3×SD_8',27:'C_3×Q_16',30:'A_4⋊C_4',31:'C_4×A_4',32:'C_2×SL_2(ℤ_3)',34:'C_2×Dic_12',35:'S_3×C_2×C_4',36:'C_2×D_12',37:'C_4∘D_12',38:'S_3×D_4',40:'S_3×Q_8',42:'V_4×Dic_6',43:'C_2×(C_3⋊D_4)',44:'V_4×C_12',45:'C_6×D_4',46:'C_6×Q_8',47:'C_3×DQ_8',49:'V_4×A_4',50:'V_4⋊A_4',51:'S_3×C_2^3',52:'C_2^3×C_6'},
+    49:{1:'C_49',2:'C_7^2'},
+    50:{1:'D_25',2:'C_50',3:'C_5×D_5',4:'C_5⋊D_5',5:'C_5×C_10'},
+    51:{1:'C_51'},
+    52:{1:'Dic_26',2:'C_52',3:'C_13⋊C_4',4:'D_26',5:'C_2×C_26'},
+    53:{1:'C_53'},
+    54:{1:'D_27',2:'C_54',3:'C_3×D_9',4:'S_3×C_9',5:'C_3^2⋊C_6',6:'C_9⋊C_6',7:'C_9⋊S_3',8:'Heis(ℤ_3)⋊C_2',9:'C_3×C_18',10:'C_2×Heis(ℤ_3)',11:'C_2×(C_9⋊C_3)',12:'S_3×C_3^2',13:'C_3×(C_3⋊S_3)',14:'C_3^3⋊C_2',15:'C_3^2×C_6'},
+    55:{1:'C_11⋊C_5',2:'C_55'},
+    56:{1:'C_7⋊C_8',2:'C_56',3:'Dic_28',4:'C_4×D_7',5:'D_28',6:'C_2×Dic_14',7:'C_7⋊D_4',8:'C_2×C_28',9:'C_7×D_4',10:'C_7×Q_8',12:'V_4×D_7',13:'V_4×C_14'},
+    57:{1:'C_19⋊C_3',2:'C_57'},
+    58:{1:'D_29',2:'C_58'},
+    59:{1:'C_59'},
+    60:{1:'C_5×Dic_6',2:'C_3×Dic_10',3:'Dic_30',4:'C_60',6:'C_3×AGL_1(ℤ_5)',7:'C_3⋊AGL_1(ℤ_5)',8:'S_3×D_5',9:'C_5×A_4',10:'C_6×D_5',11:'S_3×C_10',12:'D_30',13:'C_2×C_30'},
+    61:{1:'C_61'},
+    62:{1:'D_31',2:'C_62'},
+    63:{2:'C_63',3:'C_3×(C_7⋊C_3)',4:'C_3×C_21'}
+  };
   function coverage(selected){
     const base='https://www.lmfdb.org/Groups/Abstract/';
     const external=(path,title)=>`<a href="${base}${path}" target="_blank" rel="noopener noreferrer">${title} ${icon('external',13)}</a>`;
@@ -2181,11 +2216,11 @@
       if(n===64)return `<p class="order64"><strong>Order 64</strong> · ${seen.size} of ${total} included, ${count} missing. ${all}</p>`;
       const ids=Array.from({length:total},(_,j)=>j+1).filter(j=>!seen.has(j));
       return `<details data-size="${n}" ${n===selected?'open':''}><summary>Order ${n}<span>${seen.size} of ${total} included</span><strong>${count} missing</strong></summary>
-        <div class="missing-ids">${ids.map(j=>external(n+'.'+j,n+'.'+j)).join('')}</div>${all}</details>`;
+        <div class="missing-ids">${ids.map(j=>external(n+'.'+j,n+'.'+j+(missingNames[n]?.[j]?' '+m(missingNames[n][j]):''))).join('')}</div>${all}</details>`;
     });
     return `<div class="coverage"><p>The explorer includes every group of order at most 31 up to isomorphism. Above 31, the examples are a selection.</p>
-      <p>Expand an order to see missing groups. Each link opens LMFDB. For example, 32.2 means SmallGroup(32, 2).</p>
-      ${rows.join('')}<p>Counts from <a href="https://oeis.org/A000001" target="_blank" rel="noopener noreferrer">OEIS A000001</a>.</p>
+      <p>Expand an order to see missing groups. Each link opens LMFDB. For example, 32.2 means SmallGroup(32, 2). Names describe the group when a short description is available. The ID distinguishes different actions.</p>
+      ${rows.join('')}<p>Counts from <a href="https://oeis.org/A000001" target="_blank" rel="noopener noreferrer">OEIS A000001</a>. Names adapted from <a href="https://people.maths.bris.ac.uk/~matyd/GroupNames/index120.html" target="_blank" rel="noopener noreferrer">GroupNames</a>.</p>
       ${btn('groups','Choose a group','view-option')}</div>`;
   }
   function groupDirectory(host=directory){

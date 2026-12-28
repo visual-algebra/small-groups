@@ -1374,3 +1374,6 @@ dialog:has(.coverage){width:min(650px,94vw)}
   .coverage summary span{margin-left:3%}
   .coverage .order64 a{display:flex}
 }
+.missing-ids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr))}
+.missing-ids a{justify-content:space-between;min-height:40px;gap:5px}
+.missing-ids .math{font-size:17px;color:var(--ink)}
