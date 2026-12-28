@@ -1309,3 +1309,22 @@ body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group
 #comparison .family-lattices[data-comparison=tetrahedral] .cover.strong{stroke:var(--green);stroke-width:2.8}
 #comparison [data-comparison=tetrahedral] .outside-lift{pointer-events:none;opacity:.14}
 #comparison [data-comparison=tetrahedral] .cover.dim{opacity:.13}
+
+/* Six small lattices in two rows, then pair the two groups of order 24.
+   Flex wrapping alone can put the first order-24 card beside D7. */
+@media(min-width:901px){
+  #comparison .family-lattices[data-comparison=polyhedra]{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+  #comparison [data-comparison=polyhedra].family-lattices article{grid-column:span 2;min-width:0}
+  #comparison [data-comparison=polyhedra].family-lattices article.roomy{grid-column:span 3}
+  #comparison [data-comparison=polyhedra].family-lattices article.expansive{grid-column:1/-1}
+}
+#comparison [data-comparison=polyhedra].family-lattices :is([data-example=S4],[data-example=A4xC2]) .figure{max-height:560px}
+@media(max-width:1100px){
+  .header .showcase-nav{flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:480px){
+  .header:has(.showcase-nav){grid-template-rows:30px 30px auto}
+  .header .showcase-nav .convention{flex-basis:100%}
+}

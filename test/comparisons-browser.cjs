@@ -52,7 +52,7 @@ const {pathToFileURL}=require('node:url');
     await click('trace-9');
     assert.deepEqual(await rowCounts('.source'),[1,4,13,4,4]);
     await checkWidth();
-    await click('menu-comparisons');await click('quaternions');
+    await click('menu-families');await click('quaternions');
     const orders=[6,8,12,24,8,12,16,20,24,28,32,24,48,120];
     assert.deepEqual(await rowCounts('.vertex'),orders);
     await click('minusone');assert.deepEqual(await rowCounts('.source'),Array(14).fill(1));
@@ -94,7 +94,7 @@ const {pathToFileURL}=require('node:url');
     assert.deepEqual(await rowCounts('.subnode'),[35,55,98]);
     assert.equal(await intro.textContent(),explanation);
     await checkWidth();
-    await click('menu-comparisons');await click('nonsolvable');
+    await click('menu-families');await click('nonsolvable');
     assert.deepEqual(await rowCounts('.vertex'),[60,120,120,120]);
     await click('compareview-lattice');
     assert.deepEqual(await rowCounts('.normal'),[2,3,4,3]);
@@ -116,6 +116,15 @@ const {pathToFileURL}=require('node:url');
     assert.ok(await cube.evaluate(card=>card.clientWidth>=card.parentElement.clientWidth-3&&
       card.querySelector('.example-graph').clientHeight>card.previousElementSibling.querySelector('.example-graph').clientHeight));
     await checkWidth();
+    for(const width of [1080,1360,1600]){
+      await p.setViewportSize({width,height:840});
+      const cards=await p.locator('.family-lattices article').evaluateAll(items=>items.map(c=>[c.offsetTop,c.clientWidth/c.parentElement.clientWidth]));
+      assert.equal(cards[3][0],cards[4][0]);
+      assert.equal(cards[4][0],cards[5][0]);
+      assert.equal(cards[6][0],cards[7][0]);
+      assert.ok(cards[6][1]>.47&&cards[7][1]>.47);
+    }
+    await p.setViewportSize({width:1360,height:840});
     const a5Nodes=p.locator('#comparison [data-example=A5] .subnode');
     const defaults=await a5Nodes.allTextContents();
     await p.selectOption('#poly-labels','gens');
@@ -145,7 +154,7 @@ const {pathToFileURL}=require('node:url');
       ['order8',40,[1,3,7,5,1]],['order12',60,[1,3,7,1,3]],['order18',90,[1,1,9,3,9]],
       ['order20',100,[1,3,11,1,5]],['dicyclic',140,[1,1,1,1,1,1,1]],['abelian32',224,[1,3,3,7,7,15,31]]
     ]){
-      await click('menu-comparisons');await click(id);
+      await click(id==='dicyclic'?'menu-families':'menu-comparisons');await click(id);
       assert.equal(await count('#comparison .vertex'),total);
       await click('trace-2');
       const highlighted=()=>p.locator('.four-graphs article').evaluateAll(els=>els.map(el=>el.querySelectorAll('.source').length));

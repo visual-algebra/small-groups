@@ -247,7 +247,18 @@
     if(comparisonId==='compare20'&&compareView!=='graph')return examples.map(action=>action.example);
     return quotientGroups||examples;
   }
-  const compareList=()=>'<div class="comparison-list">'+Object.entries(comparisons).map(([id,c])=>
+  const starters=[
+      ['D6','Symmetries of a hexagon','This group splits as a semidirect product in three ways and as a direct product in one way.'],
+      ['Q8','The quaternion group','Every subgroup is normal. Q₈ cannot be written as a nontrivial semidirect product.'],
+      ['Dic6','The dicyclic group of order 12','Start with the quaternion generators i and j. Keep j and replace i, a fourth root of unity, with the sixth root r = cos(π/3) + i sin(π/3). Together r and j generate Dic₆.'],
+      ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron, and icosahedron.'],
+      ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. In quantum physics, this group is also known as the Pauli group.'],
+      ['C7rtC3','A Frobenius group','With 21 elements, this is the smallest nonabelian group of odd order.'],
+      ['SL23','Binary tetrahedral group','Along with S₄, it is one of the two smallest solvable groups of derived length three. Its elements can be represented by 24 unit quaternions.'],
+      ['S4xC2','The symmetries of the cube','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?'],
+      ['A5','Rotations of the icosahedron','The smallest nonabelian simple group. Its 60 elements are also the rotations of a dodecahedron. Find the triangles and decagons in its standard Cayley graph.']
+    ];
+  const compareList=(list=comparisons)=>'<div class="comparison-list">'+Object.entries(list).map(([id,c])=>
     btn(id,icon('columns',16)+mTitle(c.title),'compare-shortcut',`aria-pressed="${id===comparisonId}"`)).join('')+'</div>';
   const mTitle=title=>title.replace('C₂ⁿ','C<sub>2<sup>n</sup></sub>').replace(/\{([^}]+)\}/g,(_,formula)=>m(formula));
   function drawExtensions(){
@@ -503,7 +514,8 @@
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
-      $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+menu('comparisons','Compare','Choose a comparison')+'</div>';
+      $('tools').innerHTML='<div class="view-tools showcase-nav">'+conventionMenu()+
+        menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+menu('comparisons','Compare','Choose a comparison')+'</div>';
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
       drawComparison();
     }else{
@@ -1104,7 +1116,10 @@
       ['convention-left','Right-to-left',leftAction(),
         'Left Cayley graph '+m('x ↦ gx')+'<br>Left action on cosets '+m('xH ↦ gxH')+'<br>'+m('(123)(23) = (12)')+' · Apply '+m('(23)')+' first.']
     ]);
-    if(key==='comparisons')return compareList();
+    if(key==='examples')return '<div class="comparison-list">'+starters.map(([id,title])=>
+      btn('example-'+id,m(groupFor(id).type)+' · '+title,'compare-shortcut')).join('')+'</div>';
+    if(key==='families')return compareList(families);
+    if(key==='comparisons')return compareList(Object.fromEntries(Object.entries(comparisons).filter(([id])=>!families[id])));
     if(key==='group'){
       const cards=list=>options(list.map(e=>
         ['group-'+(e.action||e.key),m(displayType(e))+' · '+(e.key==='D8'?'Octagon':e.key==='SL23'?'Binary tetrahedral':e.key==='AGL15'?'Affine group':e.title),A.key===e.key,browseOrder?'':'Order '+e.size]));
@@ -1498,6 +1513,11 @@
         $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
       }
       if(keyboard)findAction('menu-convention').focus({preventScroll:true});
+      return;
+    }
+    if(action==='example'){
+      trackSelection(v);
+      location.hash=linkTo(v);
       return;
     }
     if(action==='back')return compare(null);
@@ -2078,17 +2098,6 @@
   function home(){
     document.title='Small group explorer · Visual Algebra';
     $('tools').replaceChildren();
-    const starters=[
-      ['D6','Symmetries of a hexagon','This group splits as a semidirect product in three ways and as a direct product in one way.'],
-      ['Q8','The quaternion group','Every subgroup is normal. Q₈ cannot be written as a nontrivial semidirect product.'],
-      ['Dic6','The dicyclic group of order 12','Start with the quaternion generators i and j. Keep j and replace i, a fourth root of unity, with the sixth root r = cos(π/3) + i sin(π/3). Together r and j generate Dic₆.'],
-      ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron, and icosahedron.'],
-      ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. In quantum physics, this group is also known as the Pauli group.'],
-      ['C7rtC3','A Frobenius group','With 21 elements, this is the smallest nonabelian group of odd order.'],
-      ['SL23','Binary tetrahedral group','Along with S₄, it is one of the two smallest solvable groups of derived length three. Its elements can be represented by 24 unit quaternions.'],
-      ['S4xC2','The symmetries of the cube','Open Layout and rotate the 3D truncated cuboctahedron. Which mirrors trace a hexagon?'],
-      ['A5','Rotations of the icosahedron','The smallest nonabelian simple group. Its 60 elements are also the rotations of a dodecahedron. Find the triangles and decagons in its standard Cayley graph.']
-    ];
     const featured=[
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
