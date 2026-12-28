@@ -802,6 +802,10 @@ function diagramsFor(A) {
     const ranks=rows.map((m,i)=>{
       const row=groups.filter(k=>k.members.length===m);
       row.forEach((k,j)=>xs[k.id]=chapter5?chapter5[i][j]:column(k));
+      // Compact comparison charts use a single capsule for each class.
+      if(A.key==='C16rt5C4'&&m===8){
+        [xs.h12,xs.h15]=[xs.h15,xs.h12];
+      }
       return row.sort((a,b)=>xs[a.id]-xs[b.id]);
     });
     const min=Math.min(...Object.values(xs)),max=Math.max(...Object.values(xs));
@@ -1095,6 +1099,18 @@ function diagramsFor(A) {
         const ry=s.mini?45:Math.max(...k.conjugates.map(id=>heights[id]))+5;
         const left=chart||fitRow?Math.min(...k.conjugates.map(id=>pts[id][0]-radii[id]-1)):Math.min(...xs)-pad;
         const right=chart||fitRow?Math.max(...k.conjugates.map(id=>pts[id][0]+radii[id]+1)):Math.max(...xs)+pad;
+        // The central diamond of the 64-element product has two
+        // conjugate cyclic groups flanking a normal group. Connect their
+        // outlines above the middle label, without enclosing that label.
+        if(A.key==='C16rt5C4'&&!chart&&k.rep==='h12'){
+          const [l,r]=xs.slice().sort((a,b)=>a-b),y=pts[k.id][1];
+          const bridge=y-Math.max(ry,heights.h15)-25;
+          const outlines=k.conjugates.map(id=>
+            `<ellipse cx="${pts[id][0]}" cy="${y}" rx="${radii[id]+4}" ry="${ry}"/>`).join('');
+          rings.push(`<g data-members="${k.conjugates.join(' ')}" class="class-ring ${active(k)?'':'dim'}">
+            ${outlines}<path d="M${l} ${y-ry} Q${l} ${bridge} ${l+25} ${bridge} H${r-25} Q${r} ${bridge} ${r} ${y-ry}"/></g>`);
+          continue;
+        }
         rings.push(`<rect data-members="${k.conjugates.join(' ')}" class="class-ring ${active(k)?'':'dim'}"
           x="${left}" y="${pts[k.id][1]-ry}" width="${right-left}" height="${2*ry}" rx="${s.mini?14:ry}"/>`);
       }

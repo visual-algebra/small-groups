@@ -116,6 +116,12 @@
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
     order32:{title:'Fourteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
       intro:'These fourteen examples include all seven abelian groups of order 32 and seven nonabelian groups. Which three nonabelian groups have no element of order 16?'},
+    lattices32:{title:'Matching lattices of order-32 groups',matched:true,keys:['C8xC4','C8rt5C4'],
+      intro:'Both groups have 22 subgroups. In the second group, {bab⁻¹ = a^5}. Which four cyclic subgroups cease to be normal?'},
+    lattices64:{title:'Matching lattices of order-64 groups',matched:true,keys:['C16xC4','C16rt5C4','C16rt9C4'],
+      intro:'Each lattice has 29 subgroups. The subscript {k} specifies {bab⁻¹ = a^k}. Compare the conjugacy classes of the order-four subgroups for {k = 5} and {k = 9}.'},
+    lattices81:{title:'Matching lattices of order-81 groups',matched:true,keys:['C9xC9','C9rt4C9'],
+      intro:'The two groups share a lattice of 23 subgroups. In the second group, {bab⁻¹ = a^4}. Which cyclic subgroups of order nine occur in conjugate triples?'},
     abelian32:{title:'All seven abelian groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32&&['Cyclic','Abelian'].includes(e.family)).map(e=>e.key),
       intro:'Each way of writing 5 as a sum of positive integers, ignoring order, gives one abelian group of order 32. For example, 5 = 3 + 2 gives C₈ × C₄. The largest summand determines the largest element order.'},
     ...families,
@@ -229,7 +235,7 @@
     drawComparison();
     $('poly-labels').focus({preventScroll:true});
   });
-  let examples,comparisonId,startVertex,multiplier,alternateView,compareView,compareTypes,compareCenter,compareNormal,compareClasses;
+  let examples,comparisonId,startVertex,multiplier,alternateView,compareView,compareTypes,compareCenter,compareNormal,compareClasses,compareHalfTurn;
   let latticeObserver,quotientGroups,showLift;
   const doubleCoverKernel=a=>a.subgroups.find(h=>h.members.length===2);
   // Use the computed quotient type to select its own gallery drawing.
@@ -314,15 +320,15 @@
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
     const poly=comparisonId==='polyhedra',flat=poly&&compareView==='graph';
     const family=Object.hasOwn(families,comparisonId);
-    const nativeLattice=lattice&&(family||poly);
+    const nativeLattice=lattice&&(family||poly||config.matched);
     const diagramsTab=['diagram','Subgroup diagrams'];
     const views=poly?[['solids','Rotate solids'],...comparisonViews,diagramsTab]:
-      family?[...comparisonViews,diagramsTab]:comparisonId==='order120'?[diagramsTab,...comparisonViews]:comparisonViews;
+      config.matched?[comparisonViews[2],diagramsTab,...comparisonViews.slice(0,2)]:family?[...comparisonViews,diagramsTab]:comparisonId==='order120'?[diagramsTab,...comparisonViews]:comparisonViews;
     const showOrder=family&&comparisonId!=='dicyclic'||comparisonId==='order120';
     const quaternion=comparisonId==='quaternions';
     const paired=comparisonId==='tetrahedral'&&lattice;
     const lift=paired&&showLift;
-    const help=lift?'Only subgroups containing ⟨−1⟩ stay bright on the right. Select order 3 on the left to find the corresponding order 6 subgroups on the right.':flat?'Compare the two truncated cubes. Which triangles reverse direction? Select a vertex to highlight the same element order across all drawings.':
+    const help=config.matched&&!diagram&&lattice?'Turn on Normal subgroups to mark them in green. Turn on Subgroup conjugacy classes to group conjugates with dashed outlines. Select a subgroup to compare its order across the lattices.':lift?'Only subgroups containing ⟨−1⟩ stay bright on the right. Select order 3 on the left to find the corresponding order 6 subgroups on the right.':flat?'Compare the two truncated cubes. Which triangles reverse direction? Select a vertex to highlight the same element order across all drawings.':
       poly&&compareView!=='solids'?'Each group appears once here. The same group can have several polyhedral Cayley graphs.':quaternion?(quotientGroups?'The cards now show the rotation groups. Each quotient has half as many elements. Compare 2T, 2O and 2I with A₄, S₄ and A₅.':'Highlight −1 to find the unique element of order two. In the cycle graphs, every maximal cycle contains it.'):
       comparisonId==='order48'?(lattice?'Select order 24 to compare subgroups of index two.':'Select order 2 to count the elements of order two. Then clear the selection and highlight the centers.'):lattice?'Select a subgroup to compare how many subgroups of that order each group has.':
       byOrder?'Choose a vertex or an order below to highlight every element of that order.':
@@ -352,7 +358,7 @@
         ${!quotientGroups?btn('minusone',lattice?'Highlight ⟨−1⟩':'Highlight −1','view-option',`aria-pressed="${startVertex===2}"`):''}
         ${toggle('rotationquotient','Quotient by {±1}',!!quotientGroups)}</div>`:''}
       ${paired?toggle('showlift','Highlight ⟨−1⟩ and its interval',lift):''}
-      <div class="view-picker">${lattice?typeControl+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
+      <div class="view-picker">${lattice?(comparisonId==='lattices32'?toggle('comparehalfturn','Alternate layout (180°)',compareHalfTurn):'')+typeControl+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
         compareView==='solids'?'':byOrder?toggle('comparecenter','Highlight centers',compareCenter):rings?'':toggle('abstract',grid?'Relabel the vertices':'Permutations',alternateView)}</div>
       </div>${compareView==='solids'?'<section class="solids"></section>':`<div class="four-graphs ${nativeLattice?'lattice-cards family-lattices':lattice?'lattice-cards':''} ${groups.length>5?'many-cards':''}" data-comparison="${comparisonId}" style="--cards:${groups.length};--chart-height:${chartHeight}px">${groups.map((a,i)=>{
         const solid=flat?Polyhedra.entries[i]:null;
@@ -365,6 +371,7 @@
         if(solid)Object.assign(state,{gens:solid.gens,layout:solid.layout,atTip:false});
         if(lattice){
           if(!nativeLattice&&a.key==='A4')state.notation='words';
+          if(compareHalfTurn)state.latticeLayout='halfturn';
           state.subClasses=!diagram&&compareClasses;
           if(lift&&a.key==='A4')state.matchDoubleCover=true;
           if(kernel)Object.assign(state,{mode:'quotient',lift:true});
@@ -510,9 +517,9 @@
       const config=comparisons[id];
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView=id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
+      compareView=config.matched?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
-      compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
+      compareHalfTurn=false;compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
       galleryBar();
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
@@ -1570,8 +1577,9 @@
       else startVertex=action==='trace'?+v:null;
       return trace();
     }
-    if(['compareview','comparetypes','comparecenter','comparenormal','compareclasses'].includes(action)){
-      if(action==='comparecenter')compareCenter=!compareCenter;
+    if(['comparehalfturn','compareview','comparetypes','comparecenter','comparenormal','compareclasses'].includes(action)){
+      if(action==='comparehalfturn')compareHalfTurn=!compareHalfTurn;
+      else if(action==='comparecenter')compareCenter=!compareCenter;
       else if(action==='compareclasses')compareClasses=!compareClasses;
       else if(action==='comparenormal')compareNormal=!compareNormal;
       else if(action==='comparetypes')compareTypes=!compareTypes;
@@ -1621,6 +1629,7 @@
           if(+b===2||+b===4)s.notation=A.notationFor('ab');
         }
         if(comparisonId==='compare24')s.notation=alternateView?'perm':'words';
+        if(compareHalfTurn)s.latticeLayout='halfturn';
         if(compareView==='cycle')s.view='cycle';
         const full=document.querySelector('.full');
         if(full)expand(full.id);
@@ -2110,7 +2119,7 @@
   }
 
   const directory=$('directory');
-  const latticeLayoutName=id=>id==='columns'?'Aligned columns':'Staircase';
+  const latticeLayoutName=id=>({columns:'Aligned columns',staircase:'Staircase',mirror:'Mirror symmetry',halfturn:'Half-turn symmetry'})[id];
   const catalog=createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayoutName,linkTo,icon});
   let orderMode=false;
   function groupDirectory(){
@@ -2136,6 +2145,9 @@
       ['order16','Which of these groups contain an element of order eight?'],
       ['order24','Which groups have a normal subgroup of order eight?'],
       ['order32','Compare the centers of the seven abelian groups and seven nonabelian examples.'],
+      ['lattices32','Which four subgroups cease to be normal in the semidirect product?'],
+      ['lattices64','Compare two actions on the same cyclic group with the direct product.'],
+      ['lattices81','Find the conjugate triples among the cyclic subgroups of order nine.'],
       ['compare24','How do the red triangles distinguish the two groups?'],
       ['compare20','Four actions give just three groups up to isomorphism. Which two give the same group?'],
       ['compare16','Includes a dihedral, a semidihedral, an abelian, and a semiabelian group.'],

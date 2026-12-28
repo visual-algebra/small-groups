@@ -59,7 +59,11 @@ const {pathToFileURL}=require('node:url');
     await page.waitForSelector('#D6 .subnode');
     await click('[name=alt]');
     await ready();
-    assert.equal(await count('.vc-grid .vc-card'),137);
+    assert.equal(await count('.vc-grid .vc-card'),139);
+    for(const group of ['C8xC4','C8rt5C4']){
+      const labels=await page.locator('[data-key="'+group+'"] .vc-layout').allTextContents();
+      assert.deepEqual(labels.sort(),['Half-turn symmetry','Mirror symmetry']);
+    }
     for(const group of ['C4xC2','C8xC2','SA8','C16xC2','SA16','C9xC3','C9rtC3']){
       const labels=await page.locator('[data-key="'+group+'"] .vc-layout').allTextContents();
       assert.deepEqual(labels.sort(),['Aligned columns','Staircase']);
@@ -91,7 +95,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('#D6 .subnode'),10);
     await click('[name=alt]');
     await ready();
-    assert.equal(await count('.vc-grid .vc-card'),137);
+    assert.equal(await count('.vc-grid .vc-card'),139);
     assert.equal(await count('[data-key="SA16"]'),2);
     await click('[name=alt]');
     await ready();

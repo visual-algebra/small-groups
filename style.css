@@ -1337,3 +1337,14 @@ body:is([data-group=C7rtC9],[data-group=C5rtC8],[data-group=C5rtC16],[data-group
   .header:has(.showcase-nav){grid-template-rows:30px 30px auto}
   .header .showcase-nav{justify-content:center}
 }
+
+/* Keep matched lattices alongside each other and on the same scale. */
+@media(min-width:900px){
+  #comparison .family-lattices[data-comparison^="lattices"]{
+    display:grid;grid-template-columns:repeat(var(--cards),minmax(0,1fr))
+  }
+  #comparison .family-lattices[data-comparison^="lattices"] article{min-width:0}
+}
+@media(max-width:899px){
+  #comparison .family-lattices[data-comparison^="lattices"] article{flex-basis:100%}
+}

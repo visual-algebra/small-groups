@@ -1280,7 +1280,7 @@ function groupGeometry(A,polar){
     // layout the powers of r run straight down the left instead.
     const choices=groupGeometry.latticeLayouts(key);
     const staircase=(choices.includes(layout)?layout:choices[0])==='staircase';
-    if(choices.length){
+    if(choices.includes("staircase")){
       const levels=[...rows.values()],last=levels.length-2,shift=(levels[1].length-1)/2;
       const ranks=levels.map((row,i)=>{
         if(!staircase)return row.map((_,j)=>j-(row.length-1)/2);
@@ -1402,18 +1402,41 @@ function groupGeometry(A,polar){
     // same subgroup may be named center, rot, or hN in different models.
     const pairedProduct=geometry==='cyclicPair'||key==='C8xC4';
     if(pairedProduct){
-      const ids=size===81?[[0],[1,2,3,4],[5,15,16,6,9,12,17,7,10,13,8,11,14],[18,19,20,21],[22]]:
-        [[0],[1,3,2],size===64?[4,7,5,6,8,10,9]:[4,7,5,6,8,9,10],...(size===64?
-          [[11,14,15,12,13,16,17],[18,23,24,19,21,20,22],[25,26,27],[28]]:
-          [[11,16,17,12,14,13,15],[18,19,20],[21]])];
+      // Each rank is listed from left to right, using the original
+      // breadth-first subgroup numbers even after grouping conjugates.
+      const halfTurn=size===32&&layout==='halfturn';
+      const ids={
+        32:halfTurn?[[0],[1,3,2],[4,7,5,6,8,9,10],[11,16,17,12,14,13,15],[18,19,20],[21]]:
+          [[0],[1,2,3],[4,7,9,8,10,5,6],[11,12,14,17,13,15,16],[19,18,20],[21]],
+        64:[[0],[1,3,2],[4,7,5,6,8,10,9],[11,14,12,15,13,17,16],
+            [18,23,24,20,22,19,21],[25,27,26],[28]],
+        81:[[0],[1,2,3,4],[5,15,16,6,9,12,17,7,10,13,8,11,14],[18,19,20,21],[22]]
+      }[size];
       const center=key==='C16rt5C4'?18:size===81?17:8;
       book[key]=ids.map(row=>row.map(i=>i===0?'G':i===ids.at(-1)[0]?'e':
         i===(size===81?5:4)?'rot':i===center&&A.center.id!=='G'?'center':'h'+i));
-      const aligned=[-5.5,-2,2,5.5];
-      columns[key]=size===81?[[0],aligned,[-6.5,-5.5,-4.5,-3,-2,-1,0,1,2,3,4.5,5.5,6.5],aligned,[0]]:
-        [[0],[-3,-.5,2.5],[-3.5,-2.5,-1,0,1,2.5,4],...(size===64?
-          [[-3,-.5,1,2,3,4,5.5],[-1.75,.5,2,3.5,4.5,5.6,6.6],[-.7,4,6.1],[2]]:
-          [[-3,-.5,1,2,3,4,5],[-1.5,2.5,4.5],[.8]])];
+      if(size===81){
+        // The four inner vertices of each central diamond are equally
+        // spaced, including the shared elementary abelian subgroup.
+        const lines=[-4.5,-1.5,1.5,4.5];
+        columns[key]=[[0],lines,spread(13,-6),lines,[0]];
+      }else if(halfTurn){
+        const top=[[0],[-3.5,-1.5,0],[-4,-3,-2,-1,0,1.5,3.5]];
+        columns[key]=[...top,...top.slice().reverse().map(row=>row.map(x=>-x).reverse())];
+      }else if(size===32){
+        // Reflect the two cyclic branches about the central chain.
+        columns[key]=[[0],[-3,0,3],[-3.5,-2.5,-1.5,0,1.5,2.5,3.5],
+          spread(7,-3),[-1.5,0,1.5],[0]];
+      }else{
+        // Half-turn duality. The two rows of seven are translates,
+        // with each pair of cyclic children centered on its parent.
+        const top=[[-1.5],[-4.5,-2.5,0],spread(7,-5)];
+        const middle=[-4.5,-2.5,-1.15,0,1.15,2.5,4.5];
+        // In the folded view the two cyclic neighbors merge. Leave
+        // their midpoint free of the intervening noncyclic subgroup.
+        if(diagram&&key==='C16rt5C4')middle.splice(2,3,.25,-.85,1.45);
+        columns[key]=[...top,middle,...top.slice().reverse().map(row=>row.map(x=>-x).reverse())];
+      }
     }
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
@@ -1575,6 +1598,7 @@ function groupGeometry(A,polar){
 }
 // The first layout is the default in the explorer and Visual Catalog.
 groupGeometry.latticeLayouts=key=>{
+  if(['C8xC4','C8rt5C4'].includes(key))return ['mirror','halfturn'];
   if(['C4xC2','C8xC2','SA8','C16xC2','SA16'].includes(key))return ['staircase','columns'];
   if(['C9xC3','C9rtC3'].includes(key))return ['columns','staircase'];
   return [];

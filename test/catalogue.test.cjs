@@ -566,7 +566,11 @@ test('subgroup diagrams collapse conjugates in lattice order with the same verti
           const expected={60:0,12:2,10:2.75,6:3.5,5:4,4:4.6,3:5.1,2:5.7,1:7};
           assert.ok(Math.abs(level(diagram,h.id)*7-expected[h.members.length])<1e-6);
         }else assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
-        if(!['S4xC2','D10','D14','A5','2I','S5','A5xC2'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
+        if(a.key==='C16rt5C4'&&['h12','h15'].includes(h.id)){
+          // The class and the normal subgroup have the same midpoint.
+          assert.ok(diagram.h15[0]<midpoint(h)&&midpoint(h)<diagram.h12[0]);
+          assert.ok(Math.abs((diagram.h15[0]+diagram.h12[0])/2-midpoint(h))<1e-6);
+        }else if(!['S4xC2','D10','D14','A5','2I','S5','A5xC2'].includes(a.key))assert.ok(Math.abs(x-midpoint(h))<1e-6,a.key+' '+h.id);
         for(const k of classes)if(h.members.length===k.members.length&&midpoint(k)<midpoint(h)){
           assert.ok(diagram[k.id][0]<x,a.key+' '+k.id+' before '+h.id);
         }
@@ -951,19 +955,36 @@ test('Chapter 6, SmallGroup(32,15): every lift of a generator of C₄ has order 
 
 test('cyclic products share lattice sites and covers for each order',()=>{
   for(const family of [['C8xC4','C8rt5C4'],['C16xC4','C16rt5C4','C16rt9C4'],['C9xC9','C9rt4C9']]){
-    let reference;
-    for(const key of family){
-      const g=C.create(key),[a,b]=g.gens;
-      const k=Number(key.match(/rt(\d+)C/)?.[1]||1);
-      assert.equal(g.conjugate(b,a),k);
-      const {xs,ys}=geometry(g).lattice(false);
-      const site=h=>[h.members.length,Math.round(xs[h.id])].join('/');
-      const edges=g.subgroups.flatMap(h=>h.over.map(id=>site(h)+'>'+site(g.byId[id]))).sort();
-      reference??={edges,ys};
-      assert.deepEqual({edges,ys},reference,key);
-      const {pts}=geometry(g).cycles();
-      for(const x of g.elements)for(const y of g.elements.slice(0,x)){
-        assert.ok(Math.hypot(pts[x][0]-pts[y][0],pts[x][1]-pts[y][1])>62,key);
+    for(const layout of [undefined,...geometry.latticeLayouts(family[0]).slice(1)]){
+      let reference;
+      for(const key of family){
+        const g=C.create(key),[a,b]=g.gens;
+        const k=Number(key.match(/rt(\d+)C/)?.[1]||1);
+        assert.equal(g.conjugate(b,a),k);
+        const {xs,ys,width}=geometry(g).lattice(false,false,g.subgroups,layout);
+        const dual=g.size===64||layout==='halfturn';
+        const site=(h,flip=false)=>[flip&&dual?g.size/h.members.length:h.members.length,
+          Math.round(100*(flip?width-xs[h.id]:xs[h.id]))].join('/');
+        const reflected=g.subgroups.flatMap(h=>h.over.map(id=>{
+          const pair=[site(h,true),site(g.byId[id],true)];
+          return (dual?pair.reverse():pair).join('>');
+        })).sort();
+        if(g.size===81){
+          const row=n=>g.subgroups.filter(h=>h.members.length===n).map(h=>xs[h.id]).sort((x,y)=>x-y);
+          const nine=row(9),step=nine[1]-nine[0];
+          assert.equal(nine.length,13);
+          assert.deepEqual(nine,nine.map((_,i)=>nine[0]+step*i));
+          for(const n of [3,27])assert.deepEqual(row(n),[1.5,4.5,7.5,10.5].map(i=>nine[0]+i*step));
+        }
+        const edges=g.subgroups.flatMap(h=>h.over.map(id=>site(h)+'>'+site(g.byId[id]))).sort();
+        assert.deepEqual(reflected,edges,key);
+        reference??={edges,ys};
+        assert.deepEqual({edges,ys},reference,key);
+        if(layout)continue;
+        const {pts}=geometry(g).cycles();
+        for(const x of g.elements)for(const y of g.elements.slice(0,x)){
+          assert.ok(Math.hypot(pts[x][0]-pts[y][0],pts[x][1]-pts[y][1])>62,key);
+        }
       }
     }
   }

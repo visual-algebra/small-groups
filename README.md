@@ -172,13 +172,13 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 
 ## Matching subgroup lattices
 
-In these examples the subscript k in a semidirect product specifies bab⁻¹ = aᵏ. Turn on **Normal subgroups** and **Subgroup conjugacy classes**. Which nodes change when the action changes?
+Choose an order below to compare its lattices side by side. In these examples the subscript k in a semidirect product specifies bab⁻¹ = aᵏ. Turn on **Normal subgroups** and **Subgroup conjugacy classes**. Which nodes change when the action changes?
 
 | Order | Direct product | Semidirect products | Subgroups in each |
 | --- | --- | --- | --- |
-| 32 | [C₈ × C₄](index.html#C8xC4) | [C₈ ⋊₅ C₄](index.html#C8rt5C4) | 22 |
-| 64 | [C₁₆ × C₄](index.html#C16xC4) | [C₁₆ ⋊₅ C₄](index.html#C16rt5C4), [C₁₆ ⋊₉ C₄](index.html#C16rt9C4) | 29 |
-| 81 | [C₉²](index.html#C9xC9) | [C₉ ⋊₄ C₉](index.html#C9rt4C9) | 23 |
+| [32](https://visual-algebra.github.io/small-groups/#lattices32) | [C₈ × C₄](index.html#C8xC4) | [C₈ ⋊₅ C₄](index.html#C8rt5C4) | 22 |
+| [64](https://visual-algebra.github.io/small-groups/#lattices64) | [C₁₆ × C₄](index.html#C16xC4) | [C₁₆ ⋊₅ C₄](index.html#C16rt5C4), [C₁₆ ⋊₉ C₄](index.html#C16rt9C4) | 29 |
+| [81](https://visual-algebra.github.io/small-groups/#lattices81) | [C₉²](index.html#C9xC9) | [C₉ ⋊₄ C₉](index.html#C9rt4C9) | 23 |
 
 ## Graph layouts and cosets
 

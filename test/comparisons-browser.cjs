@@ -22,7 +22,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await p.locator('h1').textContent(),'Small group explorer');
     await click('menu-group');
     assert.equal(await count('#popup [data-do^="group-"]'),130);
-    assert.equal(await count('#popup :last-child.comparison-list button'),29);
+    assert.equal(await count('#popup :last-child.comparison-list button'),32);
     await click('browse-order');
     await click('order-16');
     assert.equal(await count('[data-order="16"] .item'),14);
@@ -187,6 +187,40 @@ const {pathToFileURL}=require('node:url');
         }),id+' '+toggle);
       }
       await checkWidth();
+    }
+    for(const [id,all,normal,rings] of [
+      ['lattices32',[22,22],[22,18],[0,2]],
+      ['lattices64',[29,29,29],[29,19,25],[0,4,2]],
+      ['lattices81',[23,23],[23,14],[0,3]]
+    ]){
+      await click('menu-comparisons');await click(id);
+      assert.deepEqual(await rowCounts('.subnode'),all);
+      await click('comparenormal');
+      assert.deepEqual(await rowCounts('.normal'),normal);
+      await click('compareclasses');
+      if(id==='lattices32'){
+        const positions=()=>p.locator('#comparison article').evaluateAll(cards=>
+          cards.map(card=>[...card.querySelectorAll('.subnode')].map(n=>n.getAttribute('transform'))));
+        const mirror=await positions();
+        await click('comparehalfturn');
+        const alternate=await positions();
+        assert.equal(alternate.length,2);
+        alternate.forEach((x,i)=>assert.notDeepEqual(x,mirror[i]));
+        assert.deepEqual(await rowCounts('.normal'),normal);
+        assert.deepEqual(await rowCounts('.class-ring'),rings);
+        await click('comparehalfturn');
+        assert.deepEqual(await positions(),mirror);
+      }
+      assert.deepEqual(await rowCounts('.class-ring'),rings);
+      assert.deepEqual(await rowCounts('.normal'),normal);
+      await checkWidth();
+      await click('comparenormal');
+      assert.equal(await count('#comparison .normal'),0);
+      assert.deepEqual(await rowCounts('.class-ring'),rings);
+      await click('compareclasses');
+      assert.equal(await count('#comparison .class-ring'),0);
+      await click('compareview-diagram');
+      assert.deepEqual(await rowCounts('.subnode'),normal.map((n,i)=>n+rings[i]));
     }
     await click('menu-comparisons');await click('compare32');
     await click('trace-16');
