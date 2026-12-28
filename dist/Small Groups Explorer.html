@@ -4522,7 +4522,7 @@ function groupGeometry(A,polar){
       D9:[[0],[-4.95],[-2.5,.5,3.5],[-4.95],[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,4.5],[-.65]],
       D6:[...hexRows,[0]], Dic12:[...hexRows,[-2],[0],[0]],
       C6xC3:[[-1.6],[-3.6],[-1.8,-.6,.6,1.8],[-1.8,-.6,.6,1.8],[3.6],[1.6]],
-      D3xC3:[[-1],[-3.25],[1.35,2.6,3.85,-.55],[-2.1,-1,-4.3,-3.2],[1.35,2.6,3.85],[-1]],
+      D3xC3:[[-.55],[-2.65],[1.35,2.6,3.85,-.55],[-2.1,-1,-4.3,-3.2],[1.35,2.6,3.85],[-1]],
       C3rtD3:[[-2],[-7.7],[-5.4,-4.4,-3.4,-2.2,-1.2,-.2,1,2,3,4.2,5.2,6.2],[-8.65,-7.6,-6.55,-5.5],[-3.9,-2.8,-1.7,-.6,.5,1.6,2.7,3.8,4.9],[-4.75]],
       S4:[[0],[-.25],[-6.4,-5,-3.6],[3,4.36,5.72,7.08],
         [-8.6,-7.5,-6.4,-5,-3.6,-2.2,-.8],[3,4.36,5.72,7.08],
@@ -7099,12 +7099,12 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     symmetries:{title:'Groups of symmetries',keys:Object.keys(symmetryExamples),
       summary:'Rotations and full symmetry groups of polygons, prisms, and the Platonic solids.',
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
-    centralProducts:{title:'Central products',keys:['DQ8','DQ16','Eplus','Eminus','D3xC4','D4xC2','Q8xC2','Dic6xC2','D3xV4','D4xC3','Q8xC3'],
+    centralProducts:{title:'Central products',keys:['DQ8','DQ16','Eplus','Eminus','D4xC2','Q8xC2','D3xC4','Dic6xC2','D3xV4','D4xC3','Q8xC3'],
       summary:'Join two commuting factors along a common central subgroup.',
       intro:'In these nonabelian examples, {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. The factors appear in blue and red, their intersection in purple. Opposite sides of the diamond share a color. Click the selected product again to clear the highlighting. We show one example for each choice of factor and intersection types.'},
     wreathProducts:{title:'Wreath products',keys:['D4','D3xC3','A4xC2','W4','WV','S4xC2'],
       summary:'Permute identical factors, from two flips of a square to three axes of a cube.',
-      intro:'The acting group permutes copies of the base group. Swap two factors to get {C_2 ≀ C_2 ≅ D_4} or {C_3 ≀ C_2 ≅ D_3 × C_3}. Cycling three binary factors gives {C_2 ≀ C_3 ≅ A_4 × C_2}. Compare the eight squares in the two groups of order 32. Finally, all cube symmetries form {C_2 ≀ S_3 ≅ S_4 × C_2}, with {S_3} acting on the three coordinate axes.'},
+      intro:'The base group is a direct product of identical factors. The acting subgroup permutes them. In the lattice, click the product to toggle the blue base and red acting subgroup. Swap two factors to get {C_2 ≀ C_2 ≅ D_4} or {C_3 ≀ C_2 ≅ D_3 × C_3}. Cycling three binary factors gives {C_2 ≀ C_3 ≅ A_4 × C_2}. Compare the eight squares in the two groups of order 32. Finally, all cube symmetries form {C_2 ≀ S_3 ≅ S_4 × C_2}, with {S_3} acting on the three coordinate axes.'},
     frobenius:{title:'Frobenius groups',keys:['D3','D5','A4','D7','D9','C3rtD3','AGL15','C7rtC3','D11','D13','D15','C7rtC6','AGL18'],
       summary:'Transitive actions with strong restrictions on fixed points.',
       intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'},
@@ -7276,6 +7276,24 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     centralCache.set(a,pairs);
     return pairs;
   }
+  // Generators in the catalogue models. For the cube, use sign changes
+  // and the coordinate permutations, respectively.
+  const wreathGenerators={
+    D4:[[2,4],[7]],D3xC3:[[1,3],[9]],A4xC2:[[1,2,12],[4]],
+    W4:[[1,4],[16]],WV:[[1,2,4,8],[16]],S4xC2:[[1,2,24],[40,36]]
+  };
+  const wreathHidden=new Set();
+  function wreathFactors(a){
+    return [...wreathGenerators[a.key].map(gs=>a.generated(gs)),a.byId.e];
+  }
+  function wreathCaption(a){
+    const [base,acting]=wreathFactors(a),shown=!wreathHidden.has(a.key);
+    const name=h=>m(diagramsFor(a).name(h,{notation:a.defaultNotation,types:false}));
+    const product=m(base.type+' ⋊ '+(a.key==='S4xC2'?'S_3':acting.type));
+    const control=btn('wreath-'+a.key,product,'view-option',`aria-pressed="${shown}"`);
+    const labels=shown?'<span class="cp0">Base '+name(base)+'</span><span class="cp1">Acting subgroup '+name(acting)+'</span>':'Select the product to highlight the factors.';
+    return '<div class="central-caption"><div>'+control+'</div><div>'+labels+'</div></div>';
+  }
   function centralCaption(a){
     const pairs=centralPairs(a),index=centralChoice.get(a.key)??0;
     const name=h=>/[×⋊]/.test(h.type)?'('+h.type+')':h.type;
@@ -7287,20 +7305,23 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     return '<div class="central-caption"><div>'+options+'</div><div>'+labels.join(' ')+'</div></div>';
   }
   function markFactors(card,a){
-    const triple=centralPairs(a)[centralChoice.get(a.key)??0];
+    const wreath=comparisonId==='wreathProducts';
+    const triple=wreath?(wreathHidden.has(a.key)?null:wreathFactors(a)):centralPairs(a)[centralChoice.get(a.key)??0];
     for(const el of card.querySelectorAll('.subnode,.cover,.class-ring'))
       el.classList.remove('cp0','cp1','cp2','cp-muted','cp-blue','cp-red');
     if(!triple)return;
     const [x,y,z]=triple;
     const inside=(h,k)=>a.contains(k.members,h.members);
-    // Opposite intervals correspond under the diamond theorem.
+    // In a folded diagram a node stands for the entire conjugacy class.
+    const key=h=>card.classList.contains('folded')?h.rep:h.id;
+    // Opposite intervals correspond under the diamond theorem for central products.
     const intervals=[[z,x],[z,y],[y,null],[x,null]].map(([lo,hi])=>
-      new Set(a.subgroups.filter(h=>inside(lo,h)&&(!hi||inside(h,hi))).map(h=>h.id)));
+      new Set(a.subgroups.filter(h=>inside(lo,h)&&(!hi||inside(h,hi))).map(key)));
     for(const node of card.querySelectorAll('.subnode,.class-ring')){
-      const id=node.dataset.groupId??node.dataset.members.split(' ')[0];
-      const index=triple.findIndex(h=>h.id===id);
+      const ids=node.dataset.groupId?[node.dataset.groupId]:node.dataset.members.split(' ');
+      const index=triple.findIndex(h=>ids.includes(key(h)));
       if(index>=0&&node.dataset.groupId)node.classList.add('cp'+index);
-      if(!intervals.some(set=>set.has(id)))node.classList.add('cp-muted');
+      if(!intervals.some(set=>ids.some(id=>set.has(id))))node.classList.add('cp-muted');
     }
     for(const edge of card.querySelectorAll('.cover')){
       const {bottom,top}=edge.dataset;
@@ -7507,7 +7528,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
         return `<article class="sheet ${density}${diagram?' folded':''}" data-example="${action.key}">
           <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(showOrder&&!quotientGroups?detail:m(detail)):'')}</div>
           ${comparisonId==='symmetries'?'<div class="symmetry-caption">'+symmetryExamples[a.key]+'</div>':''}
-          ${comparisonId==='centralProducts'?centralCaption(a):''}${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
+          ${comparisonId==='centralProducts'?centralCaption(a):comparisonId==='wreathProducts'&&lattice?wreathCaption(a):''}${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
         </article>`;
@@ -7519,7 +7540,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     if(compareView==='solids'){
       return Polyhedra.mount(comparison.querySelector('.solids'),m,linkTo,groups);
     }
-    if(comparisonId==='centralProducts'&&lattice)comparison.querySelectorAll('article[data-example]').forEach((card,i)=>markFactors(card,groups[i]));
+    if(['centralProducts','wreathProducts'].includes(comparisonId)&&lattice)comparison.querySelectorAll('article[data-example]').forEach((card,i)=>markFactors(card,groups[i]));
     if(nativeLattice){
       // Start wide drawings at the center of the lattice.
       for(const panel of comparison.querySelectorAll('.expansive .example-graph'))
@@ -7619,7 +7640,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const config=comparisons[id];
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView=config.matched||comparisonId==='centralProducts'?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
+      compareView=config.matched||['centralProducts','wreathProducts'].includes(comparisonId)?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       alternateRanksOn=false;compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
@@ -8697,10 +8718,12 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       }
       drawComparison();findAction(id).focus({preventScroll:true});return;
     }
-    if(action==='factors'){
+    if(action==='factors'||action==='wreath'){
       const a=examples.find(g=>g.key===v),card=comparison.querySelector('article[data-example="'+v+'"]');
-      centralChoice.set(v,(centralChoice.get(v)??0)===+b?-1:+b);
-      card.querySelector('.central-caption').outerHTML=centralCaption(a);
+      if(action==='wreath'){
+        if(wreathHidden.has(v))wreathHidden.delete(v);else wreathHidden.add(v);
+      }else centralChoice.set(v,(centralChoice.get(v)??0)===+b?-1:+b);
+      card.querySelector('.central-caption').outerHTML=action==='wreath'?wreathCaption(a):centralCaption(a);
       markFactors(card,a);
       findAction(id).focus({preventScroll:true});return;
     }

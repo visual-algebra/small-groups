@@ -37,6 +37,24 @@ const {pathToFileURL}=require('node:url');
     }
     for(const id of ids){
       await p.goto(url+'#'+id);
+      if(id==='wreathProducts'){
+        const x=await p.locator('[data-example="D3xC3"] .subnode').evaluateAll(nodes=>
+          Object.fromEntries(nodes.map(n=>[n.dataset.groupId,n.transform.baseVal.getItem(0).matrix.e])));
+        assert.equal(x.G,x.h5);
+        assert.ok(Math.abs(x.h1-(x.h8+x.center)/2)<0.01);
+        for(const view of ['lattice','diagram']){
+          await click('compareview-'+view);
+          for(const card of await p.locator('.family-lattices article').all()){
+            for(const cls of ['.subnode.cp0','.subnode.cp1','.subnode.cp2'])assert.equal(await card.locator(cls).count(),1);
+            for(const cls of ['.cover.cp-blue','.cover.cp-red'])assert.ok(await card.locator(cls).count());
+            if(view==='lattice')assert.ok(await card.locator('.subnode.cp-muted').count());
+          }
+          await click('wreath-D4');
+          assert.equal(await p.locator('.subnode.cp0').count(),5);
+          await click('wreath-D4');
+        }
+        await click('compareview-graph');
+      }
       if(id==='centralProducts'){
         assert.equal(await p.locator('.subnode.cp2').count(),11);
         const dq=p.locator('article[data-example="DQ8"]');
