@@ -8574,6 +8574,26 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       else{s.zoom=s.previousZoom??fresh().zoom;history.replaceState(null,'',linkTo(A.key))}
     }
   }
+  // The two diagrams may have different viewBoxes. Convert destination
+  // centers into the moving layer's coordinates before starting any motion.
+  // Reverse the entire timeline for expansion, including the label change.
+  function mergeLayers(moving,fixed,pairs,timing){
+    const tracks=[];
+    for(const [node,target] of pairs){
+      if(!target)continue;
+      const start=node.transform.baseVal.getItem(0).matrix;
+      const end=node.parentElement.getScreenCTM().inverse().multiply(target.getScreenCTM());
+      const translate=m=>'translate('+m.e+'px, '+m.f+'px)';
+      tracks.push([node,translate(start),translate(end)]);
+    }
+    const land=.76;
+    for(const [node,start,end] of tracks){
+      node.animate([{transform:start,easing:'ease-in-out'},{transform:end,offset:land},{transform:end}],timing);
+    }
+    moving.querySelectorAll('.link,.cover').forEach(e=>e.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],timing));
+    moving.animate([{opacity:1},{opacity:1,offset:land},{opacity:0}],timing);
+    return fixed.animate([{opacity:0},{opacity:0,offset:land},{opacity:1}],timing);
+  }
   // Move the original vertices to their actual image cosets, keeping
   // the finished graph immediately usable for keyboard and reduced-motion users.
   function animateQuotient(before){
@@ -8581,20 +8601,15 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     if(!h || h.index===size || !before || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const after=$('left').querySelector('.figure');
     const moving=s.collapsed?before:after, fixed=s.collapsed?after:before;
-    const src=D.layout(s).pts, dst=s.cosetPoints||D.quotientPositions(h), {of}=A.action(h);
+    const {of}=A.action(h);
     before.classList.add('transition-layer');
     before.setAttribute('inert','');
     before.setAttribute('aria-hidden','true');
     $('left').querySelector('.viewport').append(before);
-    const timing={duration:750,easing:'ease-in-out',direction:s.collapsed?'normal':'reverse',fill:'both'};
-    const transform=p=>'translate('+p[0]+'px, '+p[1]+'px)';
-    for(const v of moving.querySelectorAll('.vertex')){
-      const x=Number(v.dataset.v);
-      v.animate([{transform:transform(src[x])},{transform:transform(dst[of[x]])}],timing);
-    }
-    moving.querySelectorAll('.link').forEach(e=>e.animate([{opacity:1},{opacity:0,offset:.5},{opacity:0}],timing));
-    moving.animate([{opacity:1},{opacity:1,offset:.60},{opacity:0,offset:.91},{opacity:0}],timing);
-    const anim=fixed.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],timing);
+    const timing={duration:750,direction:s.collapsed?'normal':'reverse',fill:'both'};
+    const pairs=Array.from(moving.querySelectorAll('.vertex'),v=>
+      [v,fixed.querySelector('[data-coset="'+of[+v.dataset.v]+'"]')]);
+    const anim=mergeLayers(moving,fixed,pairs,timing);
     const footer=$('caption');
     AnimationExport.watch((s.collapsed?'Collapse cosets':'Expand cosets')+' · '+A.key,
       ()=>AnimationExport.snapshot($('left').querySelectorAll('.viewport > svg.figure')),timing.duration+60).then(clip=>{
@@ -8606,20 +8621,17 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     if(!before || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const after=$('right').querySelector('.figure');
     const open=s.diagram?before:after, reduced=s.diagram?after:before;
-    const timing={duration:440,easing:'ease-in-out',direction:s.diagram?'normal':'reverse',fill:'both'};
+    const timing={duration:440,direction:s.diagram?'normal':'reverse',fill:'both'};
     before.classList.add('transition-layer');
     before.setAttribute('inert','');
     before.setAttribute('aria-hidden','true');
     $('right').querySelector('.viewport').append(before);
-    for(const v of open.querySelectorAll('.subnode')){
-      const k=A.byId[v.dataset.sub];
-      if(k.conjugates.length===1) continue;
-      const target=k.conjugates.map(id=>reduced.querySelector('[data-sub="'+id+'"]')).find(Boolean);
-      const point=el=>el.transform.baseVal.getItem(0).matrix;
-      v.animate([v,target].map(el=>({transform:'translate('+point(el).e+'px, '+point(el).f+'px)'})),timing);
-    }
-    open.animate([{opacity:1},{opacity:1,offset:.4},{opacity:0}],timing);
-    reduced.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],timing).onfinish=()=>before.remove();
+    const pairs=Array.from(open.querySelectorAll('.subnode'),v=>{
+      const k=A.byId[v.dataset.groupId];
+      const target=k.conjugates.map(id=>reduced.querySelector('[data-group-id="'+id+'"]')).find(Boolean);
+      return [v,target];
+    });
+    mergeLayers(open,reduced,pairs,timing).onfinish=()=>before.remove();
     const footer=$('right').querySelector('.lattice-foot');
     AnimationExport.watch((s.diagram?'Merge conjugate subgroups':'Expand conjugate subgroups')+' · '+A.key,
       ()=>AnimationExport.snapshot($('right').querySelectorAll('.viewport svg.figure')),timing.duration+60).then(clip=>{
