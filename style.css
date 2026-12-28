@@ -1385,7 +1385,7 @@ dialog:has(.coverage){width:min(650px,94vw)}
 .central-caption .math{font-size:17px}
 #comparison .cp0{--cp:#005ee0;--cp-fill:#ecf5ff;--edge:#1683ff;color:var(--cp)}
 #comparison .cp1{--cp:#da1829;--cp-fill:#fff0ef;--edge:#ff3844;color:var(--cp)}
-#comparison .cp2{--cp:#752bb1;--cp-fill:#edd4ff;color:var(--cp)}
+#comparison .cp2{--cp:#9833df;--cp-fill:#faf1ff;--edge:#b64aff;color:var(--cp)}
 #comparison .family-lattices .subnode:is(.cp0,.cp1,.cp2) .outline{fill:var(--cp-fill);stroke:var(--edge,var(--cp));stroke-width:3}
 #comparison .family-lattices .subnode:is(.cp0,.cp1,.cp2) :is(text,.sub-dot){fill:var(--cp);font-weight:bold}
 #comparison .family-lattices .cp-muted{opacity:.16}
