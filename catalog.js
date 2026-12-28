@@ -303,5 +303,5 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     }
     build();
   }
-  return {show,stop,view,home,compareLink,backLink,productGroups};
+  return {show,stop,view,views,home,compareLink,backLink,productGroups};
 }

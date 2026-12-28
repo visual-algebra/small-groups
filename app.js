@@ -514,8 +514,7 @@
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
-      $('tools').innerHTML='<div class="view-tools showcase-nav">'+conventionMenu()+
-        menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+menu('comparisons','Compare','Choose a comparison')+'</div>';
+      galleryBar();
       startVertex=null;multiplier=config.steps?.[0];alternateView=false;
       drawComparison();
     }else{
@@ -534,6 +533,13 @@
     const source=polySource();
     if(!source)return '';
     return `<a class="vc-back" href="${comparisonLink('polyhedra',source.get('tab'))}">← Polyhedral Cayley graphs</a>`;
+  }
+  function galleryBar(){
+    $('tools').innerHTML='<div class="view-tools showcase-nav">'+conventionMenu()+
+      menu('catalog','Visual Catalog','Browse the Visual Catalog')+
+      menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+
+      menu('comparisons','Compare','Choose a comparison')+
+      btn('howto',icon('help',16)+'How to use','view-option')+'</div>';
   }
   function groupBar(){
     $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
@@ -1116,6 +1122,8 @@
       ['convention-left','Right-to-left',leftAction(),
         'Left Cayley graph '+m('x ↦ gx')+'<br>Left action on cosets '+m('xH ↦ gxH')+'<br>'+m('(123)(23) = (12)')+' · Apply '+m('(23)')+' first.']
     ]);
+    if(key==='catalog')return '<div class="comparison-list">'+Object.entries(catalog.views).map(([v,title])=>
+      `<a class="compare-shortcut" href="${linkTo('catalog-'+v)}">${icon('arrow',15)}${title}</a>`).join('')+'</div>';
     if(key==='examples')return '<div class="comparison-list">'+starters.map(([id,title])=>
       btn('example-'+id,m(groupFor(id).type)+' · '+title,'compare-shortcut')).join('')+'</div>';
     if(key==='families')return compareList(families);
@@ -1283,6 +1291,19 @@
         return `<div class="orbit"><div>${m(n.type+sign+k.type)}${pairButton(pairs[0])}</div>
           ${pairs.length===1?'<small>1 pair</small>':`<details><summary>${pairs.length} pairs</summary>${pairs.slice(1).map(pairButton).join('')}</details>`}</div>`;
       }).join('')}</div>`;
+  }
+  function galleryGuide(){
+    const link=(key,label)=>`<a href="${linkTo(key)}">${label}</a>`;
+    return `<div class="guide">
+      <h3>Start with a square</h3>
+      <p>Open ${link('D4',m('D_4'))} or choose another group from Examples. Follow a red arrow for a quarter turn and a blue edge for a reflection. In Generators, remove the reflection. Why does the graph split into two squares?</p>
+      <h3>Read products ${readingOrder()}</h3>
+      <p>With this setting, following a generator ${m('g')} from ${m('x')} takes you to ${m(leftAction()?'gx':'xg')}. The direction menu changes how you multiply permutations, follow arrows and act on cosets.</p>
+      <h3>Connect the views</h3>
+      <p>Select a subgroup in the lattice to highlight its elements. Show its left or right cosets, then choose Quotient to collapse them. Turn on Three views to add a cycle graph or Cayley table.</p>
+      <h3>Compare groups</h3>
+      <p>Use Visual Catalog to browse one kind of diagram across groups. Families collects related groups, while Compare puts examples side by side. Try ${link('order8','all five groups of order 8')} and select order 4. Which groups have elements of that order?</p>
+    </div>`;
   }
   function guide(){
     return `<div class="guide"><h3>Read products ${readingOrder()}</h3>
@@ -1487,6 +1508,15 @@
     if(!keep) closePop();
     if(action==='convention'){
       if(side!==v){
+        if(main.hidden){
+          side=v;
+          const [page,query]=location.hash.slice(1).split('?');
+          history.replaceState(null,'',linkTo(page.split('/')[0]||'home')+(query?'?'+query:''));
+          route();
+          $('announce').textContent=direction()+'. '+sideName()+' Cayley graph and '+side+' actions.';
+          if(keyboard)findAction('menu-convention').focus({preventScroll:true});
+          return;
+        }
         const coloringFaces=document.querySelector('.face-tools [aria-pressed=true]');
         side=v;
         A=A.withAction(side);
@@ -1521,7 +1551,10 @@
       return;
     }
     if(action==='back')return compare(null);
-    if(Object.hasOwn(comparisons,action))return compare(action);
+    if(Object.hasOwn(comparisons,action)){
+      if(main.hidden){location.hash=linkTo(action);return}
+      return compare(action);
+    }
     if(action==='showlift'){
       showLift=!showLift;startVertex=null;
       drawComparison();findAction(id).focus({preventScroll:true});return;
@@ -1550,12 +1583,12 @@
       drawComparison();findAction(id).focus({preventScroll:true});return;
     }
     if(action==='abstract'){alternateView=!alternateView;drawComparison();findAction('abstract').focus({preventScroll:true});return}
-    if(action==='properties'||action==='help') {
+    if(action==='properties'||action==='help'||action==='howto') {
       dialog.removeAttribute('style');
       const movable=action==='properties';
       dialog.innerHTML=`<div class="dialog-heading ${movable?'drag-bar':''}" ${movable?'tabindex="0" title="Drag to move, or use the arrow keys"':''}>
-        ${movable?icon('move'):''}<h2 id="dialog-title">${movable?'Group properties':'Explorer guide'}</h2>${titled('close','Close','close')}</div>
-        <div class="dialog-body">${movable?properties():guide()}</div>`;
+        ${movable?icon('move'):''}<h2 id="dialog-title">${movable?'Group properties':action==='howto'?'How to use the explorer':'Explorer guide'}</h2>${titled('close','Close','close')}</div>
+        <div class="dialog-body">${movable?properties():action==='howto'?galleryGuide():guide()}</div>`;
       dialog.showModal(); dialog.scrollTop=0; return;
     }
     if(action==='entries'){
@@ -2097,7 +2130,6 @@
   }
   function home(){
     document.title='Small group explorer · Visual Algebra';
-    $('tools').replaceChildren();
     const featured=[
       ['order8','Which two groups are nonabelian? Compare their cycle graphs.'],
       ['order12','Compare the subgroup lattices and highlight normal subgroups.'],
@@ -2178,7 +2210,7 @@
       document.body.classList.remove('catalogue','large-table','permutations');
       delete document.body.dataset.group;
       delete document.body.dataset.n;
-      $('tools').replaceChildren();
+      galleryBar();
       if(catalogView)return catalog.show(catalogView,new URLSearchParams(query));
       return home();
     }

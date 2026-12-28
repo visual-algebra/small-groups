@@ -19,6 +19,15 @@ const A=require('../algebra.js');
     const text=sel=>p.locator(sel).first().textContent();
     async function open(file){
       await p.goto(pathToFileURL(path.resolve(file)).href);
+      await click('howto');
+      assert.match(await text('#dialog-title'),/How to use/);
+      await click('close');
+      await click('menu-convention');await click('convention-left');
+      assert.equal(await p.locator('.starter[data-example=D6]').getAttribute('href'),'#D6/rtl');
+      await click('menu-catalog');
+      assert.equal(await count('#popup a[href$="/rtl"]'),6);
+      await p.keyboard.press('Escape');
+      await click('menu-convention');await click('convention-right');
       assert.equal(await count('#group-list a'),130);
       assert.equal(await count('.starters a:not([data-example])'),29);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
