@@ -7097,9 +7097,8 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       summary:'Rotations and full symmetry groups of polygons, prisms, and the Platonic solids.',
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
     centralProducts:{title:'Central products',keys:['DQ8','DQ16','Eplus','Eminus','D3xC4','D4xC2','Q8xC2','Dic6xC2','D3xV4','D4xC3','Q8xC3'],
-      abelian:['C12', 'C18', 'C20', 'C24', 'C28', 'C30', 'C16xC2', 'C8xC4', 'C16xC4', 'C9xC9', 'C8xV4', 'C4xC4xC2', 'C4xC2x3', 'C2x5', 'C4xC2', 'C2x3', 'C6xC2', 'C8xC2', 'C4xC4', 'C4xV4', 'C2x4', 'C6xC3', 'C10xC2', 'C12xC2', 'C6xV4', 'C9xC3', 'C3x3', 'C14xC2'],
       summary:'Join two commuting factors along a common central subgroup.',
-      intro:'Here {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. Switch factorizations to see the factors in blue and red and their intersection in purple. We show one example for each choice of factor and intersection types.'},
+      intro:'In these nonabelian examples, {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. Switch factorizations to see the factors in blue and red and their intersection in purple. We show one example for each choice of factor and intersection types.'},
     wreathProducts:{title:'Wreath products',keys:['D4','D3xC3','A4xC2','W4','WV','S4xC2'],
       summary:'Permute identical factors, from two flips of a square to three axes of a cube.',
       intro:'The acting group permutes copies of the base group. Swap two factors to get {C_2 ≀ C_2 ≅ D_4} or {C_3 ≀ C_2 ≅ D_3 × C_3}. Cycling three binary factors gives {C_2 ≀ C_3 ≅ A_4 × C_2}. Compare the eight squares in the two groups of order 32. Finally, all cube symmetries form {C_2 ≀ S_3 ≅ S_4 × C_2}, with {S_3} acting on the three coordinate axes.'},
@@ -7440,7 +7439,6 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       ${quaternion?`<div class="view-picker">
         ${!quotientGroups?btn('minusone',lattice?'Highlight ⟨−1⟩':'Highlight −1','view-option',`aria-pressed="${startVertex===2}"`):''}
         ${toggle('rotationquotient','Quotient by {±1}',!!quotientGroups)}</div>`:''}
-      ${config.abelian?toggle('includeabelian','Include abelian groups',examples.length>config.keys.length):''}
       ${paired?toggle('showlift','Highlight ⟨−1⟩ and its interval',lift):''}
       <div class="view-picker">${lattice?(config.alternateRanks?toggle('comparelayout',latticeLayoutName(config.alternateRanks),alternateRanksOn):'')+typeControl+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
         compareView==='solids'?'':byOrder?toggle('comparecenter','Highlight centers',compareCenter):rings?'':toggle('abstract',grid?'Relabel the vertices':'Permutations',alternateView)}</div>
@@ -7490,7 +7488,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
         return `<article class="sheet ${density}${diagram?' folded':''}" data-example="${action.key}">
           <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(showOrder&&!quotientGroups?detail:m(detail)):'')}</div>
           ${comparisonId==='symmetries'?'<div class="symmetry-caption">'+symmetryExamples[a.key]+'</div>':''}
-          ${config.abelian?centralCaption(a):''}${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
+          ${comparisonId==='centralProducts'?centralCaption(a):''}${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
         </article>`;
@@ -7502,7 +7500,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
     if(compareView==='solids'){
       return Polyhedra.mount(comparison.querySelector('.solids'),m,linkTo,groups);
     }
-    if(config.abelian&&lattice)comparison.querySelectorAll('article[data-example]').forEach((card,i)=>markFactors(card,groups[i]));
+    if(comparisonId==='centralProducts'&&lattice)comparison.querySelectorAll('article[data-example]').forEach((card,i)=>markFactors(card,groups[i]));
     if(nativeLattice){
       // Start wide drawings at the center of the lattice.
       for(const panel of comparison.querySelectorAll('.expansive .example-graph'))
@@ -7602,7 +7600,7 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
       const config=comparisons[id];
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView=config.matched||config.abelian?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
+      compareView=config.matched||comparisonId==='centralProducts'?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       alternateRanksOn=false;compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
@@ -8678,11 +8676,6 @@ function createVisualCatalog({directory,entries,groupFor,layoutsFor,latticeLayou
         compareView=v;
         if(comparisonId==='polyhedra')history.replaceState(null,'',comparisonLink(comparisonId,v));
       }
-      drawComparison();findAction(id).focus({preventScroll:true});return;
-    }
-    if(action==='includeabelian'){
-      const {keys,abelian}=families.centralProducts;
-      examples=examples.length>keys.length?examples.slice(0,keys.length):examples.concat(abelian.map(groupFor).sort((a,b)=>a.size-b.size));
       drawComparison();findAction(id).focus({preventScroll:true});return;
     }
     if(action==='factors'){

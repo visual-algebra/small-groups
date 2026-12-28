@@ -41,9 +41,7 @@ const {pathToFileURL}=require('node:url');
         assert.equal(await p.locator('.subnode.cp2').count(),11);
         await click('factors-DQ8-1');
         assert.equal(await p.locator('[data-example="DQ8"] .cp0[data-normal-id="h1"]').count(),1);
-        await click('includeabelian');
-        for(const c of ['cp0','cp1','cp2'])assert.equal(await p.locator('.subnode.'+c).count(),39);
-        await click('includeabelian');
+        for(const c of ['cp0','cp1','cp2'])assert.equal(await p.locator('.subnode.'+c).count(),11);
         await click('compareview-graph');
       }
       await p.locator('.four-graphs .vertex').first().waitFor({state:'attached'});
