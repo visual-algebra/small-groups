@@ -131,6 +131,25 @@ function groupGeometry(A,polar){
   }
   const rowGap=(width,height)=>height===2?Math.min(370,Math.max(130,width*34)):116;
   function cayley(s){
+    if(geometry==='wreath'){
+      // Four small diamonds and four concentric squares. One swap
+      // edge joins each diamond to each square.
+      const site=i=>key==='WV'?[0,1,3,2][i]:i;
+      return {pts:elements.map(x=>{
+        const i=site(x&3),j=site(x>>2&3);
+        const r=[95,180,475,390][i];
+        const [u,v]=x&16?[r,r]:[[205,285],[285,205],[365,285],[285,365]][i];
+        return [270+(j===0||j===3?u:-u),196+(j<2?-v:v)];
+      })};
+    }
+    if(geometry==='extraspecial'){
+      // Four cosets of the first D4. Alternating a and b traces each octagon.
+      const ring=[0,1,3,18,16,17,19,2];
+      return {pts:elements.map(x=>{
+        const [u,v]=polar(ring.indexOf(x&19)+.5,8,151);
+        return [u+(x&4?218:-218),v+(x&8?218:-218)];
+      })};
+    }
     if(key==='A5'){
       const sites=a5Sites[s.layout];
       if(sites){
@@ -486,6 +505,44 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(geometry==='wreath'){
+      pts[0]=[270,196];
+      const singles=paths.filter(p=>p.length===2);
+      const four=paths.filter(p=>p.length===4);
+      if(key==='WV'){
+        singles.forEach((p,i)=>pts[p[1]]=polar(i+.5,singles.length,248));
+        [5,10,15].forEach((z,i)=>{
+          pts[z]=polar(i,3,474);
+          four.filter(p=>p[2]===z).forEach((p,j)=>{
+            const a=i*12;
+            pts[p[1]]=polar(a-1-2*j,36,352);
+            pts[p[3]]=polar(a+1+2*j,36,352);
+          });
+        });
+      }else{
+        pts[10]=[270,-260];pts[5]=[25,-32];pts[15]=[515,-32];
+        for(const [j,p] of paths.filter(p=>p.length===8).entries()){
+          for(const i of [1,3,5,7]){
+            const u=pts[p[i-1]],v=pts[p[(i+1)%8]];
+            const d=(j?1:-1)*.18;
+            pts[p[i]]=[(u[0]+v[0])/2+d*(v[1]-u[1]),(u[1]+v[1])/2-d*(v[0]-u[0])];
+          }
+        }
+        four.filter(p=>p[2]===10).forEach((p,j)=>{
+          pts[p[1]]=[220-75*j,-32];pts[p[3]]=[320+75*j,-32];
+        });
+        for(const z of [2,8]){
+          const sign=z===2?-1:1;
+          pts[z]=[270+sign*335,408];
+          four.filter(p=>p[2]===z).forEach((p,j)=>{
+            pts[p[1]]=[270+sign*(140+100*j),400-35*j];
+            pts[p[3]]=[270+sign*(300+65*j),260-55*j];
+          });
+        }
+        singles.forEach((p,i)=>pts[p[1]]=[270+(i-1.5)*94,546]);
+      }
+      return {pts,paths};
+    }
     if(geometry==='cyclicPair'&&size===81){
       // Four order-three lines meet at 1. Each lifts to three 9-cycles
       // that share two vertices. Route their three arcs in parallel.
@@ -1438,9 +1495,19 @@ function groupGeometry(A,polar){
         columns[key]=[...top,middle,...top.slice().reverse().map(row=>row.map(x=>-x).reverse())];
       }
     }
+    // Keep conjugate complements together. Both extraspecial groups
+    // use the same ordering on subspaces containing the common center.
+    if(geometry==='extraspecial'||geometry==='wreath'){
+      for(const row of rows.values()){
+        const code=h=>h.members.reduce((m,x)=>m|(1<<(x&15)),0);
+        row.sort((a,b)=>geometry==='extraspecial'?
+          Number(b.members.includes(16))-Number(a.members.includes(16))||code(a)-code(b):
+          A.subgroups.indexOf(A.byId[a.rep])-A.subgroups.indexOf(A.byId[b.rep]));
+      }
+    }
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=pairedProduct?169:['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
+    const step=geometry==='wreath'||geometry==='extraspecial'?162:pairedProduct?169:['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
       Heis3:104,C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1451,7 +1518,7 @@ function groupGeometry(A,polar){
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
     const fullOverview=!zoom&&groups===A.subgroups;
-    const margin=key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
+    const margin=geometry==='wreath'||geometry==='extraspecial'?225:key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?585:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
       ['D5','D7','D9','Dic14','Q8rtC9','V4rtC9','D11','D13','D16','SD16','C4rtC4','C4xC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?196:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
     // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
@@ -1504,7 +1571,7 @@ function groupGeometry(A,polar){
       (paired||['S4','C7rtC6','C3rtD3','2O','D15','D13','D11','A4xC2','V4rtC4','C4rtC4','C4xC4','C14xC2'].includes(key))?118:key==='A5'&&!diagram?158:overview?160:groups.length>300?110:77;
     // Wide diagrams have room to separate the levels without moving
     // any class horizontally or changing the relative order heights.
-    const stepY=diagram&&A.center.id!=='G'&&levels.at(-1)?
+    const stepY=(geometry==="extraspecial"||geometry==="wreath")?zoom?190:Math.max(205,(max-min)*step/9):diagram&&A.center.id!=='G'&&levels.at(-1)?
       Math.max(gap,((max-min)*step/1.4-top)/levels.at(-1)):gap;
     const height=top+Math.max(overview?84:55,top*.45)+levels.at(-1)*stepY;
     // Tall lattices can use the empty space on either side for the scales.

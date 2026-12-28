@@ -19,7 +19,7 @@ const {pathToFileURL}=require('node:url');
     })));
     await p.goto(url);
     const ids=await p.locator('.family-links a').evaluateAll(links=>links.map(a=>a.hash.slice(1)));
-    assert.equal(ids.length,12);
+    assert.equal(ids.length,14);
     assert.ok(ids.includes('inversionTower'));
     assert.deepEqual(ids.slice(ids.indexOf('dicyclic'),ids.indexOf('symmetries')),
       ['dicyclic','inversionTower','quaternions','tetrahedral']);
@@ -27,8 +27,8 @@ const {pathToFileURL}=require('node:url');
     for(const kind of ['diagram','lattice']){
       await p.goto(url+'#catalog-'+kind);
       const cards=p.locator('.vc-grid .vc-card');
-      await cards.nth(129).waitFor({state:'attached'});
-      for(let i=0;i<130;i+=8){
+      await cards.nth(133).waitFor({state:'attached'});
+      for(let i=0;i<134;i+=8){
         await cards.nth(i).evaluate(card=>card.scrollIntoView({block:'start'}));
         await cards.nth(i).locator('.lattice').waitFor({state:'attached'});
       }
@@ -37,6 +37,15 @@ const {pathToFileURL}=require('node:url');
     }
     for(const id of ids){
       await p.goto(url+'#'+id);
+      if(id==='centralProducts'){
+        assert.equal(await p.locator('.subnode.cp2').count(),11);
+        await click('factors-DQ8-1');
+        assert.equal(await p.locator('[data-example="DQ8"] .cp0[data-normal-id="h1"]').count(),1);
+        await click('includeabelian');
+        for(const c of ['cp0','cp1','cp2'])assert.equal(await p.locator('.subnode.'+c).count(),39);
+        await click('includeabelian');
+        await click('compareview-graph');
+      }
       await p.locator('.four-graphs .vertex').first().waitFor({state:'attached'});
       const cards=p.locator('.four-graphs article');
       const keys=await cards.evaluateAll(cs=>cs.map(c=>c.dataset.example));
@@ -45,7 +54,7 @@ const {pathToFileURL}=require('node:url');
       if(id==='inversionTower')assert.deepEqual(keys,['D3','Dic6','C3rtC8','C3rtC16','C3rtC32']);
       const product=id==='direct'||id==='semidirect';
       if(product){
-        assert.equal(keys.length,id==='direct'?54:64);
+        assert.equal(keys.length,id==='direct'?54:68);
         assert.ok(keys.includes('D6'));
         assert.equal(await p.locator('.family-product').count(),keys.length);
         assert.equal(await p.locator('.vc-products,.factor-ring').count(),0);

@@ -4,7 +4,7 @@ global.Algebra=require('../algebra');
 const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
-const counts={
+const counts={Eplus:[110,68,17,1152],Eminus:[78,68,17,1920],W4:[34,12,14,32],WV:[106,26,14,384],
   C8rt5C4:[22,18,20,128],C16xC4:[29,29,64,256],C16rt5C4:[29,19,22,128],
   C16rt9C4:[29,25,40,256],C9xC9:[23,23,81,3888],C9rt4C9:[23,14,33,486],
   C3rtC16:[12,9,24,48],C3rtC32:[14,11,48,96],C5rtC8:[16,6,10,40],C5rtC16:[18,8,20,80],
@@ -1022,5 +1022,18 @@ test('A5 presentation drawings use all 60 permutations under either action',()=>
       assert.doesNotMatch(svg,/undefined|NaN/);
       assert.equal((svg.match(/data-from="/g)||[]).length,count,layout);
     }
+  }
+});
+
+test('the order-32 wreath products share all 48 undirected edges in either convention',()=>{
+  for(const side of ['right','left']){
+    const edges=key=>{
+      const a=C.create(key).withAction(side);
+      const {pts}=D.forGroup(a).layout({gens:a.gens,notation:a.defaultNotation,layout:'auto'});
+      return [...new Set(a.elements.flatMap(x=>a.gens.map(g=>
+        [pts[x],pts[a.step(x,g)]].map(String).sort().join(':'))))].sort();
+    };
+    assert.equal(edges('W4').length,48);
+    assert.deepEqual(edges('W4'),edges('WV'));
   }
 });

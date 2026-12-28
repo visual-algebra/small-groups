@@ -97,6 +97,7 @@ function diagramsFor(A) {
     if(A.gens.length===5)colors[A.gens[4]]=orange;
     if(A.key==='Q8rtC9'||A.key==='V4rtC9'||A.key==='V4rtC27'||A.key==='Q8rtC27'||A.key==='AGL18'||A.geometry==='metacyclic'&&size>=40)Object.assign(colors,{[A.gens[1]]:red,1:blue});
     if(A.key==='C7rtC6')colors[A.graphGens[1]]=blue;
+    if(A.key==='WV')Object.assign(colors,{2:green,16:blue});
     if(A.key==='DQ16')Object.assign(colors,{23:red,16:blue,24:green,8:purple});
     if(A.key==='DQ8')Object.assign(colors,{11:red,8:blue,12:'#3cac13',1:'#b74283',4:'#008e99'});
     A.elementClasses.forEach((c,i)=>c.forEach(x=>symColors[x]=!x?'#acb1b5':A.center.members.includes(x)&&A.center.id!=='G'&&A.center.members.length===2?'#e4b7ff':
@@ -484,7 +485,7 @@ function diagramsFor(A) {
       // vertices and shares their arrowheads. Only neighbors use the rim.
       const single=s.layout==='circle'||(A.geometry==='circle'&&(!s.layout||s.layout==='auto'));
       const jump=single&&Math.acos(Math.cos(angle(a)-angle(b)))>2*Math.PI/size+.001;
-      const circle=!polyhedral&&geo&&A.key!=='A5'&&!(A.key==='GL23'&&octagons&&g===2)&&!grid&&!jump&&!quarters&&!dicRings&&!['binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
+      const circle=!polyhedral&&geo&&A.key!=='A5'&&!(A.key==='GL23'&&octagons&&g===2)&&!grid&&!jump&&!quarters&&!dicRings&&!['extraspecial','wreath','binary','grid','tetra','double','hypercube','swap','affine','truncated','plane','action20'].includes(A.geometry)&&arrow&&Math.abs(Math.hypot(a[0]-270,a[1]-196)-Math.hypot(b[0]-270,b[1]-196))<.1&&
         (A.key==='C3'&&single||Math.acos(Math.cos(angle(a)-angle(b)))<=Math.PI/2+.01) && (A.geometry!=='rings'||g===1||g===n-1);
       if(!polyhedral&&(geo||s.factors)&&!split&&!spokes&&!depth&&s.layout!=='prism'&&s.layout!=='product'){
         if(jump&&!reverse&&Math.acos(Math.cos(angle(a)-angle(b)))<1.2){
@@ -936,7 +937,7 @@ function diagramsFor(A) {
     // Set a target size relative to the rendered width. The widest
     // rows still have to fit between their neighbors and the scales.
     const pairedProduct=A.geometry==='cyclicPair'||A.key==='C8xC4';
-    const largeLabels=scales&&!s.mini&&(pairedProduct||diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
+    const largeLabels=scales&&!s.mini&&(A.geometry==="wreath"||A.geometry==="extraspecial"||pairedProduct||diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
       'C3rtC16','C3rtC32','C5rtC8','C5rtC16','V4rtC27','Q8rtC27','AGL18','C7rtC9','C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D3','D5','Dic6',

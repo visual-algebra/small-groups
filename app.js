@@ -81,6 +81,13 @@
     symmetries:{title:'Groups of symmetries',keys:Object.keys(symmetryExamples),
       summary:'Rotations and full symmetry groups of polygons, prisms, and the Platonic solids.',
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
+    centralProducts:{title:'Central products',keys:['DQ8','DQ16','Eplus','Eminus','D3xC4','D4xC2','Q8xC2','Dic6xC2','D3xV4','D4xC3','Q8xC3'],
+      abelian:['C12', 'C18', 'C20', 'C24', 'C28', 'C30', 'C16xC2', 'C8xC4', 'C16xC4', 'C9xC9', 'C8xV4', 'C4xC4xC2', 'C4xC2x3', 'C2x5', 'C4xC2', 'C2x3', 'C6xC2', 'C8xC2', 'C4xC4', 'C4xV4', 'C2x4', 'C6xC3', 'C10xC2', 'C12xC2', 'C6xV4', 'C9xC3', 'C3x3', 'C14xC2'],
+      summary:'Join two commuting factors along a common central subgroup.',
+      intro:'Here {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. Switch factorizations to see the factors in blue and red and their intersection in purple. We show one example for each choice of factor and intersection types.'},
+    wreathProducts:{title:'Wreath products',keys:['D4','D3xC3','A4xC2','W4','WV','S4xC2'],
+      summary:'Permute identical factors, from two flips of a square to three axes of a cube.',
+      intro:'The acting group permutes copies of the base group. Swap two factors to get {C_2 ≀ C_2 ≅ D_4} or {C_3 ≀ C_2 ≅ D_3 × C_3}. Cycling three binary factors gives {C_2 ≀ C_3 ≅ A_4 × C_2}. Compare the eight squares in the two groups of order 32. Finally, all cube symmetries form {C_2 ≀ S_3 ≅ S_4 × C_2}, with {S_3} acting on the three coordinate axes.'},
     frobenius:{title:'Frobenius groups',keys:['D3','D5','A4','D7','D9','C3rtD3','AGL15','C7rtC3','D11','D13','D15','C7rtC6','AGL18'],
       summary:'Transitive actions with strong restrictions on fixed points.',
       intro:'A Frobenius group acts transitively with nontrivial point stabilizers, and only the identity fixes two distinct points. The translations in an affine group form the Frobenius kernel. In A₄ acting on four letters, the kernel is the Klein four-group.'},
@@ -116,8 +123,12 @@
     extensions:{title:'Compare extensions',keys:['C8dotC4']},
     order48:{title:'Three groups of order 48',keys:['2O','GL23','S4xC2'],
       intro:'In each group {G}, only the identity and one other element {z} commute with every element. Together they form the center {Z(G)}. Pairing each {g} with {gz} gives 24 pairs that multiply like the permutations of four objects. This group of pairs is the central quotient, {G/Z(G) ≅ S_4}.'},
-    order32:{title:'Fourteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
-      intro:'There are 51 groups of order 32. Here are all seven abelian groups and seven of the 44 nonabelian groups. Which three nonabelian groups have no element of order 16?'},
+    wreathPair:{title:'Two wreath products of order 32',keys:['W4','WV'],pairView:true,
+      intro:'Ignore colors and arrowheads to see the same graph. In one group a traces a square. In the other, alternate a and b. Each blue edge swaps the two coordinates.'},
+    extraPair:{title:'Two extraspecial groups of order 32',keys:['Eplus','Eminus'],pairView:true,
+      intro:'Both centers have order two, and both central quotients are {C_2^4}. Highlight the elements of order two. Why are there 19 in one group and only 11 in the other?'},
+    order32:{title:'Eighteen groups of order 32',keys:Catalogue.entries.filter(e=>e.size===32).map(e=>e.key),
+      intro:'There are 51 groups of order 32. Here are all seven abelian groups and eleven of the 44 nonabelian groups. Which nonabelian groups have no element of order 16?'},
     lattices27:{title:'Matching lattices of order-27 groups',matched:true,alternateRanks:'staircase',keys:['C9xC3','C9rtC3'],
       intro:'Each group has ten subgroups. Which three subgroups of order three form a single conjugacy class in the semidirect product?'},
     lattices32:{alternateRanks:'halfturn',title:'Matching lattices of order-32 groups',matched:true,keys:['C8xC4','C8rt5C4'],
@@ -230,6 +241,40 @@
   const setsText=xs=>m(D.set(xs,s));
   const pick=(h,caption='')=>btn('pick-'+h.id,caption+m(N(h)),'pick');
   const lmfdb=()=>`<a class="outlink" href="https://www.lmfdb.org/Groups/Abstract/${size}.${A.gap}" target="_blank" rel="noopener noreferrer" title="Open ${plain(G)} in the LMFDB in a new tab or window">LMFDB ${icon('external',16)}</a>`;
+  // Commuting factors generating G are normal. Keep one concrete pair per
+  // unordered pair of factor types and intersection type.
+  const centralCache=new WeakMap(),centralChoice=new Map();
+  function centralPairs(a){
+    if(centralCache.has(a))return centralCache.get(a);
+    const found=new Map(),proper=a.subgroups.filter(h=>h.normal&&h.index>1);
+    for(const [i,x] of proper.entries())for(const y of proper.slice(i+1)){
+      if(x.members.length*y.members.length<=a.size)continue;
+      if(!x.gens.every(u=>y.gens.every(v=>a.mul(u,v)===a.mul(v,u))))continue;
+      const common=x.members.filter(u=>y.members.includes(u));
+      if(x.members.length*y.members.length!==a.size*common.length)continue;
+      const z=a.find(common),id=[x.type,y.type].sort().join('/')+'/'+z.type;
+      if(!found.has(id))found.set(id,[x,y,z]);
+    }
+    const pairs=[...found.values()].sort(([x],[y])=>x.type.localeCompare(y.type));
+    centralCache.set(a,pairs);
+    return pairs;
+  }
+  function centralCaption(a){
+    const pairs=centralPairs(a),index=centralChoice.get(a.key)||0;
+    const name=h=>/[×⋊]/.test(h.type)?'('+h.type+')':h.type;
+    const options=pairs.map(([x,y],i)=>btn('factors-'+a.key+'-'+i,
+      m(name(x))+' ∘ '+m(name(y)),'view-option',`aria-pressed="${index===i}"`)).join('');
+    const [x,y,z]=pairs[index],d=diagramsFor(a);
+    const labels=[x,y,z].map((h,i)=>'<span class="cp'+i+'">'+m(['A','B','A ∩ B'][i]+' = '+d.name(h,{notation:a.defaultNotation,types:false}))+'</span>');
+    return '<div class="central-caption"><div>'+options+'</div><div>'+labels.join(' ')+'</div></div>';
+  }
+  function markFactors(card,a){
+    const triple=centralPairs(a)[centralChoice.get(a.key)||0];
+    for(const node of card.querySelectorAll('[data-normal-id]')){
+      const index=triple.findIndex(h=>h.id===node.dataset.normalId);
+      for(let i=0;i<3;i++)node.classList.toggle('cp'+i,index===i);
+    }
+  }
   const comparison=$('comparison');
   comparison.addEventListener('change',e=>{
     if(e.target.id!=='poly-labels')return;
@@ -260,6 +305,8 @@
       ['Q8','The quaternion group','Every subgroup is normal. Q₈ cannot be written as a nontrivial semidirect product.'],
       ['Dic6','The dicyclic group of order 12','Start with the quaternion generators i and j. Keep j and replace i, a <span class="ordinal">4<sup>th</sup></span> root of unity, with the <span class="ordinal">6<sup>th</sup></span> root r = cos(π/3) + i sin(π/3).'],
       ['A4','The alternating group','The even permutations of four elements. Its Cayley graphs include the edge graphs of the truncated tetrahedron, cuboctahedron, and icosahedron.'],
+      ['SD8','The semidihedral group','The Galois group of '+m('x^8 − 2')+' over ℚ. Start with the 2 × 2 representation of '+m('D_8')+' and flip the sign of the lower-right entry of '+m('R')+'.'],
+      ['SA8','The semiabelian group','Has the same cycle graph and subgroup lattice as '+m('C_8 × C_2')+'.'],
       ['DQ8','The diquaternion group','Adjoin a reflection f from D₄ to the quaternion group Q₈. In quantum physics, this group is also known as the Pauli group.'],
       ['C7rtC3','A Frobenius group','With 21 elements, this is the smallest nonabelian group of odd order.'],
       ['SL23','Binary tetrahedral group','Along with S₄, it is one of the two smallest solvable groups of derived length three. Its elements can be represented by 24 unit quaternions.'],
@@ -276,7 +323,9 @@
     ['polyhedra','Rotate polyhedral Cayley graphs and compare their generators.'],
     ['compare24','How do the red triangles distinguish the two groups?'],
     ['order27','Compare element orders in the five groups, including the Heisenberg group.'],
-    ['order32','Compare the centers of the seven abelian groups and seven nonabelian examples.'],
+    ['order32','Compare the centers of the seven abelian groups and eleven nonabelian examples.'],
+    ['wreathPair','The same graph, with directed squares in one group and alternating colors in the other.'],
+    ['extraPair','Compare the involutions in two groups with the same central quotient.'],
     ['order48','How can three different groups give S₄ when you collapse their centers?'],
     ['order120','Find A₅ as a subgroup, a quotient, or both in each of these three groups.'],
     ['extensions','Which extensions of C₄ by C₈ split? Follow four steps to find out.']
@@ -338,7 +387,7 @@
     const rings=comparisonId==='compare16'||comparisonId==='compare32',half=examples[0].size/2,grid=comparisonId==='compare20';
     const label=x=>examples[0].word(x,examples[0].notationFor(config.notation));
     const poly=comparisonId==='polyhedra',flat=poly&&compareView==='graph';
-    const family=Object.hasOwn(families,comparisonId);
+    const family=Object.hasOwn(families,comparisonId)||config.pairView;
     const nativeLattice=lattice&&(family||poly||config.matched);
     const diagramsTab=['diagram','Subgroup diagrams'];
     const views=poly?[['solids','Rotate solids'],...comparisonViews,diagramsTab]:
@@ -376,6 +425,7 @@
       ${quaternion?`<div class="view-picker">
         ${!quotientGroups?btn('minusone',lattice?'Highlight ⟨−1⟩':'Highlight −1','view-option',`aria-pressed="${startVertex===2}"`):''}
         ${toggle('rotationquotient','Quotient by {±1}',!!quotientGroups)}</div>`:''}
+      ${config.abelian?toggle('includeabelian','Include abelian groups',examples.length>config.keys.length):''}
       ${paired?toggle('showlift','Highlight ⟨−1⟩ and its interval',lift):''}
       <div class="view-picker">${lattice?(config.alternateRanks?toggle('comparelayout',latticeLayoutName(config.alternateRanks),alternateRanksOn):'')+typeControl+toggle('comparenormal','Normal subgroups',compareNormal)+(diagram?'':toggle('compareclasses','Subgroup conjugacy classes',compareClasses)):
         compareView==='solids'?'':byOrder?toggle('comparecenter','Highlight centers',compareCenter):rings?'':toggle('abstract',grid?'Relabel the vertices':'Permutations',alternateView)}</div>
@@ -402,7 +452,7 @@
         const sourceName=action.key==='SL23'?'2T':action.type;
         const binaryName=comparisonId==='order24'&&a.key==='SL23'?'Binary tetrahedral':
           comparisonId==='order120'&&a.key==='2I'?'Binary icosahedral':'';
-        const splitName=comparisonId==='tetrahedral'&&({A4:'V_4 ⋊ C_3',SL23:'Q_8 ⋊ C_3'})[a.key];
+        const splitName=comparisonId==='wreathProducts'?({D4:'C_2 ≀ C_2',D3xC3:'C_3 ≀ C_2',A4xC2:'C_2 ≀ C_3',S4xC2:'C_2 ≀ S_3'})[a.key]:comparisonId==='tetrahedral'&&({A4:'V_4 ⋊ C_3',SL23:'Q_8 ⋊ C_3'})[a.key];
         const title=splitName?action.type+' ≅ '+splitName:binaryName?displayType(a):quotientGroups?a.type:quaternion?sourceName:comparisonId==='dicyclic'?'Dic_'+a.size/2:action.type;
         const detail=quotientGroups?sourceName+' / ⟨−1⟩':showOrder?'Order '+a.size:byOrder?(title===a.type?'':a.type):rings?'srs = '+label(a.mul(half,1)-half):
           grid?'ab = ba'+(a.k===1?'':'^'+a.k**3%5):(leftAction()?'|ba| = ':'|ab| = ')+a.order(a.step(...a.gens));
@@ -425,7 +475,7 @@
         return `<article class="sheet ${density}${diagram?' folded':''}" data-example="${action.key}">
           <div class="example-title"><h3>${m(title)}</h3>${binaryName||(detail?(showOrder&&!quotientGroups?detail:m(detail)):'')}</div>
           ${comparisonId==='symmetries'?'<div class="symmetry-caption">'+symmetryExamples[a.key]+'</div>':''}
-          ${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
+          ${config.abelian?centralCaption(a):''}${productLink}<div class="example-graph">${nativeLattice?d.lattice(state,kernel):lattice?'':compareView==='cycle'?d.cycle(state):d.cayley(state)}</div>
           <div class="example-result" aria-live="polite"></div>
           ${btn('group-'+target.key+(grid?'-'+action.k:''),'Explore '+m(target.type)+icon('arrow',15),'outlink')}
         </article>`;
@@ -437,6 +487,7 @@
     if(compareView==='solids'){
       return Polyhedra.mount(comparison.querySelector('.solids'),m,linkTo,groups);
     }
+    if(config.abelian&&lattice)comparison.querySelectorAll('article[data-example]').forEach((card,i)=>markFactors(card,groups[i]));
     if(nativeLattice){
       // Start wide drawings at the center of the lattice.
       for(const panel of comparison.querySelectorAll('.expansive .example-graph'))
@@ -536,7 +587,7 @@
       const config=comparisons[id];
       examples=config.product?catalog.productGroups(config.product):id==='compare20'?[1,2,3,4].map(k=>Catalogue.action20(k).withAction(side)):config.keys.map(groupFor);
       if(id==='compare20')for(const a of examples)a.example=groupFor(a.target);
-      compareView=config.matched?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
+      compareView=config.matched||config.abelian?'lattice':id==='polyhedra'?polyTab(tab):id==='order120'?'diagram':'graph';
       compareTypes=id==='polyhedra'?null:['nonsolvable','order120','order12','order48'].includes(id);
       alternateRanksOn=false;compareCenter=false;compareNormal=id==='nonsolvable';compareClasses=false;
       document.title=plain(config.title.replace(/[{}]/g,''))+' · Visual Algebra';
@@ -567,7 +618,7 @@
       menu('examples','Examples','Choose an example')+menu('families','Families','Choose a family')+
       menu('comparisons','Compare','Choose a comparison')+
       '<span class="guide-tools">'+conventionMenu()+
-      btn('howto',icon('help',16)+'How to use','view-option')+'</span></div>';
+      btn('howto',icon('help',17)+'How to use','guide-link')+'</span></div>';
   }
   function groupBar(){
     $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
@@ -1613,6 +1664,18 @@
         if(comparisonId==='polyhedra')history.replaceState(null,'',comparisonLink(comparisonId,v));
       }
       drawComparison();findAction(id).focus({preventScroll:true});return;
+    }
+    if(action==='includeabelian'){
+      const {keys,abelian}=families.centralProducts;
+      examples=examples.length>keys.length?examples.slice(0,keys.length):examples.concat(abelian.map(groupFor).sort((a,b)=>a.size-b.size));
+      drawComparison();findAction(id).focus({preventScroll:true});return;
+    }
+    if(action==='factors'){
+      const a=examples.find(g=>g.key===v),card=comparison.querySelector('article[data-example="'+v+'"]');
+      centralChoice.set(v,+b);
+      card.querySelector('.central-caption').outerHTML=centralCaption(a);
+      markFactors(card,a);
+      findAction(id).focus({preventScroll:true});return;
     }
     if(action==='abstract'){alternateView=!alternateView;drawComparison();findAction('abstract').focus({preventScroll:true});return}
     if(action==='groups'||action==='missing'){

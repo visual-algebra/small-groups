@@ -25,11 +25,11 @@ const A=require('../algebra.js');
       await click('menu-convention');await click('convention-left');
       assert.equal(await p.locator('.starter[data-example=D6]').getAttribute('href'),'#D6/rtl');
       await click('groups');
-      assert.equal(await count('#dialog .directory-row a[href$="/rtl"]'),130);
+      assert.equal(await count('#dialog .directory-row a[href$="/rtl"]'),134);
       await p.click('#dialog [data-sort=order]');
       await p.click('#dialog [data-do=missing-32]');
       assert.equal(await count('#dialog details'),32);
-      assert.equal(await count('#dialog details[open] .missing-ids a'),37);
+      assert.equal(await count('#dialog details[open] .missing-ids a'),33);
       assert.equal(await count('#dialog a[href$="/32.1"]'),0);
       assert.equal(await count('#dialog a[href$="/32.2"]'),1);
       assert.equal(await count('#dialog details[data-size="63"] + .order64'),1);
@@ -40,11 +40,11 @@ const A=require('../algebra.js');
       assert.equal(await count('#popup a[href$="/rtl"]'),6);
       await p.keyboard.press('Escape');
       await click('menu-convention');await click('convention-right');
-      assert.equal(await count('#group-list a'),130);
-      assert.equal(await count('.starters a:not([data-example])'),33);
+      assert.equal(await count('#group-list a'),134);
+      assert.equal(await count('.starters a:not([data-example])'),37);
       assert.deepEqual(await p.locator('.starters h2').allTextContents(),['Start with an example','Families','Compare groups']);
       assert.deepEqual(await p.locator('.starters [data-example]').evaluateAll(cards=>cards.map(c=>c.dataset.example)),
-        ['D6','Q8','Dic6','A4','DQ8','C7rtC3','SL23','S4xC2','A5']);
+        ['D6','Q8','Dic6','A4','SD8','SA8','DQ8','C7rtC3','SL23','S4xC2','A5']);
       for(const id of ['lattices27','lattices32','lattices64','lattices81']){
         assert.equal(await count('.compare-links > .starter[href="#'+id+'"]'),0);
         assert.equal(await count('.compare-links details [href="#'+id+'"]'),1);

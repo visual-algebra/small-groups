@@ -8,6 +8,10 @@ const Catalogue=(()=>{
     ['C9xC9',9,9,1,2],['C9rt4C9',9,9,4,4]
   ];
   const entries=[
+    ['Eplus','D_4 ∘ D_4',32,49,'Extraspecial group','Other named groups'],
+    ['Eminus','D_4 ∘ Q_8',32,50,'Extraspecial group','Other named groups'],
+    ['W4','C_4 ≀ C_2',32,11,'Wreath product','Other semidirect products'],
+    ['WV','V_4 ≀ C_2',32,27,'Wreath product','Other semidirect products'],
     ...Array.from({length:32},(_,i)=>{
       const n=i+1;
       const gap=n===30?4:[6,10,12,14,18,20,21,22,24,26,28].includes(n)?2:1;
@@ -841,11 +845,53 @@ const Catalogue=(()=>{
         `The subscript ${k} means that conjugating a by b gives a to the power ${k}. Compare the center and the normal subgroups with those of the direct product.`};
     return reverseProducts(model,'ab',model.gens,[n,m]);
   }
+  // Two copies of a four-element group, with t interchanging the coordinates.
+  function wreath32(klein){
+    const add=(x,y)=>klein?x^y:(x+y)%4;
+    const mul=(x,y)=>add(x&3,(y>>(x&16?2:0))&3)+4*add((x>>2)&3,(y>>(x&16?0:2))&3)+((x^y)&16);
+    const part=(x,a,b)=>klein?((x&1?a:'')+(x&2?b:'')):pow(a,x);
+    const word=x=>part(x&3,'a','b')+part((x>>2)&3,'c','d')+(x&16?'t':'')||'1';
+    const matrix=x=>{
+      const m=klein?2:1,n=2*m;
+      return Array.from({length:n*n},(_,i)=>{
+        const r=i/n|0,c=i%n;
+        if(c!==(r^(x&16?m:0)))return '0';
+        return klein?(x>>r&1?'−1':'1'):['1','i','−1','−i'][(x>>(2*r))&3];
+      });
+    };
+    return {geometry:'wreath',word,mul,matrix,gens:klein?[1,2,16]:[1,16],alternate:klein?[1,2,4,8,16]:[1,4,16],
+      matrixNames:klein?['A','B','T']:['A','T'],notation:{base:'Base and swap'},
+      alias:klein?'(V_4 × V_4) ⋊ C_2':'(C_4 × C_4) ⋊ C_2',
+      presentation:klein?'⟨a,b,c,d,t | a²=b²=c²=d²=t²=1, [x,y]=1 (x,y ∈ {a,b,c,d}), tat=c, tbt=d⟩':
+        '⟨a,c,t | a^4=c^4=t^2=1, ac=ca, tat=c⟩',
+      tip:'Remove t to see eight squares. Crossing a t-edge switches which coordinate the other generators change.'};
+  }
+  // Two commuting factors with their central involutions identified.
+  // Bits 0..3 encode a,b,c,d and bit 4 records the common sign.
+  function extra32(minus){
+    const mul=(x,y)=>{
+      const crossings=((x>>1)&y&5)^(minus?x&y&12:0);
+      return x^y^(((crossings^(crossings>>2)^(crossings>>3))&1)<<4);
+    };
+    const word=x=>(x&16?'−':'')+([...('abcd')].filter((_,i)=>x>>i&1).join('')||'1');
+    // Tensor products of X,Z and, for Q8, iX,iZ.
+    const matrix=x=>Array.from({length:16},(_,i)=>{
+      const c=i%4;
+      if((i>>2)!==(c^(x&1)^((x&4)>>1)))return '0';
+      const sign=(x>>4)^((x>>1)&c&1)^((x>>3)&(c>>1)&1);
+      return ['1','i','−1','−i'][(2*sign+(minus?((x>>2)&1)+(x>>3&1):0))%4];
+    });
+    return {geometry:'extraspecial',word,mul,matrix,gens:[1,2,4,8],alternate:[1,2,5,10],
+      matrixNames:['A','B','C','D'],notation:{sign:'Signed products'},
+      alias:minus?'D_4 ∘ Q_8 · Extraspecial group of minus type':'D_4 ∘ D_4 · Extraspecial group of plus type',
+      presentation:'⟨a,b,c,d,z | a²=b²=z²=1, c²=d²='+(minus?'z':'1')+', (ab)²=z, [c,d]=z, [a,c]=[a,d]=[b,c]=[b,d]=1⟩',
+      tip:'The two factors commute and meet in {⟨−1⟩}. Quotient by this common center to see {C_2^4}.'};
+  }
   function create(key){
     const entry=entries.find(e=>e.key===key);
     if(!entry)throw Error('Unknown example '+key);
     const pair=products.find(([id])=>id===key);
-    const model=pair?cyclicPair(pair):key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
+    const model=['W4','WV'].includes(key)?wreath32(key==='WV'):['Eplus','Eminus'].includes(key)?extra32(key==='Eminus'):pair?cyclicPair(pair):key==='C8dotC4'?nonsplit32():key==='DQ16'?diquaternion():entry.size===32&&entry.family==='Abelian'&&key!=='C16xC2'?twoPowerProduct(entry):key==='V4'?klein():key==='C6xV4'?sixByKlein():key==='C3rtD4'?threeBySquare():
       ['C7rtC3','C9rtC3','C3rtC8','C3rtC16','C3rtC32','C5rtC8','C5rtC16','C7rtC9'].includes(key)?metacyclic(key):
       ['Dic6xC2','D4xC3','Q8xC3','D3xC4','D3xV4','D3xC5','D5xC3'].includes(key)?directProduct(key):
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):

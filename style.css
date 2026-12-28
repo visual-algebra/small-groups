@@ -998,8 +998,8 @@ body:has(#right.wide.full) main.wrap{width:100%;max-width:none;padding:0}
 body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:has(.zoomed)) .viewport:has(.hex-lattice){height:clamp(360px, min(43vw, 59vh), 580px)}
 
 /* Shared entry point for examples, comparisons and the full catalogue. */
-#home-link{color:var(--forest);padding:7px;gap:5px;border-radius:7px}
-#home-link:hover,#directory a:hover,#directory summary:hover{background:var(--mint)}
+#home-link,.header .guide-link{color:var(--forest);padding:7px;gap:5px;border-radius:7px}
+#home-link:hover,.header .guide-link:hover,#directory a:hover,#directory summary:hover{background:var(--mint)}
 .header{flex-wrap:wrap}
 .header .tools:empty{display:none}
 #directory{max-width:1250px;margin:26px auto;padding-inline:clamp(12px,3vw,36px)}
@@ -1070,7 +1070,7 @@ body:not(.expanded,.triple):is([data-group=D6],[data-group=Dic12]) #right:not(:h
 }
 @media(max-width:650px){
   #home-link{grid-row:1;grid-column:2;justify-self:end;align-self:end;font-size:12px;padding:3px;gap:3px}
-  #home-link svg{width:14px;height:14px}
+  #home-link svg,.header .guide-link svg{width:14px;height:14px}
   .header:has(#tools:empty){grid-template-rows:30px 32px}
   .starter{gap:9px;font-size:14px}
   .starter img{width:46px;height:46px}
@@ -1377,3 +1377,14 @@ dialog:has(.coverage){width:min(650px,94vw)}
 .missing-ids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr))}
 .missing-ids a{justify-content:space-between;min-height:40px;gap:5px}
 .missing-ids .math{font-size:17px;color:var(--ink)}
+@media(min-width:1020px){
+  #comparison .many-cards[data-comparison=wreathProducts]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.central-caption>div{display:flex;justify-content:center;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:6px 0}
+.central-caption .view-option{padding:5px 8px}
+.central-caption .math{font-size:17px}
+#comparison .cp0{--cp:#154fb1;--cp-fill:#d4e7ff;color:var(--cp)}
+#comparison .cp1{--cp:#b22e30;--cp-fill:#ffdada;color:var(--cp)}
+#comparison .cp2{--cp:#752bb1;--cp-fill:#edd4ff;color:var(--cp)}
+#comparison .family-lattices .subnode:is(.cp0,.cp1,.cp2) .outline{fill:var(--cp-fill);stroke:var(--cp);stroke-width:3}
+#comparison .family-lattices .subnode:is(.cp0,.cp1,.cp2) :is(text,.sub-dot){fill:var(--cp);font-weight:bold}

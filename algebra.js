@@ -322,7 +322,12 @@ function finiteGroup(data){
   function extend(targets){
     const i=targets.length;
     if(i<gens.length){
-      for(const x of elements)if(order(x)===order(gens[i])&&!targets.includes(x))extend([...targets,x]);
+      for(const x of elements)if(order(x)===order(gens[i])&&!targets.includes(x)){
+        // Partial images already have to preserve commuting pairs.
+        if(data.geometry==='extraspecial'&&targets.some((y,j)=>
+          (mul(x,y)===mul(y,x))!==(mul(gens[i],gens[j])===mul(gens[j],gens[i]))))continue;
+        extend([...targets,x]);
+      }
       return;
     }
     const images=generatorImages(targets);
