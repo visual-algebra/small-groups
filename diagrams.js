@@ -1069,7 +1069,7 @@ function diagramsFor(A) {
       heights[k.id]=halfHeight;
       const traceOrder=s.lift?k.members.length/h.members.length:k.members.length;
       const target=s.lift&&!active(k)?'aria-disabled="true"':`role="button" tabindex="0" ${s.compare?'data-do="trace-'+traceOrder+'"':'data-sub="'+id+'"'}`;
-      nodes.push(`<g ${target} class="subnode ${cls}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
+      nodes.push(`<g ${target} class="subnode ${cls}" data-group-id="${id}"${normal?' data-interval="'+interval(k)+'"':''} transform="translate(${p})"${s.compare&&k.normal?' data-normal-id="'+id+'"':''}
         aria-label="${multi?'Conjugacy class of size '+k.conjugates.length+', ':''}${plain(name(byId[id],s))}, ${plain(typeLabel(k.type,s))}, order ${k.members.length}" aria-pressed="${!!picked}">
         <rect x="${-width/2}" y="-${halfHeight+2}" width="${width}" height="${2*halfHeight+4}" rx="11" class="target"/>
         ${overviewDots?'<circle class="sub-dot" r="48"/>':s.dots?'<circle class="sub-dot" r="11"/>':contents}

@@ -83,7 +83,7 @@
       intro:'Which symmetries preserve orientation? For a regular n-gon, the rotations form a cyclic group of order n. Adding reflections gives the dihedral group of order 2n. In three dimensions, look for S₄ twice. It describes all the symmetries of a tetrahedron and just the rotations of a cube.'},
     centralProducts:{title:'Central products',keys:['DQ8','DQ16','Eplus','Eminus','D3xC4','D4xC2','Q8xC2','Dic6xC2','D3xV4','D4xC3','Q8xC3'],
       summary:'Join two commuting factors along a common central subgroup.',
-      intro:'In these nonabelian examples, {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. Switch factorizations to see the factors in blue and red and their intersection in purple. We show one example for each choice of factor and intersection types.'},
+      intro:'In these nonabelian examples, {G = AB} with proper subgroups {A} and {B}. Every element of {A} commutes with every element of {B}, and {A ∩ B} is nontrivial. The factors appear in blue and red, their intersection in purple. Opposite sides of the diamond share a color. Click the selected product again to clear the highlighting. We show one example for each choice of factor and intersection types.'},
     wreathProducts:{title:'Wreath products',keys:['D4','D3xC3','A4xC2','W4','WV','S4xC2'],
       summary:'Permute identical factors, from two flips of a square to three axes of a cube.',
       intro:'The acting group permutes copies of the base group. Swap two factors to get {C_2 ≀ C_2 ≅ D_4} or {C_3 ≀ C_2 ≅ D_3 × C_3}. Cycling three binary factors gives {C_2 ≀ C_3 ≅ A_4 × C_2}. Compare the eight squares in the two groups of order 32. Finally, all cube symmetries form {C_2 ≀ S_3 ≅ S_4 × C_2}, with {S_3} acting on the three coordinate axes.'},
@@ -259,19 +259,35 @@
     return pairs;
   }
   function centralCaption(a){
-    const pairs=centralPairs(a),index=centralChoice.get(a.key)||0;
+    const pairs=centralPairs(a),index=centralChoice.get(a.key)??0;
     const name=h=>/[×⋊]/.test(h.type)?'('+h.type+')':h.type;
     const options=pairs.map(([x,y],i)=>btn('factors-'+a.key+'-'+i,
       m(name(x))+' ∘ '+m(name(y)),'view-option',`aria-pressed="${index===i}"`)).join('');
+    if(index<0)return '<div class="central-caption"><div>'+options+'</div><div>Select a product to highlight its factors.</div></div>';
     const [x,y,z]=pairs[index],d=diagramsFor(a);
     const labels=[x,y,z].map((h,i)=>'<span class="cp'+i+'">'+m(['A','B','A ∩ B'][i]+' = '+d.name(h,{notation:a.defaultNotation,types:false}))+'</span>');
     return '<div class="central-caption"><div>'+options+'</div><div>'+labels.join(' ')+'</div></div>';
   }
   function markFactors(card,a){
-    const triple=centralPairs(a)[centralChoice.get(a.key)||0];
-    for(const node of card.querySelectorAll('[data-normal-id]')){
-      const index=triple.findIndex(h=>h.id===node.dataset.normalId);
-      for(let i=0;i<3;i++)node.classList.toggle('cp'+i,index===i);
+    const triple=centralPairs(a)[centralChoice.get(a.key)??0];
+    for(const el of card.querySelectorAll('.subnode,.cover,.class-ring'))
+      el.classList.remove('cp0','cp1','cp2','cp-muted','cp-blue','cp-red');
+    if(!triple)return;
+    const [x,y,z]=triple;
+    const inside=(h,k)=>a.contains(k.members,h.members);
+    // Opposite intervals correspond under the diamond theorem.
+    const intervals=[[z,x],[z,y],[y,null],[x,null]].map(([lo,hi])=>
+      new Set(a.subgroups.filter(h=>inside(lo,h)&&(!hi||inside(h,hi))).map(h=>h.id)));
+    for(const node of card.querySelectorAll('.subnode,.class-ring')){
+      const id=node.dataset.groupId??node.dataset.members.split(' ')[0];
+      const index=triple.findIndex(h=>h.id===id);
+      if(index>=0&&node.dataset.groupId)node.classList.add('cp'+index);
+      if(!intervals.some(set=>set.has(id)))node.classList.add('cp-muted');
+    }
+    for(const edge of card.querySelectorAll('.cover')){
+      const {bottom,top}=edge.dataset;
+      const i=intervals.findIndex(set=>set.has(bottom)&&set.has(top));
+      edge.classList.add(i<0?'cp-muted':i%2?'cp-red':'cp-blue');
     }
   }
   const comparison=$('comparison');
@@ -1665,7 +1681,7 @@
     }
     if(action==='factors'){
       const a=examples.find(g=>g.key===v),card=comparison.querySelector('article[data-example="'+v+'"]');
-      centralChoice.set(v,+b);
+      centralChoice.set(v,(centralChoice.get(v)??0)===+b?-1:+b);
       card.querySelector('.central-caption').outerHTML=centralCaption(a);
       markFactors(card,a);
       findAction(id).focus({preventScroll:true});return;

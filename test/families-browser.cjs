@@ -39,6 +39,12 @@ const {pathToFileURL}=require('node:url');
       await p.goto(url+'#'+id);
       if(id==='centralProducts'){
         assert.equal(await p.locator('.subnode.cp2').count(),11);
+        const dq=p.locator('article[data-example="DQ8"]');
+        for(const cls of ['.cover.cp-blue','.cover.cp-red','.subnode.cp-muted','.cover.cp-muted'])
+          assert.ok(await dq.locator(cls).count());
+        await click('factors-DQ8-0');
+        assert.equal(await dq.locator('.cp-muted,.cp-blue,.cp-red,.cp0,.cp1,.cp2').count(),0);
+        assert.equal(await p.locator('.subnode.cp2').count(),10);
         await click('factors-DQ8-1');
         assert.equal(await p.locator('[data-example="DQ8"] .cp0[data-normal-id="h1"]').count(),1);
         for(const c of ['cp0','cp1','cp2'])assert.equal(await p.locator('.subnode.'+c).count(),11);
