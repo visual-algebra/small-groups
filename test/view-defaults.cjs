@@ -90,6 +90,14 @@ const {pathToFileURL}=require('node:url');
       const sizes=await p.locator('.lattice-zoom .subnode text').evaluateAll(nodes=>nodes.map(n=>+n.getAttribute('font-size')));
       assert.ok(sizes.length>=78&&Math.min(...sizes)>=.9*Math.max(...sizes));
       assert.equal(await p.locator('#classes [data-member]').count(),32);
+      const presentation=()=>p.locator('.presentation').textContent();
+      assert.match(await presentation(),/⟨a,b,c,d \|/);
+      await click('menu-gens');
+      await click('gens-alt');
+      assert.match(await presentation(),/x = ac, y = bd.*⟨a,b,x,y \|/);
+      await click('gens-rf');
+      assert.match(await presentation(),/⟨a,b,c,d \|/);
+      await click('done');
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}

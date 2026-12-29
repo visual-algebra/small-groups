@@ -924,7 +924,9 @@ const Catalogue=(()=>{
     return {geometry:'extraspecial',word,mul,matrix,gens:[1,2,4,8],alternate:[1,2,5,10],
       matrixNames:['A','B','C','D'],notation:{sign:'Signed products'},
       alias:minus?'D_4 ∘ Q_8 · Extraspecial group of minus type':'D_4 ∘ D_4 · Extraspecial group of plus type',
-      presentation:'⟨a,b,c,d,z | a²=b²=z²=1, c²=d²='+(minus?'z':'1')+', (ab)²=z, [c,d]=z, [a,c]=[a,d]=[b,c]=[b,d]=1⟩',
+      presentation:'⟨a,b,c,d | a^2=b^2=(ab)^4=1, c^2=d^2='+(minus?'(ab)^2':'1')+', [c,d]=(ab)^2, [a,c]=[a,d]=[b,c]=[b,d]=1⟩',
+      // x=ac and y=bd commute because the two central signs cancel.
+      alternatePresentation:'⟨a,b,x,y | a^2=b^2=(ab)^4=1, x^2=y^2='+(minus?'(ab)^2':'1')+', [a,y]=[b,x]=(ab)^2, [a,x]=[b,y]=[x,y]=1⟩',
       tip:'The two factors commute and meet in {⟨−1⟩}. Quotient by this common center to see {C_2^4}.'};
   }
   function create(key){

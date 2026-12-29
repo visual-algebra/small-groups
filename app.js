@@ -171,6 +171,10 @@
       if(A.key==='A4'&&s.notation==='perm')return m('a = '+W(4)+', x = '+W(1));
       if(A.key==='SL23'&&A.same(s.gens,A.graphGens))return m(s.notation==='quat'?'R = −u,  S = i':'R = a,  S = aba,  R^6 = S^4 = (RS)^3 = 1');
       if(A.key==='SL23'&&s.notation==='quat')return m('a = −u, b = ku, u = (−1−i−j−k)/2');
+      if(A.geometry==='extraspecial'){
+        if(A.same(s.gens,A.alternate))return m('x = '+W(5)+', y = '+W(10))+ ' '+m(A.alternatePresentation);
+        return (A.same(s.gens,A.gens)?'':'Standard presentation ')+m(A.presentation);
+      }
       if(A.key==='V4')return m(A.presentation);
       if(A.factors||A.key==='C2x4'||A.key==='C4xV4')return m(G+' ≅ '+A.alias);
       if(s.notation==='add')return m(G+' ≅ ℤ_'+size);
