@@ -12,7 +12,7 @@ const {pathToFileURL}=require('node:url');
     for(const file of ['index.html','dist/Small Groups Explorer.html']){
       await p.goto(pathToFileURL(file).href+'#D4');
       const click=id=>p.locator('[data-do="'+id+'"]').first().click();
-      const views=()=>p.locator('#workspace>.sheet').evaluateAll(xs=>xs.map(x=>x.dataset.view));
+      const views=()=>p.locator('#workspace>[data-view]').evaluateAll(xs=>xs.map(x=>x.dataset.view));
       const initial=await views();
       assert.deepEqual(initial,['graph','cycle','lattice']);
       assert.ok(await p.locator('#middle:visible .vertex').count());
@@ -35,6 +35,25 @@ const {pathToFileURL}=require('node:url');
       await click('close');
       await drag('.tabs');
       assert.deepEqual(await views(),five);
+      await p.locator('#right [data-sub="f"]').first().click();
+      for(const width of [1280,900,390]){
+        await p.setViewportSize({width,height:900});
+        const panels=await p.locator('#workspace>[data-view]').evaluateAll(xs=>xs.map(x=>x.getBoundingClientRect().toJSON()));
+        const controls=await p.locator('#explore').boundingBox();
+        const next=width===1280?3:width===900?2:1;
+        assert.ok(controls.y>=panels[next-1].bottom&&controls.y+controls.height<=panels[next].top);
+      }
+      await p.setViewportSize({width:1280,height:900});
+      await click('clear');
+      assert.ok(await p.locator('#explore').isHidden());
+      const heading=p.locator('th[data-col="1"] button');
+      await heading.click();
+      assert.ok(await p.locator('#left .vertex.dim').count());
+      await heading.click();
+      assert.equal(await p.locator('#left .vertex.dim').count(),0);
+      await heading.click();
+      await p.locator('[data-view="table"] [data-do="clear"]').click();
+      assert.equal(await p.locator('#left .vertex.dim').count(),0);
       const links=[];
       for(const view of five){
         const panel=p.locator('#workspace>[data-view="'+view+'"]');
@@ -66,6 +85,11 @@ const {pathToFileURL}=require('node:url');
       await p.waitForSelector('#workspace.five');
       assert.deepEqual(await views(),five);
       assert.equal(await p.locator('td[data-product]').count(),24*24);
+      await p.goto(pathToFileURL(file).href+'#Eminus?view=all');
+      await p.waitForSelector('body[data-group="Eminus"] .lattice-zoom');
+      const sizes=await p.locator('.lattice-zoom .subnode text').evaluateAll(nodes=>nodes.map(n=>+n.getAttribute('font-size')));
+      assert.ok(sizes.length>=78&&Math.min(...sizes)>=.9*Math.max(...sizes));
+      assert.equal(await p.locator('#classes [data-member]').count(),32);
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}

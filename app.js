@@ -669,7 +669,8 @@
   function generators(){
     const cs=D.palette(s.gens);
     const limit=A.key==='S4'?3:s.notation==='perm'&&n>3&&A.geometry!=='truncated'?1:A.custom&&A.key!=='DQ16'&&s.gens.some(x=>W(x).length>3)?2:A.key==='C2x4'?4:3;
-    const text = s.gens.length ? s.gens.slice(0,limit).map(g=>legend(g,cs)).join('')+(s.gens.length>limit?'+'+(s.gens.length-limit):''):'None';
+    const text = s.gens.length ? s.gens.slice(0,limit).map(g=>legend(g,cs)).join('')+(s.gens.length>limit?`<span class="gen-more">+${s.gens.length-limit}</span>`:'')
+      +(limit>2&&s.gens.length>2?`<span class="gen-compact">+${s.gens.length-2}</span>`:''):'None';
     return menu('gens',text,'Change generators','gen-select');
   }
   function wordForm(id){
@@ -727,6 +728,8 @@
     s.view=primary;
     const workspace=$('workspace');
     workspace.classList.toggle('five',allFive());
+    const inlineControls=allFive()&&!document.body.classList.contains('expanded');
+    if(!inlineControls&&$('explore').parentElement===workspace)workspace.after($('explore'));
     if(allFive()){
       hosts.lower=rest[1];
       hosts.classes='classes';
@@ -741,9 +744,11 @@
     }
     const order=views.map(v=>Object.keys(hosts).find(id=>panelKind(hosts[id])===v));
     if(!s.triple)order.splice(1,0,'middle');
+    if(inlineControls)order.splice(3,0,'explore');
     order.forEach((id,i)=>{
       const panel=$(id);
       if(workspace.children[i]!==panel)workspace.insertBefore(panel,workspace.children[i]);
+      if(id==='explore')return;
       panel.dataset.view=hosts[id]||'';
       panel.setAttribute('aria-label',viewNames()[hosts[id]]||'');
     });
@@ -814,7 +819,8 @@
     expand(view==='classes'?'classes':lattice?'right':'left');
   }
   function graphFoot(view){
-    return `<span class="caption-text">${caption(view)}</span>`;
+    const clear=view==='table'&&H()?btn('clear','Clear selection','switch-view','title="Clear selection (Esc)"'):'';
+    return `<span class="caption-text">${caption(view)}</span>${clear}`;
   }
   function toolbar(side,view=s.view) {
     const h=H();
@@ -1027,6 +1033,8 @@
     scaleObserver.observe(scroller);
   }
   function draw() {
+    const oldTable=$('workspace').querySelector('.table-wrap');
+    const tableScroll=oldTable&&$('right').dataset.group===A.key&&[oldTable.scrollLeft,oldTable.scrollTop];
     const h=H(),left=$('left'),right=$('right'),middle=$('middle');
     document.querySelector('.presentation').innerHTML=presentation();
     document.body.classList.toggle('permutations',s.notation==='perm'&&n>3);
@@ -1083,6 +1091,7 @@
     $('explore').hidden=s.showClasses && !h;
     $('classes').hidden=!s.showClasses;
     $('classes').innerHTML=s.showClasses?elementPanel():'';
+    if(tableScroll)$('workspace').querySelector('.table-wrap')?.scrollTo(...tableScroll);
     if(s.classMember!==null)markMember(s.showClasses?s.classMember:null);
   }
 
@@ -1962,9 +1971,11 @@
     }
     if(action==='pick'||action==='node'||action==='vertex'){
       const k=action==='vertex'?A.generated([Number(v)]).id:v;
-      if(action==='node' && k===s.selected)select(null);
-      else select(k,action==='node' && s.normal && s.view==='graph' && A.byId[k].normal?'quotient':'elements');
-      if(action==='vertex')s.element=Number(v);
+      if(k===s.selected&&(action==='node'||action==='vertex'&&s.element===Number(v)))select(null);
+      else{
+        select(k,action==='node' && s.normal && s.view==='graph' && A.byId[k].normal?'quotient':'elements');
+        if(action==='vertex')s.element=Number(v);
+      }
     }
     if(id==='clear')select(null);
     if(action==='product'){

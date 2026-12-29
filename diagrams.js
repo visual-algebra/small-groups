@@ -907,6 +907,9 @@ function diagramsFor(A) {
     const scales=custom&&!s.chart;
     const spacing=scales?Math.min(...custom.ys.slice(1).map((y,i)=>y-custom.ys[i])):Infinity;
     const wideOverview=scales&&!s.zoom&&groups===A.subgroups&&(A.key==='C2x5'||A.key==='C4xC2x3'||A.key==='S4xC2'&&!diagram);
+    // Long diagonal covers pass very close to the middle ranks here.
+    // Fit text to its own slot and mask the edges behind it, as in the overview.
+    const fixedDetail=scales&&s.zoom&&!s.mini&&['extraspecial','wreath'].includes(A.geometry)&&!s.chart;
     const denseLabels=scales&&!s.zoom&&!diagram&&!s.mini&&groups===A.subgroups&&
       ['S4xC2','WV','Eplus','Eminus','C4xC2x3','S5','A5xC2','2I','A5'].includes(A.key);
     const overviewDots=wideOverview&&A.key==='C2x5'&&!s.mini;
@@ -1048,7 +1051,7 @@ function diagramsFor(A) {
       let font=chart?Math.min(20,(width-2)/em(str)):custom?fontSize(str,width,limit):str.includes(',')?(n===6?(s.notation==='st'?16:22):23):s.notation==='perm'&&n===3?18:str.length>=7?17:str.length>=6&&s.notation==='st'?20:24;
       let halfHeight=openHeisRow?40:heis?31:fitRow?Math.ceil(maxFont*.72):hexagon?(stacked?39:29):chart?(stacked?19:13):groups.length>=98&&stacked?36:overview?46:compact&&stacked?leading+24:custom?.compact?29:compact?23:20;
       let stretch=1;
-      if(largeLabels&&!denseLabels){
+      if(largeLabels&&!denseLabels&&!fixedDetail){
         const natural=(width-6)/units;
         // Keep the order-eight row at the same height in both label modes.
         // Longer quotient names still need the usual fitting rule.
@@ -1068,9 +1071,9 @@ function diagramsFor(A) {
       // Condense only labels that have run out of horizontal space.
       const fitted=label(0,0,str,font,stretch);
       let denseText;
-      if(denseLabels){
+      if(denseLabels||fixedDetail){
         const room=Math.max(24,slots[k.id]-6);
-        const target=A.key==='S4xC2'?99:Math.min(96,custom.width*.014,spacing*.36);
+        const target=fixedDetail?36:A.key==='S4xC2'?99:Math.min(96,custom.width*.014,spacing*.36);
 
         const parts=pair&&em(str)*target>room?str.split(', '):[str];
         const split=Math.ceil(parts.length/2);
@@ -1322,6 +1325,10 @@ function diagramsFor(A) {
     }
     const remaining=A.elementClasses.slice(),tiles=new Map();
     const blocks={
+      // Extraspecial groups of order 32. Stack each x over −x, with
+      // separate cells for the two central elements at the upper left.
+      '1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2':['acdefghi','bcdefghi','jklmnopq','jklmnopq'],
+      '1,1,2,2,2,2,2,3,3,4,4,4,6,6,6':['abccdd','eeffgg','hhhiii','jjkkll','jjkkll','mmmmmm','nnnnnn','oooooo'],
       '1,1,1,3,3,3,4,4,4,4,4,4':['abbb','cccc','dddd','efff','gggg','hhhh','ijjj','kkkk','llll'],
       '1,10,15,20,20,24,30':[...Array(5).fill('gggffffeeeed'),'gggffffcbbbd',...Array(4).fill('gggaaaaabbbd')],
       '1,1,12,12,12,12,15,15,20,20':['eeeedddddd','eeeedddddd','eeeecbbbbb','aaaaabbbbb','aaaaabbbbb','aaaaabbbbb',
@@ -1363,7 +1370,21 @@ function diagramsFor(A) {
     const signature=remaining.map(c=>c.length).sort((a,b)=>a-b).join(',');
     const template=blocks[signature];
     if(!template){
-      // All classes of an abelian group are singletons.
+      // Never use raw element order for an unfamiliar nonabelian group.
+      // A box spanning nonadjacent members would cover intervening classes.
+      if(remaining.length!==size){
+        remaining.sort((a,b)=>a.length-b.length);
+        const cols=remaining.reduce((n,c)=>Math.max(n,c.length),Math.ceil(Math.sqrt(size)));
+        const grid=[[]];
+        for(const c of remaining){
+          if(grid.at(-1).length+c.length>cols){
+            while(grid.at(-1).length<cols)grid.at(-1).push(null);
+            grid.push([]);
+          }
+          grid.at(-1).push(...c);
+        }
+        return {grid,classes:remaining};
+      }
       const cols=size===32?8:[5,6,4,7,8,9,3].find(n=>size%n===0)||Math.min(size,6);
       return {grid:Array.from({length:Math.ceil(size/cols)},(_,i)=>elements.slice(i*cols,(i+1)*cols)),classes:remaining};
     }

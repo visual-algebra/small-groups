@@ -1459,8 +1459,18 @@ dialog:has(.coverage){width:min(650px,94vw)}
 }
 #workspace.five #classes{margin:0}
 #workspace.five #classes .class-body{flex:1;align-content:center;gap:16px}
-@media(min-width:1050px){
+#workspace.five>#explore{display:block;grid-column:1/-1;grid-row:2;margin:0}
+@media(min-width:961px){
   body.triple:not(.expanded) #workspace.five:has(#lower){grid-template-columns:repeat(6,minmax(0,1fr))}
   #workspace.five>.sheet:nth-child(-n+3):not(.full){grid-column:span 2}
-  #workspace.five>.sheet:nth-child(n+4):not(.full){grid-column:span 3}
+  #workspace.five>.sheet:nth-child(n+5):not(.full){grid-column:span 3}
+}
+
+/* Reserve space for the label picker beside longer generating sets. */
+#left .gen-compact{display:none}
+@container (max-width:610px){
+  #left .gen-select:has(.gen-compact) :is(.legend:nth-child(n+3),.gen-more){display:none}
+  #left .gen-select .gen-compact{display:inline}
+  #left .options:has(.gen-compact){padding-inline:12px;gap:6px}
+  #left .options:has(.gen-compact) :is(div,.choose){gap:6px}
 }
