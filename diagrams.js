@@ -388,7 +388,7 @@ function diagramsFor(A) {
     const bg=byClass ? symColors[x] : look.colors[x] || (cycle && s.cycleColor?symColors[x]:'#dfe1e3');
     return `<g transform="translate(${p})" ${target} ${s.byOrder&&A.center.members.includes(x)?'data-central':''} tabindex="0" role="button" class="vertex ${look.dim[x]?'dim':''} ${active?'active':''}"
       aria-label="${plain(w)}, ${showOrder?'Order '+A.order(x):actions[x]}. ${description}">
-      ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="${disc(s)+5}"/><circle r="${disc(s)}" class="disc" fill="${bg}"/>
+      ${s.squares?square(x,byClass?bg:s.mode==='elements'?null:look.colors[x]):`<circle class="halo" r="${disc(s)+5}"/><circle r="${disc(s)}" class="disc"${byClass||cycle&&s.cycleColor&&!look.colors[x]?' data-class-fill="true"':''} fill="${bg}"/>
       ${s.matrices?matrixLabel(x,s):s.bare?'':showOrder?label(0,0,String(A.order(x))):elementLabel(0,0,w,vertexFont(w,s),disc(s))}`}
     </g>`;
   }

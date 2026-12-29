@@ -22,10 +22,16 @@ const route='D6',expected=3;
         assert.equal(await pkg.isVisible(),false);
         const generic=await box.locator('textarea').inputValue();
         assert.match(generic,/\\begin\{tikzpicture\}/);
-        assert.doesNotMatch(generic,/undefined|NaN|Infinity/);
+        assert.doesNotMatch(generic,/undefined|NaN|Infinity|vaColor/);
         await select.selectOption('va');
         assert.deepEqual(await download(pkg),fs.readFileSync('visualalgebra.sty'));
         const code=await box.locator('textarea').inputValue();
+        if(!i)assert.match(code,/\\colorlet\{/);
+        for(const picture of [generic,code]){
+          assert.doesNotMatch(picture,/vaColor|line width=[0-9]/);
+          assert.match(picture,/\\def\\[A-Za-z]+Width\{/);
+          assert.ok(picture.includes('scale=\\labelScale'));
+        }
         if(!i)for(const style of ['rr','bb'])assert.ok(code.includes('\\path['+style+','));
         await box.locator('.primary').click();
         await box.getByText('Copied!',{exact:true}).waitFor();
@@ -34,6 +40,14 @@ const route='D6',expected=3;
         await page.keyboard.press('Escape');
         await box.waitFor({state:'hidden'});
       }
+      await page.locator('[data-do=cyclecolors]').click();
+      await page.locator('#left .view-tikz').click();
+      for(const format of ['generic','va']){
+        await page.locator('#tikz-view select').selectOption(format);
+        const code=await page.locator('#tikz-view textarea').inputValue();
+        for(const name of ['classFill','rEdge','fEdge'])assert.ok(code.includes('{'+name+'}'),name);
+      }
+      await page.keyboard.press('Escape');
       console.log(file,'passed');
     }
   }finally{await browser.close()}
