@@ -213,7 +213,7 @@ The [C₄ × C₂² lattice](https://visual-algebra.github.io/small-groups/#C4xV
 
 Hover over the center to see Z(G), its generators and its elements. **Subgroup conjugacy classes** outlines every class, including singletons. **Normal subgroups** independently gives the singletons dashed green outlines and pale green shading. With both switches on, each singleton keeps just one outline.
 
-Choose **Pop out** on a Cayley graph, cycle graph, subgroup lattice or subgroup diagram to open that panel in a new tab. Try [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2). Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
+Choose the **Pop out** icon next to Expand in any panel header to open that panel in a new tab. Try [S₄](https://visual-algebra.github.io/small-groups/#lattice-S4) or [A₄ × C₂](https://visual-algebra.github.io/small-groups/#lattice-A4xC2). Some wide lattices open zoomed in. Scroll to see more subgroups. The index and order scales stay aligned with the rows. The magnifying glass switches between the full lattice and the zoomed view. Hover over a subgroup to emphasize its immediate connections.
 
 The C₂⁵ overview shows all 374 subgroups as dots, with 155 each on the order-four and order-eight levels. Zoom in to read their generators. In C₂⁵ and C₄ × C₂³, select a nontrivial proper subgroup H and turn on **Focus on subgroup** to display just the subgroups contained in H or containing H. Clear the selection to return to the full lattice. In **Group properties**, enter a page number to explore the 9,999,360 automorphisms of C₂⁵ without loading them all at once.
 
@@ -239,7 +239,8 @@ For polygons, choose words with the rotation or reflection on the left, the adja
 
 These examples start in the default left-to-right convention.
 
-- Choose **Three views**. Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. Open a panel title to change the view, or pick an already visible view to swap panels. Try the Cayley table between the graph and the lattice. The subgroup lattice and subgroup diagram are two modes of the same panel. The views stack on smaller screens.
+- **Layout** opens a picker for two views, three views (the default), or **All five**. Drag cards or panel headers to swap views, or use the arrows in the picker. All five includes the Cayley table and conjugacy classes below the three diagrams.
+- Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. Open a panel title to change the view, or pick an already visible view to swap panels. Try the Cayley table between the graph and the lattice. The subgroup lattice and subgroup diagram are two modes of the same panel. The views stack on smaller screens.
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
 - Choose **Two reflections** under Generators, then open **Square**. Chapter 2 uses s = f and t = fr. The four dashed axes are s, t, sts and tst. The quarter-turn is st = r. Use **Labels** to switch between words independently of the generator choices.
 - Hover over a vertex to see its centralizer. Click a vertex or a reflection axis and select the subgroup in the **Centralizer** row to highlight all elements that commute with it.

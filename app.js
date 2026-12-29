@@ -234,7 +234,6 @@
   const titled=(action,title,k)=>btn(action,icon(k),'icon-btn',`title="${title}" aria-label="${title}"`);
   const menu=(id,body,aria,cls='')=>btn('menu-'+id,body+icon('down',15),'choose '+cls,`aria-haspopup="true" aria-expanded="false" aria-label="${aria}"`);
   const conventionMenu=()=>menu('convention',direction(),'Read products '+readingOrder(),'convention');
-  const tab=(a,text,ic,active)=>btn(a,icon(ic)+text,'tab',`aria-pressed="${active}"`);
   const toggle=(id,title,active)=>btn(id,'<span class="track"></span>'+title,'switch',`role="switch" aria-checked="${active}"`);
   const badge=(txt,cls='')=>`<span class="badge ${cls}">${txt}</span>`;
   const setsText=xs=>m(D.set(xs,s));
@@ -658,8 +657,7 @@
       btn('howto',icon('help',17)+'How to use','guide-link')+'</span></div>';
   }
   function groupBar(){
-    $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('triple',icon('columns')+'Three views','view-option','aria-pressed="false"')+
-      btn('classes',icon('boxes')+'Conjugacy classes','view-option','aria-pressed="false" aria-controls="classes"')+'</div>'+
+    $('tools').innerHTML='<div class="view-tools">'+conventionMenu()+btn('workspace',icon('columns')+'Layout','view-option','aria-haspopup="dialog"')+'</div>'+
       btn('reset',icon('reset',16)+'Reset','quiet')+btn('help',icon('help',17)+'Guide','quiet');
     $('intro').innerHTML=`<div class="identity">
       ${menu('group',m(displayType(A))+'<span>'+groupName()+'</span>','Choose a group example','group-title')}
@@ -696,9 +694,10 @@
       power:'Powers',add:'Residues',root:'Roots',pauli:'Pauli',st:m('s, t')
     })[s.notation]||m(A.gens.map(W).join(', '));
   }
-  const hasTable=()=>s.triple?s.panels.includes('table'):s.view==='table';
+  const hasTable=()=>s.panels.includes('table');
+  const allFive=()=>s.panels.length===5;
   const viewNames=()=>({graph:'Cayley graph',cycle:'Cycle graph',table:'Cayley table',
-    ...(!A.dic&&A.shape?{square:A.shape}:{}),lattice:'Subgroup lattice',diagram:'Subgroup diagram'});
+    ...(allFive()?{classes:'Conjugacy classes'}:!A.dic&&A.shape?{square:A.shape}:{}),lattice:'Subgroup lattice',diagram:'Subgroup diagram'});
   const subgroupView=()=>s.diagram?'diagram':'lattice';
   const panelKind=view=>['diagram','lattice'].includes(view)?'subgroups':view;
   function choosePanel(index,view){
@@ -714,20 +713,34 @@
     else if(['left','right'].includes(s.mode))s.sort=s.mode;
   }
   function showGraph(){
-    if(s.triple&&!s.panels.includes('graph'))choosePanel(s.panels.findIndex(v=>v!=='subgroups'),'graph');
+    if(!s.panels.includes('graph'))choosePanel(s.panels.findIndex(v=>v!=='subgroups'),'graph');
     s.view='graph';
   }
   // Graph transitions and lattice zoom keep their own DOM hosts, even when
   // the reader changes their positions. Move the hosts into reading order.
   function arrangePanels(){
-    const views=s.triple?s.panels:[s.view,null,'subgroups'];
-    const elements=views.filter(v=>v&&v!=='subgroups');
+    const views=s.panels;
+    const elements=views.filter(v=>v!=='subgroups'&&v!=='classes');
     const primary=elements.includes('graph')?'graph':elements[0];
     const rest=elements.filter(v=>v!==primary);
-    const hosts={left:primary,middle:rest[0],right:views.includes('subgroups')?subgroupView():rest[1]};
+    const hosts={left:primary,middle:s.triple?rest[0]:null,right:views.includes('subgroups')?subgroupView():rest.at(-1)};
     s.view=primary;
     const workspace=$('workspace');
-    const order=s.triple?views.map(v=>Object.keys(hosts).find(id=>panelKind(hosts[id])===v)):['left','middle','right'];
+    workspace.classList.toggle('five',allFive());
+    if(allFive()){
+      hosts.lower=rest[1];
+      hosts.classes='classes';
+      if(!$('lower')){
+        const lower=document.createElement('section');
+        lower.id='lower';lower.className='sheet';
+        workspace.append(lower);
+      }
+    }else{
+      $('lower')?.remove();
+      if($('classes').parentElement===workspace)$('explore').after($('classes'));
+    }
+    const order=views.map(v=>Object.keys(hosts).find(id=>panelKind(hosts[id])===v));
+    if(!s.triple)order.splice(1,0,'middle');
     order.forEach((id,i)=>{
       const panel=$(id);
       if(workspace.children[i]!==panel)workspace.insertBefore(panel,workspace.children[i]);
@@ -739,9 +752,9 @@
   // Pop-outs share the same static document, including the offline build.
   // Encode only display choices and group indices, never HTML or labels.
   const viewFlags=['showOrder','matrices','bare','squares','signed','types','mini','index','order',
-    'normal','subClasses','colorClasses','cycleColor','focus','collapsed','hideLoops'];
+    'normal','subClasses','colorClasses','cycleColor','focus','collapsed','hideLoops','individual','classNormalizers'];
   function popout(view){
-    if(!['graph','cycle','diagram','lattice'].includes(view)||document.body.classList.contains('detached'))return '';
+    if(document.body.classList.contains('detached'))return '';
     const params=new URLSearchParams(),defaults=fresh();
     for(const flag of viewFlags)if(s[flag]!==defaults[flag])params.set(flag,+s[flag]);
     if(s.notation!==defaults.notation)params.set('labels',s.notation);
@@ -752,13 +765,18 @@
       if(s.gens.join()!==defaults.gens.join())params.set('gens',s.gens.join());
     }
     if(H()){params.set('sub',s.selected);params.set('mode',s.mode)}
+    if(view==='classes'&&s.classMember!==null)params.set('member',s.classMember);
+    if(view==='table'&&s.sort)params.set('sort',s.sort);
     const href=linkTo(view+'-'+A.key)+(params.size?'?'+params:'');
-    return `<a class="outlink popout" href="${href}" target="_blank" rel="noopener" aria-label="Pop out ${viewNames()[view]}">Pop out ${icon('external',14)}</a>`;
+    return `<a class="outlink popout" title="Pop out" draggable="false" href="${href}" target="_blank" rel="noopener" aria-label="Pop out ${viewNames()[view]||'Conjugacy classes'}">${icon('external',17)}</a>`;
   }
   function openPanel(view,query,detached=true){
     const p=new URLSearchParams(query);
     const lattice=panelKind(view)==='subgroups';
-    if(!lattice)s.view=view;
+    if(detached){
+      s.triple=false;
+      s.panels=[lattice||view==='classes'?'graph':view,'subgroups'];
+    }else if(!lattice&&!s.panels.includes(view))choosePanel(0,view);
     s.diagram=view==='diagram';
     const latticeLayout=p.get('latticeLayout');
     if(lattice&&groupGeometry.latticeLayouts(A.key).includes(latticeLayout))s.latticeLayout=latticeLayout;
@@ -776,7 +794,9 @@
       layout==='factor'&&bases.some(b=>A.same(b.gens,s.gens)))s.layout=layout;
     if(view==='graph'&&(p.get('from')==='polyhedra'||s.layout.startsWith('polyhedral')))s.atTip=false;
     if(p.has('atTip'))s.atTip=p.get('atTip')==='1';
+    if(view==='classes'&&p.has('member')&&A.elements.includes(+p.get('member')))s.classMember=+p.get('member');
     const h=A.subgroups.find(k=>k.id===p.get('sub'));
+    if(view==='table'&&h&&['left','right'].includes(p.get('sort')))s.sort=p.get('sort');
     if(h){
       s.selected=h.id;
       if(['left','right','quotient','compare','normalizer'].includes(p.get('mode')))s.mode=p.get('mode');
@@ -791,17 +811,17 @@
       return;
     }
     document.body.classList.add('detached');
-    expand(lattice?'right':'left');
+    expand(view==='classes'?'classes':lattice?'right':'left');
   }
   function graphFoot(view){
-    return `<span class="caption-text">${caption(view)}</span>${view==='table'?'':tikzButton}${popout(view)}`;
+    return `<span class="caption-text">${caption(view)}</span>`;
   }
   function toolbar(side,view=s.view) {
     const h=H();
     if(side==='right'&&panelKind(view)==='subgroups') return `<div class="options">
        <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}
        ${s.latticeLayout?menu('ranks','Layout','Subgroup lattice layout','layout-select'):''}</div>
-       <div class="end">${view==='table'?'':tikzButton}${popout(view)}
+       <div class="end">
        ${titled('menu-axis','Order and index settings','settings')}</div>
       </div>`;
     const notation=menu('notation',labelTitle(),'Element labels');
@@ -814,19 +834,14 @@
     return `<div class="options"><div>${left}</div><div>Labels ${notation}</div></div>`;
   }
   function tabs(side) {
-    const left=side==='left', big=$(side).classList.contains('full');
+    const big=$(side).classList.contains('full');
     const graphName=s.mode==='quotient' && s.collapsed ? (H().normal?'Quotient graph':'Action graph'):'Cayley graph';
     const view=$(side).dataset.view;
     const slot=s.panels.indexOf(panelKind(view));
     const title=view==='graph'?graphName:viewNames()[view];
-    const items = s.triple?menu('panel'+slot,icon(view)+title,'Panel '+(slot+1)+' · '+title+' · Choose view','panel-choice') :
-      left ? tab('view-graph',graphName,'graph',s.view==='graph')+
-      tab('view-cycle','<span>Cycle<span class="long-name"> graph</span></span>','cycle',s.view==='cycle')+
-      tab('view-table','<span class="table-name"><span class="long-name">Cayley </span>table</span>','table',s.view==='table')+
-      (A.dic||!A.shape?'':tab('view-square',A.shape,'square',s.view==='square')) :
-      tab('lattice','Subgroup lattice','lattice',!s.diagram)+tab('diagram','Subgroup diagram','diagram',s.diagram);
+    const items=menu('panel'+slot,icon(view==='classes'?'boxes':view)+title,'Panel '+(slot+1)+' · '+title+' · Choose view','panel-choice');
     const zoom=panelKind(view)==='subgroups'&&canZoom()?titled('zoom',s.zoom?'Fit lattice':'Zoom in on lattice',s.zoom?'fit':'zoom'):'';
-    return `<div class="tabs">${items}${zoom}${titled('expand-'+side,big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div>`;
+    return `<div class="tabs" data-slot="${slot}" draggable="${!big}">${items}<div class="panel-actions">${zoom}${tikzButton}${popout(view)}${titled('expand-'+side,big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div></div>`;
   }
   const matrixNote=()=>A.key==='A5'?'5 × 5 permutation matrices':A.key==='C2x5'?'5 × 5 real diagonal matrices':A.modulus?m('ℤ_'+A.modulus)+' · Entries modulo '+A.modulus:A.root&&A.matrix(0).length>4?m('ζ = ζ_'+A.root):A.geometry==='plane'&&A.key!=='C6xC3'?m('GL_'+Math.sqrt(A.matrix(0).length)+'(ℂ), ζ = ζ_3'):A.key==='AGL15'?'Affine matrices · Entries modulo 5':A.key==='SL23'?m('SL_2(ℤ_3)')+' · Entries modulo 3':A.matrix(0).length===16?'4 × 4 matrices':A.matrix(0).length===9?
     '3 × 3 matrices':A.key==='V4'||size<=2?'Real matrices':A.key==='DQ8'?m('XY = iZ, YZ = iX, ZX = iY'):A.root&&A.root!==4?'<span>'+m('ζ = ζ_'+A.root+' = e')+'<sup>2π'+m('i')+'/'+A.root+'</sup></span>':m('i^2 = −1');
@@ -938,13 +953,10 @@
     if(s.mode==='normalizer'||s.mode==='compare')return 'Blue cosets belong to the normalizer.';
     return H() ? m(N(H()))+' · '+H().members.length+(H().id==='e'?' element':' elements') : cycleSummary();
   }
-  function classToggle(){
-    return btn('classpanel',s.showClasses?'Hide':'Show','class-toggle',
-      `aria-expanded="${s.showClasses}" aria-label="${s.showClasses?'Hide':'Show'} conjugacy classes"`);
-  }
   function elementPanel(){
-    const abelian=A.center.id==='G';
-    return `<div class="class-intro"><div class="class-heading"><h2>Conjugacy classes</h2>${classToggle()}</div>
+    const abelian=A.center.id==='G',big=$('classes').classList.contains('full');
+    const header=allFive()?tabs('classes'):`<div class="tabs"><h2>${icon('boxes')} Conjugacy classes</h2><div class="panel-actions">${tikzButton}${popout('classes')}${titled('expand-classes',big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div></div>`;
+    return `${header}<div class="class-body"><div class="class-intro">
       <p>${A.elementClasses.length} ${size===1?'class':'classes'} · ${abelian?'All singletons':m(size+' = '+A.elementClasses.map(c=>c.length).sort((a,b)=>a-b).join(' + '))}</p>
       ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
       ${abelian?'':toggle('individual','Individual element',s.individual)}
@@ -952,7 +964,7 @@
       </div>
       ${D.classPartition(s)}
       <div class="box-guide"><span><i class="central"></i> Center ${m('Z(G) = '+(abelian?'G':D.set(A.center.members,s)))}</span>
-      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div>`;
+      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div></div>`;
   }
   // Keep the two scales against the sides of the panel, including when a
   // tall lattice leaves space between its viewBox and the panel edges.
@@ -1019,8 +1031,6 @@
     document.querySelector('.presentation').innerHTML=presentation();
     document.body.classList.toggle('permutations',s.notation==='perm'&&n>3);
     document.body.classList.toggle('triple',s.triple);
-    findAction('triple').setAttribute('aria-pressed',s.triple);
-    findAction('classes').setAttribute('aria-pressed',s.showClasses);
     middle.hidden=!s.triple;
     const hosts=arrangePanels(),subgroups=panelKind(hosts.right)==='subgroups';
     const img=s.view==='graph' && s.mode==='quotient' && s.collapsed ? D.collapsed(s,h) :
@@ -1045,6 +1055,7 @@
       return tabs(id)+toolbar(id,view)+`<div class="viewport">${({cycle:D.cycle,table:D.table,square:D.axes})[view](s,h)}</div>
         <div class="caption">${graphFoot(view)}</div>`;
     }
+    if(allFive())$('lower').innerHTML=extraPanel('lower',hosts.lower);
     middle.innerHTML=s.triple?extraPanel('middle',hosts.middle):'';
     const previousLattice=right.dataset.group===A.key&&right.dataset.focus===String(s.focus)&&right.querySelector('.lattice-zoom');
     const oldScroll=previousLattice&&{left:previousLattice.scrollLeft,top:previousLattice.scrollTop};
@@ -1070,10 +1081,8 @@
     emphasizeCovers(h);
     $('explore').innerHTML=explorer(h);
     $('explore').hidden=s.showClasses && !h;
-    $('classes').hidden=false;
-    $('classes').classList.toggle('folded',!s.showClasses);
-    $('classes').innerHTML=s.showClasses?elementPanel():
-      `<div class="class-heading"><h2>Conjugacy classes</h2>${classToggle()}</div>`;
+    $('classes').hidden=!s.showClasses;
+    $('classes').innerHTML=s.showClasses?elementPanel():'';
     if(s.classMember!==null)markMember(s.showClasses?s.classMember:null);
   }
 
@@ -1235,7 +1244,7 @@
       return '<h3>Choose view</h3>'+Object.entries(viewNames()).map(([view,name])=>{
         const other=s.panels.indexOf(panelKind(view));
         const active=other===slot&&(panelKind(view)!=='subgroups'||view===subgroupView());
-        return choice('panel-'+slot+'-'+view,icon(view)+name,active,other>=0&&other!==slot?'Swap with panel '+(other+1):'');
+        return choice('panel-'+slot+'-'+view,icon(view==='classes'?'boxes':view)+name,active,other>=0&&other!==slot?'Swap with panel '+(other+1):'');
       }).join('');
     }
     if(key==='convention')return `<h3>How to read products</h3>`+options([
@@ -1422,7 +1431,7 @@
       <h3>Read products ${readingOrder()}</h3>
       <p>With this setting, following a generator ${m('g')} from ${m('x')} takes you to ${m(leftAction()?'gx':'xg')}. The direction menu changes how you multiply permutations, follow arrows and act on cosets.</p>
       <h3>Connect the views</h3>
-      <p>Select a subgroup in the lattice to highlight its elements. Show its left or right cosets, then choose Quotient to collapse them. Three views opens by default. Select a panel title to switch to a Cayley table.</p>
+      <p>Select a subgroup in the lattice to highlight its elements. Show its left or right cosets, then choose Quotient to collapse them. Choose Layout for two or three views, with optional conjugacy classes below. All five adds the Cayley table alongside conjugacy classes.</p>
       <h3>Compare groups</h3>
       <p>Use Visual Catalog to browse one kind of diagram across groups. Families collects related groups, while Compare puts examples side by side. Try ${link('order8','all five groups of order 8')} and select order 4. Which groups have elements of that order?</p>
     </div>`;
@@ -1430,7 +1439,7 @@
   function guide(){
     return `<div class="guide"><h3>Read products ${readingOrder()}</h3>
       <p>Follow a generator ${m('g')} from ${m('x')} to ${m(leftAction()?'gx':'xg')}. If your generators span a proper subgroup, its ${A.opposite} cosets are the connected components. Collapsing ${side} cosets gives the action ${m(actionFormula())}. In the table the entry in row ${m('x')} and column ${m('y')} is always ${m('xy')}.</p>
-      <h3>Choose three views</h3><p>Open any panel title to change its view. Choose a view that is already open to swap the two panels. Try the Cayley table in the middle, then select a subgroup and sort by its cosets.</p></div>`+groupGuide();
+      <h3>Arrange views</h3><p>Choose Layout for two or three views, with optional conjugacy classes below. All five adds the Cayley table alongside conjugacy classes. Drag a panel header to swap views. Open any panel title to change its view. Choose a view that is already open to swap the two panels. Try the Cayley table in the middle, then select a subgroup and sort by its cosets.</p></div>`+groupGuide();
   }
   function groupGuide(){
     if(A.custom)return `<div class="guide">
@@ -1628,10 +1637,111 @@
       const r=dialog.getBoundingClientRect();moveDialog(r.x,r.y);
     }
   });
+  function showAllFive(){
+    s.beforeFive={panels:s.panels,showClasses:s.showClasses};
+    s.showClasses=true;
+    s.triple=true;
+    s.panels=['graph','cycle','subgroups','table','classes'];
+  }
+  const slotView=i=>s.panels[i]==='subgroups'?subgroupView():s.panels[i];
+  function layoutDialog(focus){
+    const slots=s.panels.map((_,i)=>{
+      const view=slotView(i);
+      const move=(j,label,arrow)=>btn('swap-'+i+'-'+j,arrow,'quiet',
+        `aria-label="Move panel ${i+1} ${label}" ${s.panels[j]?'':'disabled'}`);
+      return `<div class="layout-card" draggable="true" data-slot="${i}">
+        <div>${move(i-1,'left','←')}<strong>Panel ${i+1}</strong>${move(i+1,'right','→')}</div>
+        ${icon(view==='classes'?'boxes':view,44)}
+        <select data-layout-slot="${i}" aria-label="Panel ${i+1} view">${Object.entries(viewNames()).map(([id,name])=>
+          `<option value="${id}" ${view===id?'selected':''}>${name}</option>`).join('')}</select></div>`;
+    }).join('');
+    dialog.removeAttribute('style');
+    dialog.innerHTML=`<div class="dialog-heading"><h2 id="dialog-title">Layout</h2>${titled('close','Close','close')}</div>
+      <div class="dialog-body layout-body">
+        <div>${[2,3,5].map(n=>btn('viewcount-'+n,n===2?'Two views':n===3?'Three views':'All five','view-option',`aria-pressed="${s.panels.length===n}"`)).join('')}</div>
+        <p>Drag the cards or use the arrows to swap views. You can also drag a panel header on the page.</p>
+        <div class="layout-cards">${slots}</div>
+        <div>${allFive()?'':toggle('classvisibility','Show conjugacy classes below',s.showClasses)}${btn('close','Done','primary')}</div>
+      </div>`;
+    if(!dialog.open)dialog.showModal();
+    if(focus)dialog.querySelector(focus)?.focus();
+  }
+  function updateLayout(i,view){
+    choosePanel(i,view);
+    draw();
+    if(dialog.open)layoutDialog(`[data-layout-slot="${i}"]`);
+  }
+  dialog.addEventListener('change',e=>{
+    if(e.target.matches('[data-layout-slot]'))updateLayout(+e.target.dataset.layoutSlot,e.target.value);
+  });
+  let dragged=null;
+  function clearDrag(){
+    document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));
+    dragged=null;
+  }
+  document.addEventListener('dragstart',e=>{
+    const slot=e.target.closest('[data-slot][draggable=true]');
+    if(!slot||e.target.closest('a'))return;
+    dragged=slot;
+    e.dataTransfer.effectAllowed='move';
+    e.dataTransfer.setData('text/plain',viewNames()[slotView(+slot.dataset.slot)]);
+  });
+  function dropTarget(e){
+    if(!dragged)return;
+    const target=e.target.closest('.layout-card')||e.target.closest('#workspace>.sheet')?.querySelector('.tabs');
+    if(target&&target!==dragged&&target.parentElement.closest('dialog')===dragged.parentElement.closest('dialog'))return target;
+  }
+  document.addEventListener('dragover',e=>{
+    if(!dragged)return;
+    const target=dropTarget(e);
+    document.querySelectorAll('.drop-target').forEach(el=>el.classList.toggle('drop-target',el===target));
+    if(target){e.preventDefault();target.classList.add('drop-target')}
+  });
+  document.addEventListener('dragend',clearDrag);
+  document.addEventListener('drop',e=>{
+    const target=dropTarget(e);
+    if(!target)return;
+    e.preventDefault();
+    const view=slotView(+dragged.dataset.slot);
+    clearDrag();
+    closePop();
+    updateLayout(+target.dataset.slot,view);
+  });
   function handle(id,keyboard,origin) {
     const [action,v,b]=id.split('-');
     const keep=['toggle','gens','basis','side','axis'].includes(action) || id==='clear-gens';
     const oldMenu=popKey, inMenu=isOpen();
+    if(action==='workspace'){
+      closePop();
+      const full=document.querySelector('.sheet.full');
+      if(full){expand(full.id);draw()}
+      return layoutDialog();
+    }
+    if(action==='swap')return updateLayout(+b,slotView(+v));
+    if(action==='viewcount'||action==='classvisibility'){
+      if(action==='classvisibility'){
+        s.showClasses=!s.showClasses;
+        if(!s.showClasses)s.classMember=null;
+      }
+      else if(+v!==s.panels.length){
+        if(allFive()){
+          s.panels=s.beforeFive.panels.slice();
+          s.showClasses=s.beforeFive.showClasses;
+          if(!s.showClasses)s.classMember=null;
+          if(!viewNames().square&&s.panels.includes('square')){
+            s.panels[s.panels.indexOf('square')]=['graph','cycle','table','subgroups'].find(k=>!s.panels.includes(k));
+          }
+        }
+        s.triple=+v!==2;
+        if(+v===5)showAllFive();
+        else if(!s.triple&&s.panels.length===3)s.spare=s.panels.splice(1,1)[0];
+        else if(s.panels.length===2)s.panels.splice(1,0,[s.spare,'cycle','graph','subgroups','table'].find(kind=>
+          kind&&(kind!=='square'||viewNames().square)&&!s.panels.includes(kind)));
+        choosePanel(0,slotView(0));
+      }
+      draw();
+      return layoutDialog(`[data-do="${id}"]`);
+    }
     if(action==='menu'){
       if(v==='group'&&browseOrder)browseOrder=size;
       return openMenu(v,keyboard&&v==='convention'?'convention-'+side:null);
@@ -1791,7 +1901,7 @@
       const previous=s, previousDefault=A.defaultNotation, wasCustom=A.custom, wasDic=A.dic, twoReflections=!A.custom&&!A.dic&&A.same(s.gens,[n,size-1]);
       useGroup(v);
       s=fresh();
-      for(const key of ['triple','panels','showOrder','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','classNormalizers','individual','colorClasses','cycleColor'])s[key]=previous[key];
+      for(const key of ['triple','panels','beforeFive','spare','showOrder','matrices','view','index','order','types','mini','diagram','subClasses','normal','showClasses','classNormalizers','individual','colorClasses','cycleColor'])s[key]=previous[key];
       if(!A.custom&&!wasCustom&&previous.notation!==previousDefault&&(wasDic===A.dic||['rs','sr'].includes(previous.notation)))s.notation=previous.notation;
       if((!A.shape||A.dic) && s.view==='square')s.view='graph';
       if((!A.shape||A.dic)&&s.panels.includes('square')){
@@ -1805,21 +1915,10 @@
     if(action==='reset'||action==='preset') {
       const triple=s.triple;
       s=fresh();
-      if(action==='preset')s.triple=triple;
+      if(action==='preset'&&!triple){s.triple=false;s.panels=['graph','subgroups']}
       if(v==='quotient'){s.normal=true;select(A.derived.id,'quotient');s.collapsed=true}
       const full=document.querySelector('.full');
       if(full)expand(full.id);
-    }
-    if(action==='triple'){
-      const full=document.querySelector('.full');
-      if(full)expand(full.id);
-      s.triple=!s.triple;
-      if(s.triple&&['quotient','failure'].includes(s.mode))showGraph();
-      if(hasTable()&&['left','right'].includes(s.mode))s.sort=s.mode;
-      if(!hasTable())s.sort='';
-    }
-    if(action==='classes'||action==='classpanel'){
-      s.showClasses=!s.showClasses;
     }
     if(action==='classnormalizers')s.classNormalizers=!s.classNormalizers;
     if(action==='individual')s.individual=!s.individual;
@@ -1832,19 +1931,12 @@
     if(action==='subclasses')s.subClasses=!s.subClasses;
     if(action==='loops')s.hideLoops=!s.hideLoops;
     if(action==='expand')expand(v);
+    const changeClasses=action==='panel'&&panelKind(b)==='subgroups'&&s.panels.includes('subgroups')&&b!==subgroupView();
     if(action==='panel'){
       const full=document.querySelector('.full');
       if(full)expand(full.id);
       choosePanel(+v,b);
     }
-    if(action==='view'){
-      s.view=v; s.collapsed=false;
-      if(v==='table'||v==='square'){s.bare=false;s.squares=false;s.matrices=false}
-      if(v==='table' && ['left','right'].includes(s.mode))s.sort=s.mode;
-      if(['quotient','failure'].includes(s.mode)) s.mode='elements';
-    }
-    const changeClasses=(action==='diagram'&&!s.diagram)||(action==='lattice'&&s.diagram);
-    if(action==='diagram'||action==='lattice')s.diagram=action==='diagram';
     if(action==='focus')s.focus=!s.focus;
     if(action==='zoom')s.zoom=!s.zoom;
     if(action==='normal')s.normal=!s.normal;
@@ -1967,7 +2059,7 @@
       btn?.focus({preventScroll:true});
     }
     const h=H();
-    if(action==='classes' && s.showClasses && matchMedia('(min-width:901px)').matches)$('classes').scrollIntoView({block:'nearest'});
+
     if(action==='mode'){
       if(matchMedia('(min-width:901px)').matches)$('explore').scrollIntoView({block:'nearest'});
       else if(v==='quotient'||v==='failure')$('left').scrollIntoView({block:'start'});
@@ -1996,7 +2088,7 @@
     document.querySelectorAll('[data-box]').forEach(el=>{
       if(A.same(members,el.dataset.box.split(',').map(Number)))el.classList.add('box-active');
     });
-    if(item.hasAttribute('data-coset'))$('counts').innerHTML=setsText(members);
+    if(item.hasAttribute('data-coset')&&$('counts'))$('counts').innerHTML=setsText(members);
   }
   // Redraw just the quotient so the slider, keyboard focus and pointer
   // capture remain in place while edges follow the moved coset.
@@ -2116,7 +2208,7 @@
       el.classList.toggle('class-centralizer',matches(central,el.dataset.sub));
       el.classList.toggle('class-normalizer',matches(normalizers,el.dataset.sub));
     }
-    $('counts').innerHTML=counts();
+    if($('counts'))$('counts').innerHTML=counts();
     highlightBox(markedBox());
     const scroller=$('right').querySelector('.lattice-zoom');
     // The class key can wrap and change the height available to the lattice.
@@ -2144,14 +2236,14 @@
         if(!e.detail)$('classes').querySelector(`[data-member="${x}"]`).closest('button').focus({preventScroll:true});
       }
       markMember(classTargets(s.classMember).members.includes(x)?null:x);
-      $('announce').textContent=$('counts').textContent;
+      $('announce').textContent=$('counts')?.textContent||target.getAttribute('aria-label');
       return;
     }
     if(target.matches('[data-box],[data-coset]')){
       const prev=markedBox();
       prev?.setAttribute('aria-pressed','false');
       if(prev!==target)target.setAttribute('aria-pressed','true');
-      $('counts').innerHTML=counts();
+      if($('counts'))$('counts').innerHTML=counts();
       return highlightBox(markedBox());
     }
     const {do:id,v,sub}=target.dataset;
@@ -2165,7 +2257,7 @@
       if(s.classMember!==null)return markMember(null);
       if(markedBox()){
         markedBox().setAttribute('aria-pressed','false');
-        highlightBox(null);$('counts').innerHTML=counts();return;
+        highlightBox(null);if($('counts'))$('counts').innerHTML=counts();return;
       }
       const full=document.querySelector('.full');
       if(full) handle('expand-'+full.id,true);
@@ -2247,7 +2339,7 @@
       const panel=item.closest('.sheet'),foot=panel?.querySelector('.caption-text');
       if(foot&&!foot.querySelector('button'))foot.innerHTML=caption(panel.dataset.view);
     }
-    $('counts').innerHTML=counts();
+    if($('counts'))$('counts').innerHTML=counts();
     highlightBox(markedBox());
   }
   const main=document.querySelector('main');
@@ -2400,7 +2492,7 @@
 
   function route(){
     const [fragment,query]=location.hash.slice(1).split('?');
-    const popped=fragment.match(/^(graph|cycle|diagram|lattice)-/)?.[1];
+    const popped=fragment.match(/^(graph|cycle|diagram|lattice|classes|table|square)-/)?.[1];
     const [routeKey,reading]=fragment.slice(popped?popped.length+1:0).split('/');
     const page=routeKey==='simple'?'nonsolvable':routeKey;
     side=reading==='rtl'?'left':'right';
@@ -2444,10 +2536,11 @@
     }
     if(comparing)return;
     $('intro').hidden=$('workspace').hidden=false;
-    if(popped)openPanel(popped,query);
+    if(popped&&(popped!=='square'||(!A.dic&&A.shape)))openPanel(popped,query);
     else if(query){
       const params=new URLSearchParams(query),view=params.get('view');
-      if(['graph','cycle','lattice','diagram'].includes(view))openPanel(view,query,false);
+      if(view==='all')showAllFive();
+      else if(['graph','cycle','lattice','diagram'].includes(view))openPanel(view,query,false);
     }
     groupBar();draw();
   }

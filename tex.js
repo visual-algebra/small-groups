@@ -255,13 +255,54 @@ function viewTikZ(svg,name){
   updateCode();
 }
 
+// Tables and partitions use HTML for keyboard navigation. Project their cells
+// into the SVG exporter so both TeX formats share colors and label handling.
+function gridForTikZ(host){
+  const grid=host.querySelector('table,.boxes');
+  const table=grid.matches('table'),bounds=grid.getBoundingClientRect();
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${bounds.width} ${bounds.height}`);
+  svg.setAttribute('aria-label',table?'Cayley table':'Conjugacy classes');
+  svg.style.cssText='position:fixed;left:-100000px;pointer-events:none';
+  function add(tag,attrs,parent=svg){
+    const el=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+    parent.append(el);
+    return el;
+  }
+  function write(node,text){
+    if(node.nodeType===3)text.append(node.textContent);
+    else if(node.matches('sup,sub'))add('tspan',{'font-size':'71%',dy:node.matches('sup')?'-.56em':'.22em'},text).textContent=node.textContent;
+    else node.childNodes.forEach(child=>write(child,text));
+  }
+  for(const cell of grid.querySelectorAll(table?'td,th':'[data-box]')){
+    const css=getComputedStyle(cell),r=cell.getBoundingClientRect();
+    const w=table?bounds.width/grid.rows.length:r.width,h=table?bounds.height/grid.rows.length:r.height;
+    const x=table?cell.cellIndex*w:r.left-bounds.left,y=table?cell.parentElement.rowIndex*h:r.top-bounds.top;
+    add('rect',{x,y,width:w,height:h,fill:css.backgroundColor,stroke:table?'white':'#273542'});
+    if(table){
+      if(cell.classList.contains('vcut'))add('line',{x1:x,y1:y,x2:x,y2:y+h,stroke:'#63757c'});
+      if(cell.parentElement.matches('.break'))add('line',{x1:x,y1:y,x2:x+w,y2:y,stroke:'#63757c'});
+    }
+    for(const item of table?[cell]:cell.querySelectorAll('[data-member]')){
+      const label=item.querySelector('.math')||item,b=item.getBoundingClientRect();
+      const font=Math.min(parseFloat(getComputedStyle(label).fontSize),(table?w:b.width)*1.65/Math.max(1,label.textContent.trim().length));
+      write(label,add('text',{x:table?x+w/2:b.left+b.width/2-bounds.left,y:(table?y+h/2:b.top+b.height/2-bounds.top)+font*.3,'font-size':font,fill:'#131f23'}));
+    }
+  }
+  document.body.append(svg);
+  return svg;
+}
+
 const tikzButton='<button type="button" class="view-tikz" aria-haspopup="dialog">View TikZ</button>';
 document.addEventListener('click',event=>{
   const trigger=event.target.closest('.view-tikz');
   if(!trigger)return;
   event.stopPropagation();
-  const host=trigger.closest('.workspace,.card,.cayley,.fiber-domain,.pane,.figure,article[data-panel],dialog,#left,#middle,#right');
-  const svg=host.matches('.workspace')?host.querySelector('.scroll svg.lattice'):host.querySelector('svg.drawing,svg.figure,svg.lattice');
+  const host=trigger.closest('.workspace,.card,.cayley,.fiber-domain,.pane,.figure,article[data-panel],dialog,#left,#middle,#right,#lower,#classes');
+  const grid=host.matches('#classes,[data-view=table]');
+  const svg=grid?gridForTikZ(host):host.matches('.workspace')?host.querySelector('.scroll svg.lattice'):host.querySelector('svg.drawing,svg.figure,svg.lattice');
   const name=(svg.getAttribute('aria-label')||'diagram').replace(/[^a-z0-9]+/gi,'-').slice(0,70);
   viewTikZ(svg,name);
+  if(grid)document.getElementById('tikz-view').addEventListener('close',()=>svg.remove(),{once:true});
 },true);
