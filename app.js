@@ -794,14 +794,14 @@
     expand(lattice?'right':'left');
   }
   function graphFoot(view){
-    return `<span class="caption-text">${caption(view)}</span>${popout(view)}`;
+    return `<span class="caption-text">${caption(view)}</span>${view==='table'?'':tikzButton}${popout(view)}`;
   }
   function toolbar(side,view=s.view) {
     const h=H();
     if(side==='right'&&panelKind(view)==='subgroups') return `<div class="options">
        <div>Labels ${menu('types',s.mini?'Cycle graphs':s.types?'Isomorphism types':'Generators','Subgroup labels')}
        ${s.latticeLayout?menu('ranks','Layout','Subgroup lattice layout','layout-select'):''}</div>
-       <div class="end">${popout(view)}
+       <div class="end">${view==='table'?'':tikzButton}${popout(view)}
        ${titled('menu-axis','Order and index settings','settings')}</div>
       </div>`;
     const notation=menu('notation',labelTitle(),'Element labels');

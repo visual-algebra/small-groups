@@ -282,3 +282,7 @@ node test/families-browser.cjs
 ```
 
 Only the last six commands need the Playwright package and an installed copy of Google Chrome. The browser checks cover both the source and the portable build, including animations and viewport widths from 320 to 1440 pixels.
+
+## View TikZ
+
+Choose **View TikZ** on a diagram to copy its editable picture or download a standalone TeX document. **Generic TikZ** uses `tikz` and `amssymb`. Choose **visualalgebra.sty** for the book’s notation and colors. Download the package beside the standalone file and put it in the same folder as your document. Both formats work offline.
