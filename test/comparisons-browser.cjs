@@ -25,7 +25,7 @@ const {pathToFileURL}=require('node:url');
     await p.goto(url+'#D4');
     assert.equal(await p.locator('h1').textContent(),'Small group explorer');
     await click('menu-group');
-    assert.equal(await count('#popup [data-do^="group-"]'),136);
+    assert.equal(await count('#popup [data-do^="group-"]'),137);
     assert.equal(await count('#popup :last-child.comparison-list button'),37);
     await click('browse-order');
     await click('order-16');
@@ -37,7 +37,7 @@ const {pathToFileURL}=require('node:url');
     await click('order-27');
     assert.equal(await count('[data-order="27"] .item'),5);
     await click('browse-family');
-    assert.equal(await count('#popup [data-do^="group-"]'),136);
+    assert.equal(await count('#popup [data-do^="group-"]'),137);
     await click('order27');
     const rowCounts=selector=>p.locator('#comparison article').evaluateAll((cards,sel)=>cards.map(card=>card.querySelectorAll(sel).length),selector);
     assert.deepEqual(await rowCounts('.vertex'),[27,27,27,27,27]);
@@ -308,7 +308,7 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await count('[data-do="layout-factor"].chosen'),1);
     await p.keyboard.press('Escape');
     assert.equal(await count('#left .vertex'),24);
-    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32']){
+    for(const key of ['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32','Q64']){
       await group(key);
       const positions=()=>p.locator('#left .vertex').evaluateAll(els=>els.map(el=>el.getAttribute('transform')));
       const initial=await positions();

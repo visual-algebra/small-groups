@@ -100,6 +100,11 @@ function smallType(xs,order,commute,square){
   if(m===27||m===32){
     const abelian=xs.every(x=>xs.every(y=>commute(x,y)));
     if(m===27)return abelian?'C_9 × C_3':'C_9 ⋊ C_3';
+    if(orders.includes(16)&&!abelian){
+      const involutions=orders.filter(x=>x===2).length;
+      if(involutions===1)return 'Q_32';
+      if(involutions===17)return 'D_16';
+    }
     if(orders.includes(16))return abelian?'C_16 × C_2':'SA_16';
     return abelian?'C_8 × C_4':'C_8 ⋊_5 C_4';
   }

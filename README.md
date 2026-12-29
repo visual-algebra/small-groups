@@ -2,7 +2,7 @@
 
 [Launch Small group explorer](https://visual-algebra.github.io/small-groups/) · [Visual Algebra apps](https://visual-algebra.github.io/) · [YouTube videos](https://www.math.clemson.edu/~macaule/visualalgebra/youtube/index.html)
 
-An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 136 examples covering every isomorphism type through order 31, eighteen groups of order 32, and selected groups of orders 36, 40, 42, 48, 56, 60, 63, 64, 72, 80, 81, 96, 108, 120, and 216. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
+An interactive companion to *Visual Algebra* by [Matthew Macauley](https://www.math.clemson.edu/~macaule/). Choose from 137 examples covering every isomorphism type through order 31, eighteen groups of order 32, and selected groups of orders 36, 40, 42, 48, 56, 60, 63, 64, 72, 80, 81, 96, 108, 120, and 216. The cyclic picker covers C₁ through C₃₂. A link ending in `#C12`, for example, opens [C₁₂](https://visual-algebra.github.io/small-groups/#C12) directly.
 
 The home page offers seven starting examples, comparisons, ten family galleries, and a complete catalogue sorted by family or order. Each family has Cayley graphs, cycle graphs, subgroup lattices and subgroup diagrams. The last two share the Visual Catalog layouts. Choose **Home** from a group or comparison to return to the catalogue. The reading convention carries over.
 
@@ -83,7 +83,7 @@ Open the group menu and scroll to **Compare**. Use the comparison menu to switch
 
 [Compare the four actions of C₄ on C₅](https://visual-algebra.github.io/small-groups/#compare20). Start at b and multiply by a. The destinations are ab, a²b, a³b and a⁴b. Choose **Relabel the vertices** to align the red arrows. The actions with exponents 2 and 3 give isomorphic affine groups, with inverse choices of the order-four generator.
 
-Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [seven dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
+Compare all five groups of order [8](https://visual-algebra.github.io/small-groups/#order8), [12](https://visual-algebra.github.io/small-groups/#order12), [18](https://visual-algebra.github.io/small-groups/#order18) or [20](https://visual-algebra.github.io/small-groups/#order20), or the [eight dicyclic groups](https://visual-algebra.github.io/small-groups/#dicyclic). Select an element to highlight every element of the same order in each panel. Switch to **Cycle graphs** to see how the highlighted elements fit into maximal cyclic subgroups.
 
 [Compare the two flattened cubes](https://visual-algebra.github.io/small-groups/#compare24) for S₄ and A₄ × C₂. Four of the eight triangles reverse orientation. Trace one step from the same position on both cubes or choose **Permutations** to inspect the elements.
 
@@ -169,6 +169,7 @@ Compare all five groups of order [8](https://visual-algebra.github.io/small-grou
 | [Semiabelian](https://visual-algebra.github.io/small-groups/#SA16) | SA₁₆ | 32 | Compare its cycle graph with that of C₁₆ × C₂. |
 | [Diquaternion](https://visual-algebra.github.io/small-groups/#DQ16) | DQ₁₆ | 32 | Choose **Highlight Q₁₆** on the Chapter 2 rings. Switch to r, s, f under **Generators**. |
 | [Generalized quaternions](https://visual-algebra.github.io/small-groups/#Q32) | Q₃₂ | 32 | Collapse the center to see D₈. |
+| [Generalized quaternions](https://visual-algebra.github.io/small-groups/#Q64) | Q₆₄ | 64 | Collapse the center to see D₁₆. |
 
 ## Matching subgroup lattices
 
@@ -190,7 +191,7 @@ Open **Layout** beside **Generators**. A layout that needs a different generatin
 
 For a nonabelian semidirect product of two cyclic groups, try the two alignments. With right multiplication, **Align b in columns** places aⁱbʲ in column i, row j. The red steps within a row reveal the action. **Semidirect product** places bʲaⁱ there instead, so the blue edges between rows reveal the action. With left multiplication the two words exchange roles. Both views use the same multiplication and preserve the selected pair when it generates the two factors.
 
-The seven dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
+The eight dicyclic groups start with aligned rings. Choose **Offset rings** or **Cycles of s** to see the Chapter 2 arrangement of concentric four-cycles. Dic₁₀ also has the four-pentagon presentation. For SL₂(ℤ₃), compare the two hexagon layouts with the three cosets of Q₈.
 
 **Cyclic factors** appears whenever an abelian group has more than one decomposition into nontrivial cyclic factors, up to reordering. Each option selects generators of the specified orders. The original vertex labels stay attached to the same elements. In [C₃₀](https://visual-algebra.github.io/small-groups/#C30), try C₁₅ × C₂, C₁₀ × C₃, C₆ × C₅ or C₅ × C₃ × C₂.
 

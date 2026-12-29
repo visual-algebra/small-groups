@@ -227,7 +227,7 @@ function diagramsFor(A) {
     return {...plan,pts:sites.map(x=>plan.pts[x]),...(plan.depth?{depth:sites.map(x=>plan.depth[x])}:{}),...(plan.sites?{sites:plan.sites.map(x=>sites[x])}:{})};
   }
   function bookLayout(s) {
-    if(A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)){
+    if(A.dic||['Q16','Q32','Q64','Dic10','Dic12','Dic14'].includes(A.key)){
       if(s.layout==='octagon'){
         // Chapter 2 places the four elements of each coset of ⟨s⟩
         // on one circle, with the red arrows running along the axes.
@@ -945,16 +945,16 @@ function diagramsFor(A) {
     // Set a target size relative to the rendered width. The widest
     // rows still have to fit between their neighbors and the scales.
     const pairedProduct=A.geometry==='cyclicPair'||A.key==='C8xC4';
-    const largeLabels=scales&&!s.mini&&(A.geometry==="wreath"||A.geometry==="extraspecial"||pairedProduct||diagram&&['D7','D14','C7rtC3','S4xC2','Q32','D4xC2','DQ16'].includes(A.key)||[
+    const largeLabels=scales&&!s.mini&&(A.geometry==="wreath"||A.geometry==="extraspecial"||pairedProduct||diagram&&['D7','D14','C7rtC3','S4xC2','Q32','Q64','D4xC2','DQ16'].includes(A.key)||[
       'A4xC3','C3rtC16','C3rtC32','C5rtC8','C5rtC16','V4rtC27','Q8rtC27','AGL18','C7rtC9','C8dotC4','V4rtC4','C4xC4','C3rtC8','Q8xC3','D12','Dic6xC2','C3rtD4','S4','A4xC2','C6xV4','D3xV4',
       'D15','C7rtC6','Q8rtC9','V4rtC9','2O','C3rtD3','A4','C4rtC4','D8','SD8','D9','DQ8','D3xC3','C6xC3','Dic10','Dic12','Dic14',
       'C10xC2','D10','D11','D13','D3xC4','C24','C12xC2','D4xC3','C14xC2','D5xC3','D3','D5','Dic6',
       'D3xC5','C30','C16xC2','SA16','C9xC3','C9rtC3','D16','SD16'
     ].includes(A.key));
     const fitRow=largeLabels||scales&&!s.mini&&(A.geometry==='circle'||['S5','A5xC2','2I','GL23','A5','AGL15',
-      'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','D7','D14','C7rtC3','SL23'].includes(A.key));
+      'C4xC2','C6xC2','C8xC2','SA8','C2x3','C3xC3','C5xC5','Q16','Q32','Q64','D7','D14','C7rtC3','SL23'].includes(A.key));
     const rowLimit=order32Pair?53:A.key==='C5rtC8'?68:A.key==='C7rtC9'?65:pairedProduct?48:largeLabels&&A.key==='D3'?42:largeLabels?Math.min(60,Math.round(custom.width*.046)):A.geometry==='circle'?(rows.length>=6?42:34):({
-      S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,V4rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q32:38,
+      S5:diagram?54:64,A5xC2:diagram?54:64,'2I':diagram?43:54,GL23:48,Q8rtC9:46,V4rtC9:46,C7rtC6:46,A5:diagram?41:57,A4:40,S4:41,Dic12:44,Dic14:42,Dic10:37,Dic6:35,AGL15:38,C2x3:34,Q64:50,Q32:38,
       SL23:42,C3rtC8:41,Q8xC3:43,C12xC2:36,C4rtC4:37,C4xC4:37,D7:37,D11:40,D13:40,C7rtC3:37,D8:36,SD8:36
     })[A.key]||33;
     const slots={};
@@ -1299,6 +1299,10 @@ function diagramsFor(A) {
   // Each letter is one class, occupying a rectangle with one cell per
   // element. Groups with the same class sizes can share the same tiling.
   function partitionPlan(){
+    if(A.key==='Q64'){
+      const grid=Array.from({length:16},(_,k)=>[k,k?32-k:16,32+2*k,33+2*k]);
+      return {grid,classes:A.elementClasses};
+    }
     // Each coset of the translation subgroup is a union of whole
     // classes. Keep these rows together even when the action repeats.
     if(A.geometry==='cyclicPair'||A.geometry==='metacyclic'&&size>=40||A.key==='AGL18'||['Q8rtC27','V4rtC27'].includes(A.key)){

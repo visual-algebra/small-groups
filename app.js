@@ -38,7 +38,7 @@
   const groupName=()=>A.key==='S5'?'Symmetric group · Order 120':A.key==='S4xC2'?'Cube symmetries · Order 48':A.key==='AGL15'?'Affine group of order 20':A.key==='V4'?A.title:A.custom?A.title+(A.key==='SL23'?'':' of order '+size):A.quaternion?'Quaternion group':(A.dic?'Dicyclic':'Dihedral')+' group of order '+size;
   const compareKeys=['C8xC2','D8','SD8','SA8'];
   const cyclicKeys=Catalogue.entries.filter(e=>e.family==='Cyclic').map(e=>e.key);
-  const dicyclicKeys=['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32'];
+  const dicyclicKeys=['Q8','Dic6','Q16','Dic10','Dic12','Dic14','Q32','Q64'];
   const symmetryExamples={
     C3:'Triangle rotations',D3:'All triangle symmetries',
     C4:'Square rotations',D4:'All square symmetries',
@@ -151,7 +151,7 @@
   const $=id=>document.getElementById(id);
   const defaultTypes=a=>['A4xC3','S5','A5xC2','2I','A5','GL23','C7rtC6'].includes(a.key);
   const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
-    types:defaultTypes(A), mini:false, index:true, order:true, normal:false, subClasses:false, triple:false, showClasses:true, colorClasses:false, zoom:size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
+    types:defaultTypes(A), mini:false, index:true, order:true, normal:false, subClasses:false, triple:true, showClasses:true, colorClasses:false, zoom:A.key!=='Q64'&&size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
   const W=x=>D.word(x,s.notation), N=h=>D.name(h,s), T=t=>D.typeLabel(t,s);
@@ -938,9 +938,13 @@
     if(s.mode==='normalizer'||s.mode==='compare')return 'Blue cosets belong to the normalizer.';
     return H() ? m(N(H()))+' · '+H().members.length+(H().id==='e'?' element':' elements') : cycleSummary();
   }
+  function classToggle(){
+    return btn('classpanel',s.showClasses?'Hide':'Show','class-toggle',
+      `aria-expanded="${s.showClasses}" aria-label="${s.showClasses?'Hide':'Show'} conjugacy classes"`);
+  }
   function elementPanel(){
     const abelian=A.center.id==='G';
-    return `<div class="class-intro"><h2>Conjugacy classes</h2>
+    return `<div class="class-intro"><div class="class-heading"><h2>Conjugacy classes</h2>${classToggle()}</div>
       <p>${A.elementClasses.length} ${size===1?'class':'classes'} · ${abelian?'All singletons':m(size+' = '+A.elementClasses.map(c=>c.length).sort((a,b)=>a-b).join(' + '))}</p>
       ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
       ${abelian?'':toggle('individual','Individual element',s.individual)}
@@ -948,8 +952,7 @@
       </div>
       ${D.classPartition(s)}
       <div class="box-guide"><span><i class="central"></i> Center ${m('Z(G) = '+(abelian?'G':D.set(A.center.members,s)))}</span>
-      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div>
-      ${titled('classes','Close conjugacy classes','close')}`;
+      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div>`;
   }
   // Keep the two scales against the sides of the panel, including when a
   // tall lattice leaves space between its viewBox and the panel edges.
@@ -1067,8 +1070,10 @@
     emphasizeCovers(h);
     $('explore').innerHTML=explorer(h);
     $('explore').hidden=s.showClasses && !h;
-    $('classes').hidden=!s.showClasses;
-    $('classes').innerHTML=s.showClasses?elementPanel():'';
+    $('classes').hidden=false;
+    $('classes').classList.toggle('folded',!s.showClasses);
+    $('classes').innerHTML=s.showClasses?elementPanel():
+      `<div class="class-heading"><h2>Conjugacy classes</h2>${classToggle()}</div>`;
     if(s.classMember!==null)markMember(s.showClasses?s.classMember:null);
   }
 
@@ -1154,7 +1159,7 @@
   function layoutsFor(A,D,s){
     const {n,size}=A;
     const stepLabel=g=>m(D.word(g,s.notation));
-    const dic=A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key);
+    const dic=A.dic||['Q16','Q32','Q64','Dic10','Dic12','Dic14'].includes(A.key);
     const items=dic?[['auto','Aligned rings ('+m('r')+'-cycles)'],['octagon','Cycles of '+m('s')],['offset','Offset rings']]:
       A.key==='C9rtC3'?[['auto','Ring steps +1, −2, +4'],['fourFirst','Ring steps +1, +4, −2']]:[['auto','Default']];
     if(A.shape&&!A.dic){
@@ -1366,7 +1371,7 @@
     const abelian=A.center.id==='G';
     const automorphism=A.aut||({D8:'C_8 ⋊ V_4',Q16:'C_8 ⋊ V_4',SA8:'C_2 × D_4',SD8:'C_2 × D_4',DQ8:'S_4 × C_2'})[A.key];
     const outer=abelian?automorphism||'Aut(G)':A.outer||({SA8:'V_4',SD8:'C_2',DQ8:'D_6',C4rtC4:'D_4'})[A.key];
-    const matrixGroup=A.key==='C3rtDQ8'?'GL_4(𝔽_13)':A.geometry==='cyclicPair'?'GL_3(ℤ_'+A.modulus+')':A.key==='AGL18'?'GL_4(𝔽_2)':A.key==='Q8rtC27'?'GL_2(𝔽_109)':A.dimension===4?'GL_4(ℂ)':A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(ℤ_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
+    const matrixGroup=A.key==='C3rtDQ8'?'GL_4(𝔽_13)':A.geometry==='cyclicPair'?'GL_3(ℤ_'+A.modulus+')':A.key==='AGL18'?'GL_4(𝔽_2)':A.key==='Q8rtC27'?'GL_2(𝔽_109)':A.dimension===4?'GL_4(ℂ)':A.key==='2I'?'SL_2(ℤ_5)':A.key==='GL23'?G:A.key==='Q8rtC9'?'GL_2(𝔽_19)':A.key==='C7rtC6'?'GL_2(ℤ_7)':A.key==='A5'?'SL_5(ℝ)':size===120?'GL_5(ℝ)':A.key==='2O'?'SL_2(ℤ_7)':A.key==='C2x5'?'GL_5(ℝ)':A.key==='Heis3'?'UT_3(ℤ_3)':A.key==='C9rtC3'?'GL_2(ℤ_9)':A.key==='AGL15'?'GL_2(ℤ_5)':A.key==='SL23'?G:A.matrix(0).length===16?(['C3rtD3','C3rtD4','D3xV4','C4xC2x3'].includes(A.key)?'GL_4(ℂ)':'GL_4(ℝ)'):A.matrix(0).length===9?(['C2x3','A4','S4','A4xC2','S4xC2'].includes(A.key)?'GL_3(ℝ)':'GL_3(ℂ)'):A.dic||['Q16','Q32','Q64','Dic10','Dic12','Dic14'].includes(A.key)?'SL_2(ℂ)':'GL_2(ℂ)';
     const orders=[...new Set(A.elements.map(A.order))].sort((a,b)=>a-b);
     return `<div class="facts">
       ${pair('Group',m(G)+' · '+groupName())}
@@ -1417,7 +1422,7 @@
       <h3>Read products ${readingOrder()}</h3>
       <p>With this setting, following a generator ${m('g')} from ${m('x')} takes you to ${m(leftAction()?'gx':'xg')}. The direction menu changes how you multiply permutations, follow arrows and act on cosets.</p>
       <h3>Connect the views</h3>
-      <p>Select a subgroup in the lattice to highlight its elements. Show its left or right cosets, then choose Quotient to collapse them. Turn on Three views to add a cycle graph or Cayley table.</p>
+      <p>Select a subgroup in the lattice to highlight its elements. Show its left or right cosets, then choose Quotient to collapse them. Three views opens by default. Select a panel title to switch to a Cayley table.</p>
       <h3>Compare groups</h3>
       <p>Use Visual Catalog to browse one kind of diagram across groups. Families collects related groups, while Compare puts examples side by side. Try ${link('order8','all five groups of order 8')} and select order 4. Which groups have elements of that order?</p>
     </div>`;
@@ -1425,7 +1430,7 @@
   function guide(){
     return `<div class="guide"><h3>Read products ${readingOrder()}</h3>
       <p>Follow a generator ${m('g')} from ${m('x')} to ${m(leftAction()?'gx':'xg')}. If your generators span a proper subgroup, its ${A.opposite} cosets are the connected components. Collapsing ${side} cosets gives the action ${m(actionFormula())}. In the table the entry in row ${m('x')} and column ${m('y')} is always ${m('xy')}.</p>
-      <h3>Choose three views</h3><p>Turn on Three views and open any panel title to change its view. Choose a view that is already open to swap the two panels. Try the Cayley table in the middle, then select a subgroup and sort by its cosets.</p></div>`+groupGuide();
+      <h3>Choose three views</h3><p>Open any panel title to change its view. Choose a view that is already open to swap the two panels. Try the Cayley table in the middle, then select a subgroup and sort by its cosets.</p></div>`+groupGuide();
   }
   function groupGuide(){
     if(A.custom)return `<div class="guide">
@@ -1436,7 +1441,7 @@
       ${compareKeys.includes(A.key)?'<h3>Compare the four semidirect products</h3><p>Choose Compare four graphs and start at '+m('s')+'. Follow the red arrow to see how the exponent in '+m(leftAction()?'rs = sr^k':'sr = r^ks')+' changes. Try the same step on the outer ring.</p>':''}
       ${A.key==='C2x4'?'<h3>See all 67 subgroups</h3><p>Expand the lattice or choose Pop out to open a separate view. Hover over a subgroup or tap it to see its elements and trace the lines to its neighbors. The magnifying glass switches between detail and overview.</p>':canZoom()?'<h3>Read a wide lattice</h3><p>Choose Pop out to open the lattice in a separate tab. Use the magnifying glass to zoom or fit the entire lattice. Scroll sideways when zoomed in. Hover over a subgroup to trace its immediate connections.</p>':''}
       ${A.key==='SL23'?'<h3>Compare the two hexagon layouts</h3><p>Chapter 2 uses '+m('R = a')+' and '+m('S = aba')+', of orders six and four. Choose '+m('a, b')+' for the two generators of order six from Section 4.5. Under Labels, choose matrices with entries 0, 1, 2 or 0, 1, −1. Both choices give the same matrices modulo three.</p>':''}
-      <h3>Compare the views</h3><p>Choose Three views. Select a subgroup in the lattice to highlight its elements in both graphs. Each cycle represents a maximal cyclic subgroup.</p>
+      <h3>Compare the views</h3><p>Select a subgroup in the lattice to highlight its elements in both graphs. Each cycle represents a maximal cyclic subgroup.</p>
       <h3>Try different generators</h3><p>Select Generators and toggle individual elements. The connected component of the identity is the subgroup that they generate. Use Layout to rearrange the graph.${bases.length>1?' Choose a decomposition under Cyclic factors to switch to generators of the indicated orders.':''}</p>
       <h3>Compare subgroups</h3><p>Hover over the center to see its elements and the label ${m('Z(G)')}. Choose Subgroup conjugacy classes to outline every class, including singletons. Turn on Normal subgroups to give every normal subgroup a dashed border and green shading, even when the other switch is off.</p>
       <h3>Read the labels</h3><p>Switch between the element names and matrices under Labels. Hover over a matrix to see its name, order and centralizer. Group properties shows the generating matrices.</p>
@@ -1446,7 +1451,7 @@
       <h3>Follow the blue arrows</h3>
       <p>Start at 1. Two steps by ${m('s = j')} take you to ${m('−1')}, the same destination as ${n/2} steps by ${m(A.quaternion?'r = i':'r = ζ_6')}. Two more blue steps take you home.</p>
       <h3>See the shared center</h3>
-      <p>Open Layout and choose Cycles of ${m('s')}. Turn on Three views and select ${m(N(A.center))} in the lattice. Every maximal cycle contains both highlighted elements.</p>
+      <p>Open Layout and choose Cycles of ${m('s')}. Select ${m(N(A.center))} in the lattice. Every maximal cycle contains both highlighted elements.</p>
       <h3>Compare labels</h3>
       <p>Choose quaternions, generator words or matrices under Labels. The vertices stay in place. In Group properties, compare the matrices for ${m('r')} and ${m('s')} with those for ${m('r')} and ${m('f')} in ${m('D_'+n)}.</p>
       <h3>Try a quotient</h3>
@@ -1455,7 +1460,7 @@
       <h3>Explore the ${A.shape.toLowerCase()}</h3><p>The red generator ${m('r')} rotates counterclockwise through ${360/n}°. The blue generator ${m('f')} reflects across the vertical axis. Read products from ${readingOrder()}.</p>
       <h3>Choose a notation</h3><p>In Labels, switch between the words ${m('r^if^j')}, ${m('f^jr^i')}, and the adjacent reflections ${m('s = f')} and ${m('t = fr')}. Choose Two reflections under Generators to change the edges too. Permutations show how the numbered corners move. For the larger polygons, subgroup and coset names keep their shorter rotation and reflection words.</p>
       ${n===3?'<h3>See the permutations</h3><p>Choose Permutations in Labels, then Triangle. The vertices run counterclockwise from 1 at the top. The product '+m(leftAction()?'(123)(23) = (12)':'(123)(23) = (13)')+' applies the '+(leftAction()?'reflection':'rotation')+' first.</p>':''}
-      <h3>Compare classes</h3><p>Open Three views and select a box in Conjugacy classes. Turn on Subgroup conjugacy classes to group conjugate subgroups in dashed outlines.</p>
+      <h3>Compare classes</h3><p>Select a box in Conjugacy classes. Turn on Subgroup conjugacy classes to group conjugate subgroups in dashed outlines.</p>
       <h3>Follow a subgroup</h3><p>Choose a vertex to find its centralizer, or select a subgroup to compare cosets, see its normalizer or collapse its ${side} cosets. For normal subgroups this gives a quotient group.</p>
       <h3>Try an example</h3><p>${n===6?'Choose the center '+m('⟨r^3⟩')+' and take the quotient to see '+m('D_3')+'.':'Select a reflection subgroup. Compare its left and right cosets, then see the action on '+n+' points.'}</p></div>`;
     return `<div class="guide">
@@ -1464,7 +1469,7 @@
       <h3>Generate the group with two reflections</h3><p>In Generators, choose Two reflections. The octagon has alternating blue and green edges. Open Square and find the axes of ${m('s = f')} and ${m('t = fr')}. Reflecting first across ${m(leftAction()?'t':'s')} and then across ${m(leftAction()?'s':'t')} gives the red quarter-turn ${m('st = r')}. Use Labels to change words without changing the edges.</p>
       <h3>Find commuting elements</h3><p>Hover over a vertex to see its centralizer. Click it, then select the subgroup in the Centralizer row to highlight every element that commutes with it. Try a quarter-turn, a half-turn and a reflection.</p>
       <h3>Try removing a generator</h3><p>Open Generators and turn off ${m('f')}. The two components are the ${A.opposite} cosets of ${m('⟨r⟩')}. Two reflections give a different picture of the same group.</p>
-      <h3>Link the three views</h3><p>Choose Three views, then select a subgroup in the lattice to see its elements in both graphs. Click a vertex to generate its cyclic subgroup. Click a selected lattice node again to clear it. The settings beside Subgroup labels control the index and order scales.</p>
+      <h3>Link the three views</h3><p>Select a subgroup in the lattice to see its elements in both graphs. Click a vertex to generate its cyclic subgroup. Click a selected lattice node again to clear it. The settings beside Subgroup labels control the index and order scales.</p>
       <h3>Compare conjugacy classes</h3><p>The Conjugacy classes panel shows the partition of ${m(G)}. Turn on Color vertices by conjugacy class to color the graphs. Purple boxes mark central elements. Choose a class to highlight the cyclic subgroups its elements generate in green and their centralizers in purple. Use Individual element to follow one element. Show normalizers underlines the normalizer of each cyclic subgroup in blue. The Subgroup conjugacy classes switch under the lattice groups conjugate subgroups inside dashed outlines.</p>
       <h3>Read the shoeboxes</h3><p>Select ${m('⟨f⟩')} and choose Compare cosets. Blue boxes are cosets in the normalizer. In the red region the left cosets run vertically and the right cosets run horizontally. Each element keeps its position, even when its word changes. Select a box to find its members on the graphs.</p>
       <h3>Compare the two Klein four-groups</h3><p>Choose Cycle graphs under the lattice’s Labels menu. The two copies of ${m('V_4')} contain different reflections. Blue marks axes through opposite sides. Green marks the diagonals.</p>
@@ -1813,7 +1818,7 @@
       if(hasTable()&&['left','right'].includes(s.mode))s.sort=s.mode;
       if(!hasTable())s.sort='';
     }
-    if(action==='classes'){
+    if(action==='classes'||action==='classpanel'){
       s.showClasses=!s.showClasses;
     }
     if(action==='classnormalizers')s.classNormalizers=!s.classNormalizers;

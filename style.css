@@ -1400,3 +1400,7 @@ dialog:has(.coverage){width:min(650px,94vw)}
 #comparison .family-lattices .order-selected .subnode.source{opacity:1}
 #comparison .family-lattices .order-selected .subnode.dim{opacity:.2}
 #comparison .example-result [data-do=untrace]{font-size:14px;text-decoration:underline}
+#classes.folded{padding:10px 18px}
+#classes .class-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+#classes .class-heading h2,#classes.folded .class-heading{margin:0}
+#classes .class-toggle{color:var(--green);border-color:var(--border);padding:5px 10px}

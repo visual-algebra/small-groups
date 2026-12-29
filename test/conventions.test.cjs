@@ -85,7 +85,7 @@ test('both word orders multiply back to the same vertex',()=>{
 });
 
 test('dicyclic and grid layouts preserve arrow paths under word reversal',()=>{
-  const groups=[A.dicyclic(4),A.dicyclic(6),...['Q16','Dic10','Dic12','Dic14','Q32','C4rtC4'].map(C.create)];
+  const groups=[A.dicyclic(4),A.dicyclic(6),...['Q16','Dic10','Dic12','Dic14','Q32','Q64','C4rtC4'].map(C.create)];
   for(const group of groups)for(const layout of group.geometry==='grid'?['auto']:['auto','offset','octagon']){
     function paths(a){
       const d=D.forGroup(a),s={mode:'elements',gens:a.gens,notation:a.defaultNotation,layout};

@@ -18,7 +18,7 @@ const counts={A4xC3:[30,8,12,144],C3rtDQ8:[80,23,15,288],Eplus:[110,68,17,1152],
   S4xC2:[98,9,10,48],
   C16xC2:[14,14,32,32],C8xC4:[22,22,32,128],C8xV4:[38,38,32,384],
   C4xC4xC2:[54,54,32,1536],C4xC2x3:[118,118,32,21504],C2x5:[374,374,32,9999360],
-  D16:[36,8,11,128],SD16:[28,8,11,64],SA16:[14,12,20,32],DQ16:[46,20,14,64],Q32:[20,8,11,128],
+  D16:[36,8,11,128],SD16:[28,8,11,64],SA16:[14,12,20,32],DQ16:[46,20,14,64],Q64:[37,9,19,512],Q32:[20,8,11,128],
   C5xC5:[8,8,25,480],D13:[16,3,8,156],C9xC3:[10,10,27,108],C3x3:[28,28,27,11232],
   Heis3:[19,7,11,432],C14xC2:[10,10,28,36],D14:[28,7,10,84],Dic14:[12,5,10,84],
   D3xC5:[12,6,15,24],D5xC3:[16,6,12,40],D15:[28,5,9,120],
@@ -327,8 +327,8 @@ test('each cyclic factor basis gives unique coordinates and a complete graph lay
   }
 });
 
-test('all seven dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
-  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12','Dic14','Q32'].map(C.create)]){
+test('all eight dicyclic groups use aligned rings, offset rings and the Chapter 2 cycles of s',()=>{
+  for(const a of [Algebra.dicyclic(4),Algebra.dicyclic(6),...['Q16','Dic10','Dic12','Dic14','Q32','Q64'].map(C.create)]){
     const draw=D.forGroup(a),points=layout=>draw.layout({gens:a.gens,layout}).pts;
     const aligned=points('auto'),offset=points('offset'),cycles=points('octagon');
     const angle=([x,y])=>Math.atan2(196-y,x-270);

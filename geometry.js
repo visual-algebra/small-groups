@@ -781,7 +781,7 @@ function groupGeometry(A,polar){
     }
     // Common poles of the long cycle and the nested four-cycles.
     // Keep the two red chains inside the first pair of blue arcs.
-    if(['Dic6','Q16','Dic10','Dic12','Dic14','Q32'].includes(key)){
+    if(['Dic6','Q16','Dic10','Dic12','Dic14','Q32','Q64'].includes(key)){
       const m=size/4,height=110*m+84,spacing=78;
       paths[0].forEach((x,i)=>{
         pts[x]=[270+(i===0||i===m?0:i<m?38:-38),196+height*(.5-Math.abs(i-m)/m)];
@@ -1175,6 +1175,9 @@ function groupGeometry(A,polar){
       D16:[['G'],['h2','rot','h3'],['h5','h7','h4','h6','h8'],
         ['h10','h14','h12','h16','h9','h11','h15','h13','h17'],
         ['h19','h27','h23','h31','h21','h29','h25','h33','center','h20','h28','h24','h32','h22','h30','h26','h34'],['e']],
+      Q64:[['G'],['h2','rot','h3'],['h5','h7','h4','h6','h8'],
+        ['h10','h14','h12','h16','h9','h11','h15','h13','h17'],
+        ['h19','h27','h23','h31','h21','h29','h25','h33','h18','h20','h28','h24','h32','h22','h30','h26','h34'],['center'],['e']],
       Q32:[['G'],['h2','rot','h3'],['h5','h7','h4','h6','h8'],
         ['h10','h14','h12','h16','h9','h11','h15','h13','h17'],['center'],['e']],
       SD16:[['G'],['h2','rot','h3'],['h5','h7','h4','h6','h8'],
@@ -1268,6 +1271,7 @@ function groupGeometry(A,polar){
     columns.D16=[[0],[-4.5,0,4.5],[-6.5,-2.5,0,2.5,6.5],
       [-7.5,-5.5,-3.5,-1.5,0,1.5,3.5,5.5,7.5],spread(17,-8),[0]];
     columns.Q32=[[0],[-2.5,0,2.5],[-3.5,-1.5,0,1.5,3.5],spread(9,-4),[0],[0]];
+    columns.Q64=[...columns.Q32.slice(0,4).map(row=>row.map(x=>2*x)),spread(17,-8),[0],[0]];
     columns.SD16=[...columns.Q32.slice(0,4),spread(9,-8),[-2]];
     // Pair the elementary abelian subgroups with the order-four
     // subgroups they contain, instead of following enumeration order.
@@ -1579,7 +1583,7 @@ function groupGeometry(A,polar){
     }
     const axis=columns[key==='C4xC4'?'C4rtC4':key];
     const compact=['C4xV4','D4xC2','C3x3','Heis3','C6xV4','D3xV4','Q8xC2'].includes(key);
-    const step=geometry==='wreath'||geometry==='extraspecial'?162:pairedProduct?169:['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
+    const step=geometry==='wreath'||geometry==='extraspecial'?162:pairedProduct?169:['Q8rtC27','V4rtC27'].includes(key)?166:geometry==='metacyclic'&&size>=40?151:key==='AGL18'?142:cyclicLevels?(size===30?168:size===24?155:136):['Q8rtC9','V4rtC9'].includes(key)?154:diagram&&['S5','A5xC2'].includes(key)?82:staircase&&size===27?145:({Q64:140,C16xC2:150,SA16:150,C4xC2:144,C8xC2:137,SA8:137,C6xC2:127,C10xC2:142,C14xC2:162,D3:112,Dic6:112,A4:110,
       Heis3:104,C7rtC6:182,C4rtC4:154,C4xC4:154,Q16:125,C3rtC8:120,Q8xC3:153,C12xC2:170})[key]||(
       evenDihedral?(diagram?144:72):
       geometry==='octahedral'?148:hexagon?144:key==='S4'?98:groups.length>=100?157:compact?88:geometry==='truncated'?99:key==='DQ8'?174:108);
@@ -1594,7 +1598,7 @@ function groupGeometry(A,polar){
       const col=axis?.[i]?.[j]??(j-(row.length-1)/2)*pitch;
       xs[h.id]=col;min=Math.min(min,col);max=Math.max(max,col);
     }));
-    const margin=spreadRanks?335:geometry==='wreath'||geometry==='extraspecial'?225:key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?465:key==='C7rtC6'?320:
+    const margin=key==='Q64'?265:spreadRanks?335:geometry==='wreath'||geometry==='extraspecial'?225:key==='C5rtC8'||key==='C5rtC16'?258:pairedProduct?205:['C3rtC32','C3rtC16','Q8rtC27','V4rtC27','AGL18','C7rtC9'].includes(key)?224:key==='C8dotC4'?144:key==='Dic6xC2'?232:key==='C4xC2x3'&&fullOverview?460:key==='C2x5'&&fullOverview?1750:key==='S4xC2'&&fullOverview&&!diagram?465:key==='C7rtC6'?320:
       (paired||['S4','C3rtD3','2O','D15'].includes(key))?194:
       ['D5','D7','D9','Dic14','Q8rtC9','V4rtC9','D11','D13','D16','SD16','C4rtC4','C4xC4','V4rtC4','C14xC2','A4xC2'].includes(key)?164:['A5','2I'].includes(key)&&!diagram?205:['DQ8','D3xC4','D4xC3','D3xC3'].includes(key)?155:key==='Dic12'?148:key==='A4'?196:compact?126:geometry==='truncated'?100:overview?205:key==='SL23'?140:124;
     // Keep the default unit steps for all p-groups. Only mixed orders need staggered ranks.
@@ -1636,14 +1640,14 @@ function groupGeometry(A,polar){
       size===27?(key==='Heis3'?290:key==='C3x3'?315:staircase?248:210):geometry==='circle'&&[2,3].includes(rows.size)?165:
       fan?Math.round(27*fan+26):hexagon?(key==='Dic12'?148:step*1.299):({
       S5:diagram?109:385,A5xC2:diagram?109:385,'2I':diagram?100:402,GL23:168,C7rtC6:285,Q8rtC9:140,V4rtC9:140,A5:108,'2O':183,C16xC2:142,SA16:142,C4xC2:128,C2x3:164,C3xC3:153,C5xC5:198,A4:140,D3:112,Dic6:112,C6xC2:130,C6xC3:126,
-      C8dotC4:165,D16:312,SD16:233,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
+      C8dotC4:165,D16:312,SD16:233,Q64:266,Q32:155,DQ16:262,C8xV4:192,C4xC4xC2:328,C8xC4:125,
       D14:239,Dic14:166,C14xC2:176,D15:259,C2x4:overview?620:195,D9:184,D10:175,
       Dic12:104,S4:212,A4xC2:124,C3rtD3:255,AGL15:175,Dic10:175,C10xC2:175,
       D8:176,SD8:168,DQ8:229,C4rtC4:190,SA8:113,SL23:99,C4xV4:268,D4xC2:338,Q8xC2:147,C6xV4:160,D3xV4:259,V4rtC4:224,
       D12:183,Dic6xC2:320,C3rtD4:169,C4xC4:190,Q16:120,C3rtC8:120,C12xC2:108,Q8xC3:96,
       D3xC3:177,D3xC5:131,D3xC4:146,D4xC3:117,D5xC3:120})[key]||110;
     const roomyScales=geometry==='metacyclic'&&size>=40||pairedProduct||['V4rtC27','Q8rtC27','AGL18'].includes(key);
-    const top=spreadRanks?244:roomyScales?126:key==='C4xC2x3'&&fullOverview?390:key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?340:
+    const top=key==='Q64'?132:spreadRanks?244:roomyScales?126:key==='C4xC2x3'&&fullOverview?390:key==='C2x5'&&fullOverview?1420:key==='S4xC2'&&fullOverview&&!diagram?340:
       (paired||['S4','C7rtC6','C3rtD3','2O','D15','D13','D11','A4xC2','V4rtC4','C4rtC4','C4xC4','C14xC2'].includes(key))?118:key==='A5'&&!diagram?158:overview?160:groups.length>300?110:77;
     // Wide diagrams have room to separate the levels without moving
     // any class horizontally or changing the relative order heights.
