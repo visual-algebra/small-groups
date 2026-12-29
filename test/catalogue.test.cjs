@@ -4,7 +4,7 @@ global.Algebra=require('../algebra');
 const D=require('../diagrams');
 const C=require('../groups');
 const geometry=require('../geometry');
-const counts={C3rtDQ8:[80,23,15,288],Eplus:[110,68,17,1152],Eminus:[78,68,17,1920],W4:[34,12,14,32],WV:[106,26,14,384],
+const counts={A4xC3:[30,8,12,144],C3rtDQ8:[80,23,15,288],Eplus:[110,68,17,1152],Eminus:[78,68,17,1920],W4:[34,12,14,32],WV:[106,26,14,384],
   C8rt5C4:[22,18,20,128],C16xC4:[29,29,64,256],C16rt5C4:[29,19,22,128],
   C16rt9C4:[29,25,40,256],C9xC9:[23,23,81,3888],C9rt4C9:[23,14,33,486],
   C3rtC16:[12,9,24,48],C3rtC32:[14,11,48,96],C5rtC8:[16,6,10,40],C5rtC16:[18,8,20,80],
@@ -566,7 +566,12 @@ test('subgroup diagrams collapse conjugates in lattice order with the same verti
           const expected={60:0,12:2,10:2.75,6:3.5,5:4,4:4.6,3:5.1,2:5.7,1:7};
           assert.ok(Math.abs(level(diagram,h.id)*7-expected[h.members.length])<1e-6);
         }else assert.ok(Math.abs(level(lattice,h.id)-level(diagram,h.id))<1e-6,a.key);
-        if(a.key==='C16rt5C4'&&['h12','h15'].includes(h.id)){
+        if(a.key==='A4xC3'){
+          // The exam diagram compresses the three bands of four C3s.
+          const exam={G:700,h1:546,h3:700,h4:854,h2:1035,h5:350,h9:1155,
+            h12:700,rot:230,h18:350,h22:470,center:590,h26:875,e:700};
+          assert.equal(x,exam[h.id]);
+        }else if(a.key==='C16rt5C4'&&['h12','h15'].includes(h.id)){
           // The class and the normal subgroup have the same midpoint.
           assert.ok(diagram.h15[0]<midpoint(h)&&midpoint(h)<diagram.h12[0]);
           assert.ok(Math.abs((diagram.h15[0]+diagram.h12[0])/2-midpoint(h))<1e-6);

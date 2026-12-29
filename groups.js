@@ -88,6 +88,7 @@ const Catalogue=(()=>{
     ['S4','S_4',24,12,'Symmetric group','Other named groups'],
     ['S4xC2','S_4 × C_2',48,48,'Full cube symmetry group','Other named groups'],
     ['A4xC2','A_4 × C_2',24,13,'Direct product','Other direct products'],
+    ['A4xC3','A_4 × C_3',36,11,'Direct product','Other direct products'],
     ['V4rtC9','V_4 ⋊ C_9',36,3,'Semidirect product','Other semidirect products'],
     ['C5rtC8','C_5 ⋊ C_8',40,3,'Semidirect product','Other semidirect products'],
     ['C3rtC16','C_3 ⋊ C_16',48,1,'Semidirect product','Other semidirect products'],
@@ -648,6 +649,22 @@ const Catalogue=(()=>{
       presentation:'⟨a,x | a^3 = x^2 = (ax)^3 = 1⟩',
       tip:'The three double transpositions form a Klein four-group together with the identity. Select it and take the quotient to see a three-cycle.'};
   }
+  function tetraProduct(){
+    const a=alternating(),layer=x=>Math.floor(x/12);
+    const mul=(x,y)=>a.mul(x%12,y%12)+12*((layer(x)+layer(y))%3);
+    // Multiply the rotation matrix by a scalar cube root of unity.
+    const phase=['1','ζ','ζ^2','−1','ζ^4','ζ^5'];
+    const matrix=x=>a.matrix(x%12).map(v=>v==='0'?v:phase[(2*layer(x)+(v==='1'?0:3))%6]);
+    function word(x,t){
+      const first=a.word(x%12,t);
+      const last=t==='perm'?['','(567)','(576)'][layer(x)]:pow('c',layer(x));
+      return (first==='1'?'':first)+last||'1';
+    }
+    return {gens:[4,1,12],alternate:[4,13],mul,word,matrix,root:6,matrixNames:['A','X','C'],
+      notation:{words:'Generator words',perm:'Permutations'},geometry:'tetraProduct',
+      alias:'V_4 ⋊ C_3^2',presentation:'⟨a,x,c | a^3 = x^2 = (ax)^3 = c^3 = 1, ac = ca, xc = cx⟩',
+      tip:'The three copies of {A_4} meet in the same Klein four-group. Each complements the central subgroup of order three.'};
+  }
   function icosahedral(symmetric=false){
     // Right action on five letters. Walk with (12345) and (12)(34).
     const permutations=[range(5)],ids=new Map([['01234',0]]);
@@ -919,7 +936,7 @@ const Catalogue=(()=>{
       ['C3x3','Heis3'].includes(key)?triples(key==='Heis3'):
       key==='S4xC2'?fullCube():['S4','A4xC2'].includes(key)?cubeGroup(key):['C6xC3','D3xC3','C3rtD3'].includes(key)?planeExtension(key):entry.family==='Cyclic'?cyclic(entry.size):key==='AGL15'?affine():['C3xC3','C5xC5','C9xC3'].includes(key)?abelianPair(key):['C4xV4','C2x4'].includes(key)?elementaryProduct(key):
       ['D4xC2','Q8xC2'].includes(key)?double(key):key==='V4rtC4'?swapProduct():key==='C2x3'?cube():key==='DQ8'?pauli():key==='C3rtDQ8'?pauliCover():
-      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4'?alternating():key==='AGL18'?affineEight():key==='C7rtC6'?affineSeven():key==='Q8rtC27'?quaternionExtension(27):key==='Q8rtC9'?quaternionExtension(9):key==='V4rtC27'?kleinExtension(27):key==='V4rtC9'?kleinExtension(9):
+      key==='A5xC2'?fullIcosahedral():key==='A5'||key==='S5'?icosahedral(key==='S5'):key==='A4xC3'?tetraProduct():key==='A4'?alternating():key==='AGL18'?affineEight():key==='C7rtC6'?affineSeven():key==='Q8rtC27'?quaternionExtension(27):key==='Q8rtC9'?quaternionExtension(9):key==='V4rtC27'?kleinExtension(27):key==='V4rtC9'?kleinExtension(9):
       ['2O','GL23','2I'].includes(key)?matrixCover(key):key==='SL23'?binary():split(key);
     if(key==='C7rtC6')reverseProducts(model,'rs',model.gens,[7,6],'sr');
     if(key==='AGL15'){

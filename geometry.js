@@ -131,6 +131,14 @@ function groupGeometry(A,polar){
   }
   const rowGap=(width,height)=>height===2?Math.min(370,Math.max(130,width*34)):116;
   function cayley(s){
+    if(key==='A4xC3'){
+      // Replace each tetrahedral vertex by the triangle of its central coset.
+      const base=tetra();
+      return {pts:elements.map(x=>{
+        const [u,v]=base[x%12];
+        return point(Math.PI/3+2*Math.PI*Math.floor(x/12)/3,49,270+2.55*(u-270),196+2.55*(v-196));
+      })};
+    }
     if(geometry==='wreath'){
       // Four small diamonds and four concentric squares. One swap
       // edge joins each diamond to each square.
@@ -514,6 +522,21 @@ function groupGeometry(A,polar){
       return ring(0,g);
     });
     const pts=[];
+    if(key==='A4xC3'){
+      // Three hexagons share their even powers. The other twelve
+      // maximal cycles are triangles meeting only at the identity.
+      pts[0]=[270,196];pts[24]=[90,496];pts[12]=[450,496];
+      paths.slice(0,3).forEach((p,i)=>{
+        for(const j of [1,3,5]){
+          const [a,b]=pts[p[j-1]],[c,d]=pts[p[(j+1)%6]];
+          pts[p[j]]=[(a+c)/2+(i-1)*(d-b)*.22,(b+d)/2-(i-1)*(c-a)*.22];
+        }
+      });
+      paths.slice(3).forEach((p,i)=>{
+        for(const j of [1,2])pts[p[j]]=point(-.67+.4*i+.17*(j-1),470);
+      });
+      return {paths,pts};
+    }
     if(geometry==='pauliCover'){
       // Three cyclic groups of order twelve share their even powers.
       paths.slice(0,3).forEach((p,k)=>{
@@ -1107,6 +1130,26 @@ function groupGeometry(A,polar){
     for(const h of groups){
       if(!rows.has(h.members.length))rows.set(h.members.length,[]);
       rows.get(h.members.length).push(h);
+    }
+    if(key==='A4xC3'){
+      // Spring 2024 midterm 2, problem 3. Expand each conjugacy class
+      // within its own band, keeping corresponding Sylow subgroups aligned.
+      const band=(ids,center,step)=>ids.split(' ').forEach((id,i,list)=>{
+        xs[id]=center+(diagram?0:(i-(list.length-1)/2)*step);
+      });
+      const mid=diagram?700:1370;
+      band('G h12 e',mid,0);
+      xs.h1=mid-154;xs.h3=mid;xs.h4=mid+154;
+      xs.h2=mid+335;
+      band('h5 h6 h7 h8',diagram?350:675,90);
+      band('h9 h10 h11',mid+455,96);
+      band('h26 h27 h28',mid+175,96);
+      band('rot h14 h15 h16',diagram?230:315,82);
+      band('h18 h19 h20 h21',diagram?350:675,82);
+      band('h22 h25 h23 h24',diagram?470:1035,82);
+      xs.center=diagram?590:1280;
+      const levels={36:0,12:3,9:4,6:5,4:6,3:7,2:8,1:10},step=diagram?91:126;
+      return {xs,width:diagram?1400:2170,margin:150,ys:[...rows.keys()].map(n=>135+levels[n]*step),height:225+10*step};
     }
     // Use actual subgroup identities for the book layouts, independent
     // of the current label mode. Each row runs left to right as in the TikZ.
