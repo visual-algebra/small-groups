@@ -426,7 +426,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:3px}
 #classes{padding:20px 24px;margin-block:16px;display:flex;align-items:center;gap:clamp(20px,5vw,74px);justify-content:center;position:relative}
 
 .class-intro h2{margin-bottom:6px}
-.class-intro .switch{padding:8px 0 0}
+
 .box-guide{display:grid;gap:5px;font-size:13px}
 .box-guide>span{gap:9px}
 .box-guide>span>i{height:14px;width:14px;border:1px solid #22334419;border-radius:4px;flex:none}
@@ -973,7 +973,7 @@ body:has(#right.wide.full) main.wrap{width:100%;max-width:none;padding:0}
 .commute-key:before{border:2px solid #9231cd;background:#f4e6ff}
 @media(max-width:550px){#left .tabs{gap:8px;padding-inline:10px}}
 
-.class-intro .switch{display:flex}
+
 #classes button.box[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--forest)}
 #classes button.box>span[data-member]{max-width:100%}
 
@@ -1473,4 +1473,42 @@ dialog:has(.coverage){width:min(650px,94vw)}
   #left .gen-select .gen-compact{display:inline}
   #left .options:has(.gen-compact){padding-inline:12px;gap:6px}
   #left .options:has(.gen-compact) :is(div,.choose){gap:6px}
+}
+
+/* In All five the partition shares a row with a taller diagram. */
+#workspace.five #classes:not(.full){display:flex;flex-direction:column;align-items:stretch;gap:0;flex-wrap:nowrap}
+.expanded #workspace.five #classes:not(.full){display:none}
+#workspace.five #classes:not(.full) .class-body{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  justify-items:center;gap:20px;padding:20px clamp(12px,3cqw,28px);
+}
+.five #classes:not(.full) :is(.class-intro,.box-guide){
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:12px 22px;width:100%;max-width:none;padding:0;text-align:center
+}
+
+.five #classes:not(.full) :is(.class-intro,.box-guide) p{
+  flex-basis:100%;margin:0;line-height:1.55;text-wrap:balance
+}
+.five #classes:not(.full) .box-guide>span{max-width:100%;text-align:left}
+.five #classes:not(.full) .boxes{max-width:100%}
+@container(min-width:480px){
+  .five #classes:not(.full) .class-body>.boxes{width:min(76cqw,calc(var(--cols)*88px));height:148px}
+  .five #classes:not(.full) .class-body>.boxes .math{font-size:clamp(13px,calc(26cqw / var(--cols)),21px)}
+  body:not(.permutations) .five #classes:not(.full) .class-blocks .boxes{
+    width:min(86cqw,calc(var(--cols)*85px));height:calc(var(--rows)*clamp(42px,calc(220px / var(--rows)),68px))
+  }
+  body:not(.permutations) .five #classes:not(.full) .class-blocks .box .math{font-size:clamp(10px,calc(23cqw / var(--cols)),19px)}
+}
+.permutations .five #classes:not(.full) .class-blocks .boxes{
+  width:min(88cqw,calc(var(--cols)*84px));container-type:inline-size
+}
+.permutations .five #classes:not(.full) .class-blocks .box .math{
+  font-size:clamp(7px,calc(21cqw / var(--cols)),17px)
+}
+#classes .class-controls{flex-wrap:wrap;gap:6px 22px}
+#classes .class-controls .switch{white-space:normal;text-align:left}
+#classes .class-controls .track{flex-shrink:0}
+@container(max-width:600px){
+  #classes .class-controls{display:grid;justify-content:center;justify-items:start;gap:6px}
 }

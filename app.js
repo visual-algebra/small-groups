@@ -150,7 +150,9 @@
     ...Catalogue.entries];
   const $=id=>document.getElementById(id);
   const defaultTypes=a=>['A4xC3','S5','A5xC2','2I','A5','GL23','C7rtC6'].includes(a.key);
-  const fresh=()=>({view:'graph',showOrder:false, panels:['graph','cycle','subgroups'], gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
+  const threePanels=['graph','cycle','subgroups'];
+  const defaultPanels=()=>[...threePanels,'table','classes'];
+  const fresh=()=>({view:'graph',showOrder:false, panels:defaultPanels(),beforeFive:{panels:threePanels,showClasses:true}, gens:[...(A.key==='DQ16'?A.alternate:A.graphGens||A.gens)], focus:false, layout:'auto', latticeLayout:groupGeometry.latticeLayouts(A.key)[0], notation:A.defaultNotation, matrices:false, bare:false, squares:false, diagram:false,
     types:defaultTypes(A), mini:false, index:true, order:true, normal:false, subClasses:false, triple:true, showClasses:true, colorClasses:false, zoom:A.key!=='Q64'&&size>=32&&A.subgroups.length>=36||['C2x4','D3xV4'].includes(A.key), signed:false,
     cycleColor:false, cosetPoints:null, cosetMoves:[], cosetScale:1, selected:null, element:null, classMember:null, classNormalizers:false, individual:false, mode:'elements', collapsed:false, hideLoops:false, sort:'', complement:null});
   let s;
@@ -968,13 +970,15 @@
     const header=allFive()?tabs('classes'):`<div class="tabs"><h2>${icon('boxes')} Conjugacy classes</h2><div class="panel-actions">${tikzButton}${popout('classes')}${titled('expand-classes',big?'Restore all panels':'Expand panel',big?'shrink':'expand')}</div></div>`;
     return `${header}<div class="class-body"><div class="class-intro">
       <p>${A.elementClasses.length} ${size===1?'class':'classes'} · ${abelian?'All singletons':m(size+' = '+A.elementClasses.map(c=>c.length).sort((a,b)=>a-b).join(' + '))}</p>
-      ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
-      ${abelian?'':toggle('individual','Individual element',s.individual)}
-      ${toggle('classnormalizers','Show normalizers',s.classNormalizers)}
       </div>
       ${D.classPartition(s)}
       <div class="box-guide"><span><i class="central"></i> Center ${m('Z(G) = '+(abelian?'G':D.set(A.center.members,s)))}</span>
-      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div></div>`;
+      ${abelian?'':'<span><i class="noncentral"></i> Noncentral classes</span>'}<p>${abelian||s.individual?'Select an element to see its cyclic subgroup and centralizer.':'Select a class to see all its cyclic subgroups and centralizers.'}${s.classNormalizers?' Blue underlines mark the normalizers of the cyclic subgroups.':''}</p></div></div>
+      <div class="caption class-controls">
+      ${toggle('classcolor','Color vertices by conjugacy class',classColorsOn())}
+      ${abelian?'':toggle('individual','Individual element',s.individual)}
+      ${toggle('classnormalizers','Show normalizers',s.classNormalizers)}
+      </div>`;
   }
   // Keep the two scales against the sides of the panel, including when a
   // tall lattice leaves space between its viewBox and the panel edges.
@@ -1654,7 +1658,7 @@
     s.beforeFive={panels:s.panels,showClasses:s.showClasses};
     s.showClasses=true;
     s.triple=true;
-    s.panels=['graph','cycle','subgroups','table','classes'];
+    s.panels=defaultPanels();
   }
   const slotView=i=>s.panels[i]==='subgroups'?subgroupView():s.panels[i];
   function layoutDialog(focus){
@@ -2554,8 +2558,7 @@
     if(popped&&(popped!=='square'||(!A.dic&&A.shape)))openPanel(popped,query);
     else if(query){
       const params=new URLSearchParams(query),view=params.get('view');
-      if(view==='all')showAllFive();
-      else if(['graph','cycle','lattice','diagram'].includes(view))openPanel(view,query,false);
+      if(['graph','cycle','lattice','diagram'].includes(view))openPanel(view,query,false);
     }
     groupBar();draw();
   }

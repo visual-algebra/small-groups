@@ -239,7 +239,7 @@ For polygons, choose words with the rotation or reflection on the left, the adja
 
 These examples start in the default left-to-right convention.
 
-- **Layout** opens a picker for two views, three views (the default), or **All five**. Drag cards or panel headers to swap views, or use the arrows in the picker. All five includes the Cayley table and conjugacy classes below the three diagrams.
+- **Layout** opens a picker for two views, three views, or **All five** (the default). Drag cards or panel headers to swap views, or use the arrows in the picker. All five includes the Cayley table and conjugacy classes below the three diagrams.
 - Select a lattice node to highlight its elements in both graphs. Select a vertex in either graph to generate a cyclic subgroup. Open a panel title to change the view, or pick an already visible view to swap panels. Try the Cayley table between the graph and the lattice. The subgroup lattice and subgroup diagram are two modes of the same panel. The views stack on smaller screens.
 - Remove the flip from the generator set. The two remaining cycles are the left cosets of the rotation subgroup. Choose two reflections to arrange the same elements in an octagon. Green always represents r⁻¹f, written r³f or fr.
 - Choose **Two reflections** under Generators, then open **Square**. Chapter 2 uses s = f and t = fr. The four dashed axes are s, t, sts and tst. The quarter-turn is st = r. Use **Labels** to switch between words independently of the generator choices.
